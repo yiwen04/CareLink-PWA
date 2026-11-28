@@ -58,6 +58,12 @@ Shell: Windows PowerShell — give PowerShell commands, not bash.
   NetworkFirst strategy. Nothing authenticated is ever cached.
 - Check installability with Lighthouse before each sprint demo.
 
+## Design
+
+- Follow `docs/DESIGN.md` for colours, fonts, logo, header, page titles,
+  buttons and cards on the public side. Update it when the design changes.
+- Admin pages keep their own style unless the task says otherwise.
+
 ## Code conventions
 
 - Functional components and hooks only. One component per file.
