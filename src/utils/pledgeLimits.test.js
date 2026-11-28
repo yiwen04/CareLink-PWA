@@ -3,6 +3,7 @@ import {
   confirmCheck,
   generalFundTotal,
   isStale,
+  progressLabel,
   overPledgedMessage,
   readOverPledgedError,
   remainingQty,
@@ -98,5 +99,19 @@ describe('generalFundTotal', () => {
   })
   it('is zero when empty', () => {
     expect(generalFundTotal([])).toEqual({ total: 0, count: 0, unpriced: 0 })
+  })
+})
+
+describe('progressLabel', () => {
+  it('shows pledged, needed and how many are left', () => {
+    expect(progressLabel(3, 5)).toBe('3 / 5 pledged · 2 left')
+  })
+
+  it('hides "left" when fully pledged', () => {
+    expect(progressLabel(5, 5)).toBe('5 / 5 pledged')
+  })
+
+  it('never shows a negative "left"', () => {
+    expect(progressLabel(6, 5)).toBe('6 / 5 pledged')
   })
 })

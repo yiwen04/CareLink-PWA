@@ -69,7 +69,7 @@ export default function HeroStatus() {
         <button
           onClick={checkAgain}
           disabled={checking}
-          className="mt-3 rounded-xl border border-urgent-text px-3 py-2 text-sm font-semibold text-urgent-text disabled:opacity-60"
+          className="mt-3 rounded-xl border border-urgent-text px-3 py-2 font-display text-sm font-semibold uppercase tracking-widest text-urgent-text disabled:opacity-60"
         >
           {checking ? 'Trying…' : 'Try again'}
         </button>
@@ -160,7 +160,7 @@ export default function HeroStatus() {
         <button
           onClick={checkAgain}
           disabled={checking}
-          className="mt-4 w-full rounded-xl border-2 border-primary py-3 font-semibold text-primary disabled:opacity-60"
+          className="mt-4 w-full rounded-xl border-2 border-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-primary disabled:opacity-60"
           data-cy="hero-check-again"
         >
           {checking ? 'Checking…' : 'Check again'}
@@ -181,7 +181,7 @@ export default function HeroStatus() {
       {isActive && (
         <button
           onClick={() => setShowTransfer(true)}
-          className="mt-4 w-full rounded-xl bg-primary py-3 font-semibold text-white"
+          className="mt-4 w-full rounded-xl bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white"
           data-cy="hero-show-transfer"
         >
           See transfer details

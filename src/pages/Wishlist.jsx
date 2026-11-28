@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { getBadge, sortByUrgency } from '../utils/badge'
-import { remainingQty, reservedPercent, reservedQty } from '../utils/pledgeLimits'
+import { progressLabel, remainingQty, reservedPercent, reservedQty } from '../utils/pledgeLimits'
 import { ITEM_TYPES, itemTypeIcon } from '../utils/itemTypes'
 import ItemTypeChip from '../components/ItemTypeChip'
+import PageTitle from '../components/PageTitle'
 
 export default function Wishlist() {
   const [items, setItems] = useState([])
@@ -61,8 +62,10 @@ export default function Wishlist() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-ink">What the home needs right now</h1>
-      <p className="mt-2 text-muted">Browse all items and their current needs.</p>
+      <PageTitle
+        title="Wishlist"
+        description="Everyday items the home needs. Pledge one and watch it fill up live."
+      />
 
       {loading && <p className="mt-6 text-muted">Loading wish list…</p>}
       {error && <p className="mt-6 text-urgent-text">Couldn't load the wish list. Please try again later.</p>}
@@ -133,7 +136,7 @@ export default function Wishlist() {
                     <ItemTypeChip type={item.item_type} />
                   </div>
                 </div>
-                <span className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold ${badge.style}`}>
+                <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide ${badge.style}`}>
                   {badge.label}
                 </span>
               </div>
@@ -147,7 +150,7 @@ export default function Wishlist() {
                 />
               </div>
               <p className="mt-2 text-sm text-muted">
-                {reserved} of {item.target_qty} pledged
+                {progressLabel(reserved, item.target_qty)}
               </p>
             </Card>
           )
