@@ -61,7 +61,7 @@ export default function PledgeStatus() {
         <button
           onClick={checkAgain}
           disabled={checking}
-          className="mt-3 rounded-xl border border-urgent-text px-3 py-2 text-sm font-semibold text-urgent-text disabled:opacity-60"
+          className="mt-3 rounded-xl border border-urgent-text px-3 py-2 font-display text-sm font-semibold uppercase tracking-widest text-urgent-text disabled:opacity-60"
         >
           {checking ? 'Trying…' : 'Try again'}
         </button>
@@ -110,7 +110,7 @@ export default function PledgeStatus() {
         <button
           onClick={checkAgain}
           disabled={checking}
-          className="mt-4 w-full rounded-xl border-2 border-primary py-3 font-semibold text-primary disabled:opacity-60"
+          className="mt-4 w-full rounded-xl border-2 border-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-primary disabled:opacity-60"
           data-cy="pledge-check-again"
         >
           {checking ? 'Checking…' : 'Check again'}

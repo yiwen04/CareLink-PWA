@@ -8,6 +8,7 @@ import HeroBadge from '../components/HeroBadge'
 import { useHeroStatus } from '../hooks/useHeroStatus'
 import { getHeroId, saveHeroId } from '../utils/heroStorage'
 import { BADGES, getHeroBadges } from '../utils/heroBadges'
+import PageTitle from '../components/PageTitle'
 
 // The badges a Kids Hero can earn, shown locked as a preview
 const PREVIEW_BADGES = ['kids-hero', 'bronze', 'silver', 'gold']
@@ -56,21 +57,18 @@ export default function KidsHeroes() {
 
   return (
     <div>
-      {/* Navy header band, full width (cancels the page padding) */}
-      <section className="-mx-4 -mt-6 rounded-b-3xl bg-brand px-4 pb-6 pt-6">
-        <h1 className="text-2xl font-bold text-highlight">Become a Kids Hero</h1>
-        <p className="mt-2 text-white">
-          Give a fixed amount every month so the home can plan ahead.
-        </p>
-      </section>
+      <PageTitle
+        title="Kids Heroes"
+        description="Give monthly. Help the home plan ahead for 22 children."
+      />
 
       {/* Badge slots: a preview of what a confirmed Kids Hero gets */}
-      <section className="mt-6 rounded-2xl border border-line bg-white p-4">
-        <h2 className="font-semibold text-brand">Your Kids Hero badges</h2>
-        <p className="text-sm text-muted">
+      <section className="rounded-2xl border border-line bg-white p-4">
+        <h2 className="font-display text-sm font-semibold uppercase tracking-widest text-brand">Your badges</h2>
+        <p className="mt-1 text-sm text-muted">
           {earned.includes('kids-hero')
             ? "Badges in colour are the ones you've earned."
-            : 'Shown once the home confirms your transfer.'}
+            : 'Unlocked once your transfer is confirmed.'}
         </p>
         <div className="mt-3 grid grid-cols-4 gap-3" data-cy="hero-preview-badges">
           {PREVIEW_BADGES.map((slug) => (
@@ -98,7 +96,7 @@ export default function KidsHeroes() {
             <p className="text-sm text-urgent-text">{error}</p>
             <button
               onClick={reload}
-              className="mt-3 rounded-xl border border-urgent-text px-3 py-2 text-sm font-semibold text-urgent-text"
+              className="mt-3 rounded-xl border border-urgent-text px-3 py-2 font-display text-sm font-semibold uppercase tracking-widest text-urgent-text"
             >
               Try again
             </button>
@@ -126,7 +124,7 @@ export default function KidsHeroes() {
               type="button"
               onClick={handleStart}
               disabled={!tier}
-              className="mt-4 w-full rounded-xl bg-primary py-3 font-semibold text-white disabled:opacity-50"
+              className="mt-4 w-full rounded-xl bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white disabled:opacity-50"
               data-cy="hero-start"
             >
               Become a Kids Hero

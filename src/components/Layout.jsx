@@ -1,12 +1,24 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Crown, Menu, ShoppingCart } from 'lucide-react'
+import Wordmark from './Wordmark'
 import { getHeroId } from '../utils/heroStorage'
 import { getPledgeId } from '../utils/pledgeStorage'
 
 const baseLinks = [
-  { to: '/', label: 'Wish list' },
+  { to: '/', label: 'Wishlist' },
   { to: '/kids-heroes', label: 'Kids Heroes' },
 ]
+
+// Header icons that link to a page (the menu icon is a button, added separately)
+const headerIcons = [
+  { to: '/kids-heroes', label: 'Kids Heroes', Icon: Crown, cy: 'header-kids-heroes' },
+  { to: '/', label: 'Wishlist', Icon: ShoppingCart, cy: 'header-wishlist' },
+]
+
+// Plain icon, no box: 44×44 tap area, navy, centred. "relative" lets the active dot sit underneath.
+const iconButton =
+  'relative flex h-11 w-11 items-center justify-center text-brand transition-opacity active:opacity-60'
 
 export default function Layout() {
   const [open, setOpen] = useState(false)
@@ -24,31 +36,48 @@ export default function Layout() {
   return (
     <div className="min-h-screen bg-page font-sans text-ink">
       {/* Header */}
-      <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-white px-4 py-3">
-        <button
-          onClick={() => setOpen(true)}
-          aria-label="Open menu"
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-line text-xl text-primary"
-        >
-          ☰
-        </button>
+      {/* One row: logo + name on the left, three plain icons on the right */}
+      <header className="sticky top-0 z-20 flex items-center justify-between bg-white px-4 py-2">
         {/* Logo + name link home. The mark is the cropped icon so it stays readable at this size. */}
         <Link
           to="/"
           aria-label="CareLink home"
           data-cy="header-home"
-          className="flex items-center gap-2.5 rounded-xl transition-opacity active:opacity-70"
+          className="flex min-w-0 items-center gap-2 transition-opacity active:opacity-70"
         >
           <img
             src="/logo-mark.png"
             alt=""
-            width="48"
-            height="48"
-            className="h-12 w-12 object-contain"
+            width="40"
+            height="40"
+            className="h-10 w-10 object-contain"
             onError={(e) => (e.currentTarget.style.display = 'none')}
           />
-          <span className="text-xl font-bold tracking-tight text-brand">CareLink</span>
+          <Wordmark />
         </Link>
+
+        <div className="flex shrink-0 items-center gap-1">
+          {headerIcons.map(({ to, label, Icon, cy }) => (
+            <NavLink key={to} to={to} end aria-label={label} data-cy={cy} className={iconButton}>
+              {({ isActive }) => (
+                <>
+                  <Icon size={22} strokeWidth={1.75} aria-hidden="true" />
+                  {/* Small dot under the current page's icon */}
+                  {isActive && <span className="absolute bottom-1.5 h-1 w-1 rounded-full bg-brand" />}
+                </>
+              )}
+            </NavLink>
+          ))}
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-label="Menu"
+            data-cy="header-menu"
+            className={iconButton}
+          >
+            <Menu size={22} strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        </div>
       </header>
 
       {/* Drawer menu */}
@@ -56,10 +85,12 @@ export default function Layout() {
         <div className="fixed inset-0 z-30" onClick={() => setOpen(false)}>
           <div className="absolute inset-0 bg-black/40" />
           <nav
-            className="absolute left-0 top-0 h-full w-64 bg-white p-4 shadow-lg"
+            className="absolute right-0 top-0 h-full w-64 animate-slide-in-right bg-white p-4 shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="mb-4 text-lg font-semibold text-brand">Menu</p>
+            <p className="mb-4">
+              <Wordmark />
+            </p>
             {links.map((link) => (
               <NavLink
                 key={link.to}
@@ -83,7 +114,7 @@ export default function Layout() {
                 className="block rounded-xl px-3 py-2 text-muted"
                 data-cy="drawer-admin-login"
               >
-                Admin login
+                Admin
               </Link>
             </div>
           </nav>

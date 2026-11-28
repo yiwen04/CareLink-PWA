@@ -2,22 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { getBadge, sortByUrgency } from '../utils/badge'
-import { remainingQty, reservedPercent, reservedQty } from '../utils/pledgeLimits'
-import { ITEM_TYPES, itemTypeIcon } from '../utils/itemTypes'
+import { progressLabel, remainingQty, reservedPercent, reservedQty } from '../utils/pledgeLimits'
 import ItemTypeChip from '../components/ItemTypeChip'
+import PageTitle from '../components/PageTitle'
 
 export default function Wishlist() {
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const [filter, setFilter] = useState('All') // the chip the visitor tapped
-
-  // How many items each type has, so empty types can be greyed out
-  const typeCounts = new Map()
-  for (const item of items) typeCounts.set(item.item_type, (typeCounts.get(item.item_type) ?? 0) + 1)
-  // If the chosen type has no items any more (e.g. an update while browsing), fall back to All
-  const activeType = filter === 'All' || typeCounts.has(filter) ? filter : 'All'
-  const visibleItems = activeType === 'All' ? items : items.filter((item) => item.item_type === activeType)
 
   useEffect(() => {
     // 1. Load active items from Supabase
@@ -61,8 +53,10 @@ export default function Wishlist() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-ink">What the home needs right now</h1>
-      <p className="mt-2 text-muted">Browse all items and their current needs.</p>
+      <PageTitle
+        title="Wishlist"
+        description="Everyday items the home needs. Pledge one and watch it fill up live."
+      />
 
       {loading && <p className="mt-6 text-muted">Loading wish list…</p>}
       {error && <p className="mt-6 text-urgent-text">Couldn't load the wish list. Please try again later.</p>}
@@ -70,41 +64,9 @@ export default function Wishlist() {
         <p className="mt-6 text-muted">No needs right now. Thank you for your support!</p>
       )}
 
-      {/* Filter chips: "All" + the types. Types with no items are greyed out and can't be tapped.
-          Scrolls sideways on a phone (-mx-4 px-4 lets it run edge to edge). */}
-      {!loading && !error && items.length > 0 && (
-        <div
-          role="group"
-          aria-label="Filter by item type"
-          className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1"
-          data-cy="type-filters"
-        >
-          {['All', ...ITEM_TYPES].map((type) => {
-            const count = type === 'All' ? items.length : typeCounts.get(type) ?? 0
-            const selected = activeType === type
-            return (
-              <button
-                key={type}
-                type="button"
-                disabled={count === 0}
-                aria-pressed={selected}
-                onClick={() => setFilter(type)}
-                data-cy={`type-filter-${type}`}
-                className={`shrink-0 whitespace-nowrap rounded-full border-2 px-3 py-1.5 text-sm font-semibold disabled:opacity-40 ${
-                  selected ? 'border-primary bg-primary text-white' : 'border-line bg-white text-muted'
-                }`}
-              >
-                {type !== 'All' && <span aria-hidden="true">{itemTypeIcon(type)} </span>}
-                {type}
-              </button>
-            )
-          })}
-        </div>
-      )}
-
       {/* 3. One card per item */}
       <div className="mt-4 space-y-4">
-        {visibleItems.map((item) => {
+        {items.map((item) => {
           // Completed = confirmed all needed. Fully pledged = confirmed + pending
           // cover it all (so nothing is left to pledge, but the admin still has to confirm).
           const isCompleted = item.pledged_qty >= item.target_qty
@@ -133,7 +95,7 @@ export default function Wishlist() {
                     <ItemTypeChip type={item.item_type} />
                   </div>
                 </div>
-                <span className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold ${badge.style}`}>
+                <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide ${badge.style}`}>
                   {badge.label}
                 </span>
               </div>
@@ -147,7 +109,7 @@ export default function Wishlist() {
                 />
               </div>
               <p className="mt-2 text-sm text-muted">
-                {reserved} of {item.target_qty} pledged
+                {progressLabel(reserved, item.target_qty)}
               </p>
             </Card>
           )

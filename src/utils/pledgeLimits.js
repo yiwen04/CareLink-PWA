@@ -78,3 +78,11 @@ export function generalFundTotal(pledges) {
   }
   return { total: cents / 100, count: pledges.length, unpriced }
 }
+
+// Card progress line, e.g. "3 / 5 pledged · 2 left".
+// "· N left" is hidden once nothing is left to pledge.
+export function progressLabel(pledged, needed) {
+  const left = Math.max(0, needed - pledged)
+  const base = `${pledged} / ${needed} pledged`
+  return left > 0 ? `${base} · ${left} left` : base
+}

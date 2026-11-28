@@ -260,7 +260,7 @@ export default function PledgeForm() {
         </p>
       )}
 
-      <button data-cy="pledge-submit" onClick={handlePledge} className="mt-6 w-full rounded-xl bg-primary py-3 font-semibold text-white">
+      <button data-cy="pledge-submit" onClick={handlePledge} className="mt-6 w-full rounded-xl bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white">
         Pledge
       </button>
 
@@ -296,7 +296,7 @@ export default function PledgeForm() {
             data-cy="pledge-confirm"
             onClick={confirmPledge}
             disabled={submitting || !!receiptError}
-            className="mt-6 w-full rounded-xl bg-primary py-3 font-semibold text-white disabled:opacity-60"
+            className="mt-6 w-full rounded-xl bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white disabled:opacity-60"
           >
             {submitting ? 'Uploading…' : 'Confirm pledge'}
           </button>

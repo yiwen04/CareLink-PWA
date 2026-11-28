@@ -101,7 +101,7 @@ export default function PledgeThankYou() {
               type="button"
               onClick={copyLink}
               data-cy="thanks-copy-link"
-              className="rounded-xl border-2 border-primary bg-white py-3 font-semibold text-primary"
+              className="rounded-xl border-2 border-primary bg-white py-3 font-display text-sm font-semibold uppercase tracking-widest text-primary"
             >
               {copied ? 'Copied!' : 'Copy link'}
             </button>

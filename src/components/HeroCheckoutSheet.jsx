@@ -101,7 +101,7 @@ export default function HeroCheckoutSheet({ tier, amount, onClose, onSuccess }) 
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-xl bg-primary py-3 font-semibold text-white disabled:opacity-60"
+          className="w-full rounded-xl bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white disabled:opacity-60"
           data-cy="hero-submit"
         >
           {submitting ? 'Sending…' : submitError ? 'Try again' : `Become a Kids Hero (${monthly} / month)`}
