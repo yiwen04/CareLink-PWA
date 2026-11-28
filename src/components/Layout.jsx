@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { Crown, Menu, ShoppingCart } from 'lucide-react'
+import Wordmark from './Wordmark'
 import { getHeroId } from '../utils/heroStorage'
 import { getPledgeId } from '../utils/pledgeStorage'
 
@@ -47,12 +48,12 @@ export default function Layout() {
           <img
             src="/logo-mark.png"
             alt=""
-            width="32"
-            height="32"
-            className="h-8 w-8 object-contain"
+            width="40"
+            height="40"
+            className="h-10 w-10 object-contain"
             onError={(e) => (e.currentTarget.style.display = 'none')}
           />
-          <span className="whitespace-nowrap font-display text-xl font-bold text-brand">CareLink</span>
+          <Wordmark />
         </Link>
 
         <div className="flex shrink-0 items-center gap-1">
@@ -84,10 +85,12 @@ export default function Layout() {
         <div className="fixed inset-0 z-30" onClick={() => setOpen(false)}>
           <div className="absolute inset-0 bg-black/40" />
           <nav
-            className="absolute left-0 top-0 h-full w-64 bg-white p-4 shadow-lg"
+            className="absolute right-0 top-0 h-full w-64 animate-slide-in-right bg-white p-4 shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="mb-4 text-lg font-semibold text-brand">Menu</p>
+            <p className="mb-4">
+              <Wordmark />
+            </p>
             {links.map((link) => (
               <NavLink
                 key={link.to}

@@ -12,6 +12,9 @@
   --color-line: #DDD8EE;
   --color-page: #F3F0FB;
   --color-highlight: #FACC15;
+  /* Same yellow, darker: #FACC15 is only 1.53:1 on white, this is 3.28:1.
+     Used for "Link" in the wordmark only. */
+  --color-highlight-dark: #AA8B0E;
 
   --color-urgent-bg: #FEE2E2;
   --color-urgent-text: #991B1B;
@@ -23,5 +26,13 @@
   @keyframes slide-up {
     from { transform: translateY(100%); }
     to { transform: translateY(0); }
+  }
+
+  /* Side drawer: slides in from the right edge */
+  --animate-slide-in-right: slide-in-right 0.25s ease-out;
+
+  @keyframes slide-in-right {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
   }
 }
