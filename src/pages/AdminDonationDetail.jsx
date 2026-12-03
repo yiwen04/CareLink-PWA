@@ -94,7 +94,7 @@ export default function AdminDonationDetail() {
       )}
 
       {/* Details */}
-      <dl className="mt-4 rounded-2xl border border-line bg-white px-4" data-cy="donation-details">
+      <dl className="mt-4 glass rounded-[22px] px-4" data-cy="donation-details">
         <DetailRow label="Pledge">
           {item?.name ?? 'Unknown item'} × {pledge.qty}
         </DetailRow>
@@ -145,7 +145,7 @@ export default function AdminDonationDetail() {
             type="button"
             onClick={() => openSheet('confirm')}
             disabled={check.exceeds}
-            className="rounded-xl bg-primary py-3 font-semibold text-white disabled:opacity-40"
+            className="rounded-full bg-primary py-3 font-semibold text-white disabled:opacity-40"
             data-cy="donation-confirm"
           >
             Confirm
@@ -153,7 +153,7 @@ export default function AdminDonationDetail() {
           <button
             type="button"
             onClick={() => openSheet('decline')}
-            className="rounded-xl border-2 border-urgent-text bg-white py-3 font-semibold text-urgent-text"
+            className="rounded-full border-2 border-urgent-text bg-white py-3 font-semibold text-urgent-text"
             data-cy="donation-decline"
           >
             Decline
@@ -162,7 +162,7 @@ export default function AdminDonationDetail() {
             <button
               type="button"
               onClick={() => openSheet('redirect')}
-              className="col-span-2 rounded-xl border-2 border-primary bg-white py-3 font-semibold text-primary"
+              className="col-span-2 rounded-full border-2 border-primary bg-white py-3 font-semibold text-primary"
               data-cy="donation-redirect"
             >
               Redirect to General Fund

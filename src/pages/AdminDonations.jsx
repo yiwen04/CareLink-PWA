@@ -35,7 +35,7 @@ export default function AdminDonations() {
       <p className="mt-2 text-muted">Match each donation against your bank statement, then confirm it.</p>
 
       {/* Tabs */}
-      <div role="tablist" aria-label="Type of donation" className="mt-4 grid grid-cols-2 gap-1 rounded-2xl bg-accent p-1">
+      <div role="tablist" aria-label="Type of donation" className="mt-4 grid grid-cols-2 gap-1 rounded-full glass p-1">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -44,7 +44,7 @@ export default function AdminDonations() {
             aria-selected={tab === t.id}
             onClick={() => showTab(t.id)}
             className={`flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold ${
-              tab === t.id ? 'bg-white text-brand shadow-sm' : 'text-muted'
+              tab === t.id ? 'bg-white/80 text-brand' : 'text-muted'
             }`}
             data-cy={`donations-tab-${t.id}`}
           >

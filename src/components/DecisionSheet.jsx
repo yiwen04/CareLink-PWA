@@ -37,7 +37,7 @@ export default function DecisionSheet({
           type="button"
           onClick={close}
           disabled={busy}
-          className="rounded-xl border-2 border-primary py-3 font-semibold text-primary disabled:opacity-60"
+          className="rounded-full border-2 border-primary py-3 font-semibold text-primary disabled:opacity-60"
           data-cy={`${cy}-cancel`}
         >
           Cancel

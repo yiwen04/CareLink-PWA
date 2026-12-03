@@ -27,7 +27,7 @@ export default function ArchiveConfirm({ count, archiving, error, onCancel, onCo
           type="button"
           onClick={close}
           disabled={archiving}
-          className="rounded-xl border-2 border-primary py-3 font-semibold text-primary disabled:opacity-60"
+          className="rounded-full border-2 border-primary py-3 font-semibold text-primary disabled:opacity-60"
           data-cy="archive-cancel"
         >
           Cancel
@@ -36,7 +36,7 @@ export default function ArchiveConfirm({ count, archiving, error, onCancel, onCo
           type="button"
           onClick={onConfirm}
           disabled={archiving}
-          className="rounded-xl bg-urgent-text py-3 font-semibold text-white disabled:opacity-60"
+          className="rounded-full bg-urgent-text py-3 font-semibold text-white disabled:opacity-60"
           data-cy="archive-confirm"
         >
           {archiving ? 'Archiving…' : 'Archive'}

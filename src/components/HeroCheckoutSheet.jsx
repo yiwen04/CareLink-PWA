@@ -50,7 +50,7 @@ export default function HeroCheckoutSheet({ tier, amount, onClose, onSuccess }) 
 
   // Same box style as the other forms; red border when the field has an error
   function inputClass(field) {
-    return `w-full rounded-xl border bg-white px-4 py-3 text-ink outline-none focus:border-primary ${
+    return `w-full glass-input border px-4 py-3 text-ink outline-none focus:border-primary ${
       errors[field] ? 'border-urgent-text' : 'border-line'
     }`
   }
@@ -101,7 +101,7 @@ export default function HeroCheckoutSheet({ tier, amount, onClose, onSuccess }) 
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-xl bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white disabled:opacity-60"
+          className="w-full rounded-full bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white disabled:opacity-60"
           data-cy="hero-submit"
         >
           {submitting ? 'Sending…' : submitError ? 'Try again' : `Become a Kids Hero (${monthly} / month)`}

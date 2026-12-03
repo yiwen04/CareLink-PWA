@@ -16,7 +16,7 @@ export default function PendingList({ items, loading, error, reload, emptyTitle,
         <p className="text-sm text-urgent-text">{error}</p>
         <button
           onClick={reload}
-          className="mt-3 rounded-xl border border-urgent-text px-3 py-2 text-sm font-semibold text-urgent-text"
+          className="mt-3 rounded-full border border-urgent-text px-3 py-2 text-sm font-semibold text-urgent-text"
         >
           Try again
         </button>
@@ -26,7 +26,7 @@ export default function PendingList({ items, loading, error, reload, emptyTitle,
 
   if (items.length === 0) {
     return (
-      <div className="mt-6 rounded-2xl border border-dashed border-line bg-white p-6 text-center" data-cy={`${cy}-empty`}>
+      <div className="mt-6 glass rounded-[22px] p-6 text-center" data-cy={`${cy}-empty`}>
         <p className="font-semibold text-ink">{emptyTitle}</p>
         <p className="mt-1 text-sm text-muted">{emptyText}</p>
       </div>

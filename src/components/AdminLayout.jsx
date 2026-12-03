@@ -31,7 +31,7 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-page font-sans text-ink">
+    <div className="min-h-screen font-sans text-ink">
       {/* Top bar */}
       <header className="sticky top-0 z-20 flex items-center gap-3 bg-brand px-4 py-3">
         {/* White tile keeps the colourful logo readable on the dark bar */}
@@ -67,19 +67,20 @@ export default function AdminLayout() {
         <Outlet />
       </main>
 
-      {/* Bottom tab bar, fixed to the bottom of the screen */}
-      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]">
-        <div className="mx-auto grid max-w-md grid-cols-2">
+      {/* Bottom tab bar: a floating glass pill, inset from the sides and
+          lifted above the iPhone home indicator (safe-area-inset-bottom). */}
+      <nav className="fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-20 mx-auto max-w-md">
+        <div className="glass grid grid-cols-2 gap-1 rounded-full p-1.5">
           {tabs.map((tab) => (
             <NavLink
               key={tab.to}
               to={tab.to}
               data-cy={tab.cy}
               className={({ isActive }) =>
-                `flex min-h-14 flex-col items-center justify-center gap-0.5 border-t-4 text-xs ${
+                `flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-xs ${
                   isActive
-                    ? 'border-highlight font-semibold text-brand'
-                    : 'border-transparent text-muted'
+                    ? 'bg-white/70 font-semibold text-brand'
+                    : 'text-muted'
                 }`
               }
             >

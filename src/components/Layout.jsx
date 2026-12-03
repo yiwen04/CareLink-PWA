@@ -34,10 +34,11 @@ export default function Layout() {
   ]
 
   return (
-    <div className="min-h-screen bg-page font-sans text-ink">
+    <div className="min-h-screen font-sans text-ink">
       {/* Header */}
-      {/* One row: logo + name on the left, three plain icons on the right */}
-      <header className="sticky top-0 z-20 flex items-center justify-between bg-white px-4 py-2">
+      {/* One row: logo + name on the left, three plain icons on the right.
+          No box, no blur, not sticky: it sits on the gradient and scrolls away. */}
+      <header className="flex items-center justify-between px-4 py-2">
         {/* Logo + name link home. The mark is the cropped icon so it stays readable at this size. */}
         <Link
           to="/"
@@ -83,9 +84,9 @@ export default function Layout() {
       {/* Drawer menu */}
       {open && (
         <div className="fixed inset-0 z-30" onClick={() => setOpen(false)}>
-          <div className="absolute inset-0 bg-black/40" />
+          <div className="absolute inset-0 bg-black/30" />
           <nav
-            className="absolute right-0 top-0 h-full w-64 animate-slide-in-right bg-white p-4 shadow-lg"
+            className="glass-strong absolute right-0 top-0 h-full w-64 animate-slide-in-right rounded-l-[32px] p-4"
             onClick={(e) => e.stopPropagation()}
           >
             <p className="mb-4">

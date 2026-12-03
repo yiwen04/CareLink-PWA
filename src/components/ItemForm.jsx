@@ -78,7 +78,7 @@ export default function ItemForm({ item, save }) {
 
   // Same box style as the other forms; red border when the field has an error
   function inputClass(field) {
-    return `w-full rounded-xl border bg-white px-4 py-3 text-ink outline-none focus:border-primary ${
+    return `w-full glass-input border px-4 py-3 text-ink outline-none focus:border-primary ${
       errors[field] ? 'border-urgent-text' : 'border-line'
     }`
   }
@@ -89,7 +89,7 @@ export default function ItemForm({ item, save }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5" data-cy="item-form">
+    <form onSubmit={handleSubmit} noValidate className="glass-strong mt-6 space-y-5 rounded-[32px] p-5" data-cy="item-form">
       <FormField id="name" label="Item name" error={errors.name}>
         <input
           id="name"
@@ -191,7 +191,7 @@ export default function ItemForm({ item, save }) {
           {urgencyOptions.map((opt) => (
             <label
               key={opt.value}
-              className={`group flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-line bg-white font-semibold text-muted has-focus-visible:ring-2 has-focus-visible:ring-primary ${opt.selected}`}
+              className={`group flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-line bg-white/50 font-semibold text-muted has-focus-visible:ring-2 has-focus-visible:ring-primary ${opt.selected}`}
               data-cy={`item-urgency-${opt.value}`}
             >
               <input
@@ -220,7 +220,7 @@ export default function ItemForm({ item, save }) {
       <div className="grid grid-cols-2 gap-3 pt-2">
         <Link
           to="/admin/wishlist"
-          className="flex items-center justify-center rounded-xl border-2 border-primary py-3 font-semibold text-primary"
+          className="flex items-center justify-center rounded-full border-2 border-primary py-3 font-semibold text-primary"
           data-cy="item-cancel"
         >
           Cancel
@@ -228,7 +228,7 @@ export default function ItemForm({ item, save }) {
         <button
           type="submit"
           disabled={saving}
-          className="rounded-xl bg-primary py-3 font-semibold text-white disabled:opacity-60"
+          className="rounded-full bg-primary py-3 font-semibold text-white disabled:opacity-60"
           data-cy="item-save"
         >
           {saving ? 'Saving…' : 'Save item'}

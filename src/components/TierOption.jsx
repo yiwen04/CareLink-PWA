@@ -7,7 +7,7 @@ import { HERO_MIN, tierLabel } from '../utils/heroAmount'
 export default function TierOption({ tier, checked, onChange }) {
   return (
     <label
-      className="group flex min-h-16 cursor-pointer items-center gap-4 rounded-2xl border-2 border-line bg-white px-4 py-3 transition has-checked:border-highlight has-checked:bg-yellow-100 has-focus-visible:ring-2 has-focus-visible:ring-primary"
+      className="group flex min-h-16 cursor-pointer items-center gap-4 glass rounded-[22px] px-4 py-3 transition has-checked:outline-2 has-checked:-outline-offset-1 has-checked:outline-highlight has-checked:bg-yellow-100/70 has-focus-visible:ring-2 has-focus-visible:ring-primary"
       data-cy={`hero-tier-${tier.is_custom ? 'custom' : Number(tier.amount)}`}
     >
       <input

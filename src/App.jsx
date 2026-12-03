@@ -18,6 +18,8 @@ import AdminLayout from './components/AdminLayout'
 export default function App() {
   return (
     <BrowserRouter>
+      {/* Fixed Liquid Glass gradient behind every page (app-background in index.css) */}
+      <div aria-hidden="true" className="app-background" />
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Wishlist />} />

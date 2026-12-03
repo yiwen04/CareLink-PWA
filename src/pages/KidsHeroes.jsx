@@ -63,7 +63,7 @@ export default function KidsHeroes() {
       />
 
       {/* Badge slots: a preview of what a confirmed Kids Hero gets */}
-      <section className="rounded-2xl border border-line bg-white p-4">
+      <section className="glass rounded-[22px] p-4">
         <h2 className="font-display text-sm font-semibold uppercase tracking-widest text-brand">Your badges</h2>
         <p className="mt-1 text-sm text-muted">
           {earned.includes('kids-hero')
@@ -81,7 +81,7 @@ export default function KidsHeroes() {
       </section>
 
       {/* Tier choice */}
-      <section className="mt-6 rounded-2xl border-2 border-highlight bg-yellow-50 p-4">
+      <section className="glass mt-6 rounded-[22px] p-4 outline-2 -outline-offset-1 outline-highlight">
         <div className="flex items-center gap-3">
           <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-xl text-highlight">
             ★
@@ -96,7 +96,7 @@ export default function KidsHeroes() {
             <p className="text-sm text-urgent-text">{error}</p>
             <button
               onClick={reload}
-              className="mt-3 rounded-xl border border-urgent-text px-3 py-2 font-display text-sm font-semibold uppercase tracking-widest text-urgent-text"
+              className="mt-3 rounded-full border border-urgent-text px-3 py-2 font-display text-sm font-semibold uppercase tracking-widest text-urgent-text"
             >
               Try again
             </button>
@@ -124,7 +124,7 @@ export default function KidsHeroes() {
               type="button"
               onClick={handleStart}
               disabled={!tier}
-              className="mt-4 w-full rounded-xl bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white disabled:opacity-50"
+              className="mt-4 w-full rounded-full bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white disabled:opacity-50"
               data-cy="hero-start"
             >
               Become a Kids Hero

@@ -76,7 +76,7 @@ export default function AdminWishlist() {
           <p className="text-sm text-urgent-text">{error}</p>
           <button
             onClick={reload}
-            className="mt-3 rounded-xl border border-urgent-text px-3 py-2 text-sm font-semibold text-urgent-text"
+            className="mt-3 rounded-full border border-urgent-text px-3 py-2 text-sm font-semibold text-urgent-text"
           >
             Try again
           </button>
@@ -85,7 +85,7 @@ export default function AdminWishlist() {
 
       {/* Empty state */}
       {!loading && !error && items.length === 0 && (
-        <div className="mt-6 rounded-2xl border border-dashed border-line bg-white p-6 text-center" data-cy="admin-wishlist-empty">
+        <div className="mt-6 glass rounded-[22px] p-6 text-center" data-cy="admin-wishlist-empty">
           <p className="font-semibold text-ink">No items yet</p>
           <p className="mt-1 text-sm text-muted">Tap “Add item” to post the first need.</p>
         </div>
@@ -128,12 +128,12 @@ export default function AdminWishlist() {
       {/* Bottom of the screen: "Archive (n)" in select mode, otherwise "+ Add item".
           bottom-16 sits just above the bottom nav. */}
       {selecting && hasItems ? (
-        <div className="fixed inset-x-0 bottom-16 z-10 mx-auto max-w-md px-4 pb-[env(safe-area-inset-bottom)]">
+        <div className="fixed inset-x-0 bottom-24 z-10 mx-auto max-w-md px-4 pb-[env(safe-area-inset-bottom)]">
           <button
             type="button"
             onClick={openConfirm}
             disabled={selected.size === 0}
-            className="w-full rounded-xl bg-urgent-text py-3 font-semibold text-white shadow-lg disabled:bg-muted disabled:opacity-60"
+            className="w-full rounded-full bg-urgent-text py-3 font-semibold text-white shadow-lg disabled:bg-muted disabled:opacity-60"
             data-cy="admin-archive-button"
           >
             Archive ({selected.size})
@@ -142,7 +142,7 @@ export default function AdminWishlist() {
       ) : (
         <Link
           to="/admin/wishlist/new"
-          className="fixed bottom-24 right-4 z-10 flex items-center gap-2 rounded-full bg-primary px-5 py-3 font-semibold text-white shadow-lg transition active:scale-95"
+          className="fixed bottom-28 right-4 z-10 flex items-center gap-2 rounded-full bg-primary px-5 py-3 font-semibold text-white shadow-lg transition active:scale-95"
           data-cy="admin-add-item"
         >
           <span aria-hidden="true" className="text-xl leading-none">+</span>

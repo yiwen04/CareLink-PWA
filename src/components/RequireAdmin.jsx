@@ -9,7 +9,7 @@ export default function RequireAdmin() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-page font-sans text-muted">
+      <div className="flex min-h-screen items-center justify-center font-sans text-muted">
         Checking access…
       </div>
     )
@@ -17,7 +17,7 @@ export default function RequireAdmin() {
 
   if (error) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-page px-4 text-center font-sans">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center font-sans">
         <p className="text-urgent-text">{error}</p>
         <Link to="/admin/login" className="font-semibold text-primary">Go to admin log in</Link>
       </div>

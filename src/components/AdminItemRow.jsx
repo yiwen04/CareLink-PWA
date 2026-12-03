@@ -34,13 +34,13 @@ export default function AdminItemRow({ item, selecting, selected, onToggle }) {
     </div>
   )
 
-  const rowClass = 'flex items-center gap-3 rounded-2xl border-2 bg-white p-4 transition active:scale-[0.98]'
+  const rowClass = 'flex items-center gap-3 glass rounded-[22px] p-4 transition active:scale-[0.98]'
 
   if (selecting) {
     // <label> around a real checkbox: tapping anywhere on the row ticks it
     return (
       <label
-        className={`${rowClass} cursor-pointer ${selected ? 'border-primary bg-accent' : 'border-line'}`}
+        className={`${rowClass} cursor-pointer ${selected ? 'outline-2 -outline-offset-1 outline-primary' : ''}`}
         data-cy="admin-wishlist-row"
       >
         <input
@@ -57,7 +57,7 @@ export default function AdminItemRow({ item, selecting, selected, onToggle }) {
   }
 
   return (
-    <Link to={`/admin/wishlist/${item.id}`} className={`${rowClass} border-line`} data-cy="admin-wishlist-row">
+    <Link to={`/admin/wishlist/${item.id}`} className={rowClass} data-cy="admin-wishlist-row">
       {details}
       {/* Chevron: hints that the row opens a page */}
       <span aria-hidden="true" className="text-2xl text-muted">›</span>

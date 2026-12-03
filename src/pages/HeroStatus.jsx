@@ -55,7 +55,7 @@ export default function HeroStatus() {
   }
 
   const backToHeroes = (
-    <Link to="/kids-heroes" className="mt-6 block w-full rounded-xl border-2 border-primary py-3 text-center font-semibold text-primary">
+    <Link to="/kids-heroes" className="mt-6 block w-full rounded-full border-2 border-primary py-3 text-center font-semibold text-primary">
       Back to Kids Heroes
     </Link>
   )
@@ -69,7 +69,7 @@ export default function HeroStatus() {
         <button
           onClick={checkAgain}
           disabled={checking}
-          className="mt-3 rounded-xl border border-urgent-text px-3 py-2 font-display text-sm font-semibold uppercase tracking-widest text-urgent-text disabled:opacity-60"
+          className="mt-3 rounded-full border border-urgent-text px-3 py-2 font-display text-sm font-semibold uppercase tracking-widest text-urgent-text disabled:opacity-60"
         >
           {checking ? 'Trying…' : 'Try again'}
         </button>
@@ -103,8 +103,8 @@ export default function HeroStatus() {
 
       {/* Badge card: pending → Status Pending; active → Kids Hero + season badge; failed → none */}
       <section
-        className={`mt-6 rounded-2xl border-2 p-6 text-center ${
-          isActive ? 'border-highlight bg-yellow-50' : 'border-line bg-white'
+        className={`glass mt-6 rounded-[22px] p-6 text-center ${
+          isActive ? 'outline-2 -outline-offset-1 outline-highlight' : ''
         }`}
       >
         {badges.length > 0 && (
@@ -126,7 +126,7 @@ export default function HeroStatus() {
 
       {/* Badges you can earn: earned ones in colour, the rest locked (hidden if not confirmed or failed) */}
       {hero.status !== 'failed' && (
-        <section className="mt-4 rounded-2xl border border-line bg-white p-4" data-cy="hero-earnable">
+        <section className="mt-4 glass rounded-[22px] p-4" data-cy="hero-earnable">
           <h2 className="font-semibold text-brand">Badges you can earn</h2>
           <div className="mt-3 grid grid-cols-4 gap-3">
             {EARNABLE.map((slug) => (
@@ -142,11 +142,11 @@ export default function HeroStatus() {
       {/* Active: monthly gift + next transfer */}
       {isActive && (
         <div className="mt-4 grid grid-cols-2 gap-3">
-          <div className="rounded-2xl border border-line bg-white p-4">
+          <div className="glass rounded-[22px] p-4">
             <p className="text-sm text-muted">Monthly gift</p>
             <p className="mt-1 text-xl font-bold text-ink">{monthly}</p>
           </div>
-          <div className="rounded-2xl border border-line bg-white p-4">
+          <div className="glass rounded-[22px] p-4">
             <p className="text-sm text-muted">Next transfer</p>
             <p className="mt-1 text-xl font-bold text-ink" data-cy="hero-next-transfer">
               {next ? formatDate(next.toISOString()) : '—'}
@@ -160,7 +160,7 @@ export default function HeroStatus() {
         <button
           onClick={checkAgain}
           disabled={checking}
-          className="mt-4 w-full rounded-xl border-2 border-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-primary disabled:opacity-60"
+          className="mt-4 w-full rounded-full border-2 border-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-primary disabled:opacity-60"
           data-cy="hero-check-again"
         >
           {checking ? 'Checking…' : 'Check again'}
@@ -181,7 +181,7 @@ export default function HeroStatus() {
       {isActive && (
         <button
           onClick={() => setShowTransfer(true)}
-          className="mt-4 w-full rounded-xl bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white"
+          className="mt-4 w-full rounded-full bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white"
           data-cy="hero-show-transfer"
         >
           See transfer details

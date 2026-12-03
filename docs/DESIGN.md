@@ -4,8 +4,9 @@ The style for the **public (donor) side** of CareLink: a clean, quiet, "luxury
 brand" look (think Saint Laurent / Gucci headers). Follow this for every new
 page or fix so the app stays consistent.
 
-The **admin side** (`AdminLayout` and admin pages) keeps its own simpler style.
-Don't restyle admin unless that's the task.
+Surfaces use an iOS-style **"Liquid Glass"** look: frosted glass cards over one
+fixed lavender-to-cream gradient. The **admin side** (`AdminLayout` and admin
+pages) shares the gradient and glass surfaces, but keeps its own navy top bar.
 
 ---
 
@@ -21,7 +22,7 @@ hex values in components.**
 | `primary` | `#36368C` | Filled buttons, progress bar fill, links, selected states |
 | `ink` | `#1B1B33` | Body text, card titles |
 | `muted` | `#54546E` | Descriptions, helper text, secondary labels (grey-navy, not full navy) |
-| `page` | `#F3F0FB` | Lavender page background |
+| `page` | `#F3F0FB` | Old page background. Now only used for small fills (category chip); pages show the gradient instead |
 | `accent` | `#E8E4F6` | Soft lavender fills (active drawer link, info boxes) |
 | `line` | `#DDD8EE` | Card borders, dividers, empty progress bar |
 | `highlight` | `#FACC15` | Yellow accent: Kids Heroes box border, selected tier. **Never as text on white** (only 1.53:1 contrast) |
@@ -57,7 +58,31 @@ If you need a new weight, add it to the Google Fonts link first.
 
 - Mobile-first. Page content sits in `mx-auto max-w-md px-4 py-6`, set once in
   [`Layout.jsx`](../src/components/Layout.jsx), so pages don't add their own side padding.
-- Background is `bg-page` (lavender). Content blocks are white cards on top of it.
+- Background: one fixed gradient behind every page, donor and admin
+  (`linear-gradient(160deg, #D6D0F7 0%, #ECE8FA 45%, #FFF3CF 100%)`). It is the
+  `app-background` div in [`App.jsx`](../src/App.jsx), not a page class: it's a
+  `position: fixed` layer because `background-attachment: fixed` is buggy on iOS Safari.
+  **Don't put `bg-page`, `bg-white` or any solid background on page wrappers**, or
+  the gradient gets covered.
+
+### Glass surfaces
+
+Defined once in [`src/index.css`](../src/index.css) as Tailwind `@utility` classes.
+
+| Class | Use for |
+|---|---|
+| `glass` | Cards, wishlist items, tier options, admin rows, admin bottom nav |
+| `glass-strong` | Bottom sheets, side drawer, forms (whiter, so text stays readable) |
+| `glass-input` | Text inputs inside sheets and forms (16px corners). Add `border border-line` |
+
+- Corners: cards `rounded-[22px]`, sheets/drawer/form panels `rounded-[32px]`.
+- Fallbacks are built in: without `backdrop-filter` support, or with
+  "Reduce transparency" turned on, glass becomes solid white (92%).
+- Selected or warning states use an **outline**, not a border or ring (glass
+  already sets the border and shadow):
+  `outline-2 -outline-offset-1 outline-primary` (or `outline-highlight`, `outline-urgent-text`).
+- **Buttons are never glass.** Status pills keep their own colours.
+- The header is never glass (see below).
 - Must fit at **375px** wide with nothing wrapping or scrolling sideways.
 - Tap targets are at least **44×44px** (`h-11 w-11`).
 
@@ -65,7 +90,9 @@ If you need a new weight, add it to the Google Fonts link first.
 
 One row: `[logo + wordmark] ........ [Crown] [Cart] [Menu]`
 
-- `sticky top-0 z-20 bg-white px-4 py-2`, `justify-between`, **no bottom border**.
+- `flex justify-between px-4 py-2`, sitting straight on the gradient:
+  **no background, no border, no blur, no shadow.**
+- **Not sticky.** It scrolls away with the page.
 - Icons from `lucide-react`: `size={22} strokeWidth={1.75}`, `text-brand`.
   **No border, no box, no background.** Each is in a 44×44 tap area, `gap-1` between them.
 - The current page's icon gets a small navy dot underneath
@@ -74,8 +101,9 @@ One row: `[logo + wordmark] ........ [Crown] [Cart] [Menu]`
 
 ### Drawer menu
 
-- Slides in **from the right** (`right-0 animate-slide-in-right`), `w-64 bg-white p-4`,
-  with a `bg-black/40` backdrop. Tapping the backdrop closes it.
+- Slides in **from the right** (`right-0 animate-slide-in-right`),
+  `glass-strong w-64 rounded-l-[32px] p-4`, with a `bg-black/30` backdrop.
+  Tapping the backdrop closes it.
 - Heading is `<Wordmark />`, not "Menu".
 - Order: Wishlist · Kids Heroes · (My latest pledge / My Kids Hero badge, if
   saved on this device) · divider (`border-t border-line`) · Admin.
@@ -84,7 +112,14 @@ One row: `[logo + wordmark] ........ [Crown] [Cart] [Menu]`
 ### Bottom sheets
 
 Use [`<BottomSheet />`](../src/components/BottomSheet.jsx) for pop-up steps
-(confirm, checkout, custom amount). Don't build new modals.
+(confirm, checkout, custom amount). Don't build new modals. It is
+`glass-strong` with `rounded-t-[32px]` and a small grab handle at the top.
+
+### Admin bottom nav
+
+A floating `glass` pill (`rounded-full`), inset `inset-x-4` from the sides and
+lifted above `env(safe-area-inset-bottom)`. The active tab gets `bg-white/70`.
+Donor pages have **no** bottom nav.
 
 ## 5. Page titles
 
@@ -102,14 +137,14 @@ No coloured banners.
 
 | Thing | Classes |
 |---|---|
-| **Card** | `rounded-2xl border border-line bg-white p-4` |
+| **Card** | `glass rounded-[22px] p-4` |
 | **Section title in a card** | `font-display text-sm font-semibold uppercase tracking-widest text-brand` |
-| **Primary button** | `w-full rounded-xl bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white disabled:opacity-50` |
+| **Primary button** | `w-full rounded-full bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white disabled:opacity-50` (solid, never glass) |
 | **Secondary button** | same, but `border-2 border-primary text-primary` (no fill) |
 | **Status pill** (URGENT / NEEDED) | `rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide` + the pill colours |
 | **Category chip on a card** | `<ItemTypeChip />` |
 | **Progress bar** | track `h-2.5 rounded-full bg-line`, fill `bg-primary`, text below `text-sm text-muted` |
-| **Form field** | `<FormField />`; label `font-semibold text-ink`, errors `text-urgent-text` |
+| **Form field** | `<FormField />`; label `font-semibold text-ink`, errors `text-urgent-text`; input `glass-input border border-line px-4 py-3` |
 
 Button text: write it in normal case in code ("Become a Kids Hero"); the
 classes make it uppercase.

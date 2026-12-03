@@ -25,7 +25,7 @@ export default function PledgeThankYou() {
     <Link
       to="/"
       data-cy="thanks-back"
-      className="mt-8 block w-full rounded-xl bg-primary py-3 text-center font-semibold text-white"
+      className="mt-8 block w-full rounded-full bg-primary py-3 text-center font-semibold text-white"
     >
       Back to wishlist
     </Link>
@@ -57,7 +57,7 @@ export default function PledgeThankYou() {
       <p className="mt-2 text-muted">Your pledge is saved. Here is your summary.</p>
 
       {/* Pledge summary */}
-      <div className="mt-6 rounded-2xl border border-line bg-white p-4">
+      <div className="mt-6 glass rounded-[22px] p-4">
         <div className="flex items-start justify-between gap-3">
           <p className="font-semibold text-ink">{qty} × {itemName}</p>
           <span className="shrink-0 rounded-full bg-needed-bg px-3 py-1 text-sm font-semibold text-needed-text">
@@ -93,7 +93,7 @@ export default function PledgeThankYou() {
             <Link
               to={`/pledge/status/${pledgeId}`}
               data-cy="thanks-status-link"
-              className="rounded-xl bg-primary py-3 text-center font-semibold text-white"
+              className="rounded-full bg-primary py-3 text-center font-semibold text-white"
             >
               View status
             </Link>
@@ -101,7 +101,7 @@ export default function PledgeThankYou() {
               type="button"
               onClick={copyLink}
               data-cy="thanks-copy-link"
-              className="rounded-xl border-2 border-primary bg-white py-3 font-display text-sm font-semibold uppercase tracking-widest text-primary"
+              className="rounded-full border-2 border-primary bg-white py-3 font-display text-sm font-semibold uppercase tracking-widest text-primary"
             >
               {copied ? 'Copied!' : 'Copy link'}
             </button>
