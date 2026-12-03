@@ -47,7 +47,7 @@ export default function PledgeStatus() {
   }
 
   const backLink = (
-    <Link to="/" className="mt-6 block w-full rounded-xl border-2 border-primary py-3 text-center font-semibold text-primary">
+    <Link to="/" className="mt-6 block w-full rounded-full border-2 border-primary py-3 text-center font-semibold text-primary">
       Back to wish list
     </Link>
   )
@@ -61,7 +61,7 @@ export default function PledgeStatus() {
         <button
           onClick={checkAgain}
           disabled={checking}
-          className="mt-3 rounded-xl border border-urgent-text px-3 py-2 font-display text-sm font-semibold uppercase tracking-widest text-urgent-text disabled:opacity-60"
+          className="mt-3 rounded-full border border-urgent-text px-3 py-2 font-display text-sm font-semibold uppercase tracking-widest text-urgent-text disabled:opacity-60"
         >
           {checking ? 'Trying…' : 'Try again'}
         </button>
@@ -86,7 +86,7 @@ export default function PledgeStatus() {
     <div data-cy={`pledge-status-${pledge.status}`}>
       <h1 className="text-2xl font-bold text-ink">Thank you, {pledge.first_name}!</h1>
 
-      <div className="mt-4 rounded-2xl border border-line bg-white p-4">
+      <div className="mt-4 glass rounded-[22px] p-4">
         <div className="flex items-start justify-between gap-3">
           <p className="font-semibold text-ink">
             {pledge.qty} × {pledge.item_name}
@@ -110,7 +110,7 @@ export default function PledgeStatus() {
         <button
           onClick={checkAgain}
           disabled={checking}
-          className="mt-4 w-full rounded-xl border-2 border-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-primary disabled:opacity-60"
+          className="mt-4 w-full rounded-full border-2 border-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-primary disabled:opacity-60"
           data-cy="pledge-check-again"
         >
           {checking ? 'Checking…' : 'Check again'}

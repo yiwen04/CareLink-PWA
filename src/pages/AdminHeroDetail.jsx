@@ -80,7 +80,7 @@ export default function AdminHeroDetail() {
       )}
 
       {/* Details */}
-      <dl className="mt-4 rounded-2xl border border-line bg-white px-4" data-cy="hero-details">
+      <dl className="mt-4 glass rounded-[22px] px-4" data-cy="hero-details">
         <DetailRow label="Plan">{hero.subscription_tiers?.name ?? 'Kids Hero'}</DetailRow>
         <DetailRow label="Amount">{monthly}</DetailRow>
         <DetailRow label="Submitted">{formatDate(hero.created_at)}</DetailRow>
@@ -110,7 +110,7 @@ export default function AdminHeroDetail() {
           <button
             type="button"
             onClick={() => openSheet('activate')}
-            className="rounded-xl bg-primary py-3 font-semibold text-white"
+            className="rounded-full bg-primary py-3 font-semibold text-white"
             data-cy="hero-activate"
           >
             Activate
@@ -118,7 +118,7 @@ export default function AdminHeroDetail() {
           <button
             type="button"
             onClick={() => openSheet('fail')}
-            className="rounded-xl border-2 border-urgent-text bg-white py-3 font-semibold text-urgent-text"
+            className="rounded-full border-2 border-urgent-text bg-white py-3 font-semibold text-urgent-text"
             data-cy="hero-fail"
           >
             Mark failed

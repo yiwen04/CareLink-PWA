@@ -27,7 +27,7 @@ export default function DeclinePledgeSheet({ pledge, busy, error, onCancel, onDe
           type="button"
           onClick={close}
           disabled={busy}
-          className="rounded-xl border-2 border-primary py-3 font-semibold text-primary disabled:opacity-60"
+          className="rounded-full border-2 border-primary py-3 font-semibold text-primary disabled:opacity-60"
           data-cy="decline-cancel"
         >
           Cancel
@@ -36,7 +36,7 @@ export default function DeclinePledgeSheet({ pledge, busy, error, onCancel, onDe
           type="button"
           onClick={onDecline}
           disabled={busy}
-          className="rounded-xl bg-urgent-text py-3 font-semibold text-white disabled:opacity-60"
+          className="rounded-full bg-urgent-text py-3 font-semibold text-white disabled:opacity-60"
           data-cy="decline-submit"
         >
           {busy ? 'Declining…' : 'Decline'}

@@ -86,7 +86,7 @@ export default function Wishlist() {
               to={isClosed ? undefined : `/pledge/${item.id}`}
               data-cy={isFullyPledged ? 'wishlist-card-full' : 'wishlist-card'}
               aria-disabled={isClosed || undefined}
-              className={`block rounded-2xl border border-line bg-white p-4 ${isClosed ? 'opacity-70' : 'transition active:scale-[0.98]'}`}
+              className={`block glass rounded-[22px] p-4 ${isClosed ? 'opacity-70' : 'transition active:scale-[0.98]'}`}
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">

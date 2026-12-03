@@ -46,7 +46,7 @@ export default function PaymentDetails({ title = 'Transfer to:', reference }) {
       <a
         href={duitNowQr}
         download={duitNowQrFileName}
-        className="mx-auto mt-2 block w-fit rounded-xl border border-primary px-4 py-2 font-display text-sm font-semibold uppercase tracking-widest text-primary"
+        className="mx-auto mt-2 block w-fit rounded-full border border-primary px-4 py-2 font-display text-sm font-semibold uppercase tracking-widest text-primary"
         data-cy="payment-save-qr"
       >
         Save QR
@@ -68,7 +68,7 @@ export default function PaymentDetails({ title = 'Transfer to:', reference }) {
             <button
               type="button"
               onClick={copyAccountNumber}
-              className="rounded-xl bg-primary px-4 py-2 font-display text-sm font-semibold uppercase tracking-widest text-white"
+              className="rounded-full bg-primary px-4 py-2 font-display text-sm font-semibold uppercase tracking-widest text-white"
               data-cy="payment-copy"
             >
               Copy
@@ -112,7 +112,7 @@ export default function PaymentDetails({ title = 'Transfer to:', reference }) {
             alt={`DuitNow QR code for ${qrShortName}`}
             className="max-h-[75vh] w-full max-w-sm rounded-xl bg-white object-contain p-3"
           />
-          <button type="button" className="rounded-xl bg-white px-5 py-2 font-display text-sm font-semibold uppercase tracking-widest text-primary">
+          <button type="button" className="rounded-full bg-white px-5 py-2 font-display text-sm font-semibold uppercase tracking-widest text-primary">
             Close
           </button>
         </div>

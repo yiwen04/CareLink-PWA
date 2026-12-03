@@ -10,7 +10,7 @@ export default function ReceiptPreview({ path, url, error }) {
 
   if (!path) {
     return (
-      <p className="rounded-2xl border border-dashed border-line bg-white p-4 text-sm text-muted" data-cy="receipt-none">
+      <p className="glass rounded-[22px] p-4 text-sm text-muted" data-cy="receipt-none">
         No receipt uploaded. Check your bank statement for a matching transfer.
       </p>
     )
@@ -30,7 +30,7 @@ export default function ReceiptPreview({ path, url, error }) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-primary py-3 font-semibold text-primary"
+      className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-primary py-3 font-semibold text-primary"
       data-cy="receipt-open"
     >
       <span aria-hidden="true">📄</span> Open receipt

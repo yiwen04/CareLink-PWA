@@ -7,7 +7,7 @@ export default function HeroRow({ hero }) {
   return (
     <Link
       to={`/admin/heroes/${hero.id}`}
-      className="flex items-center gap-3 rounded-2xl border-2 border-line bg-white p-4 transition active:scale-[0.98]"
+      className="flex items-center gap-3 glass rounded-[22px] p-4 transition active:scale-[0.98]"
       data-cy="hero-row"
     >
       <div className="min-w-0 flex-1">

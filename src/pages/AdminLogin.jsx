@@ -52,10 +52,10 @@ export default function AdminLogin() {
   }
 
   const inputClass =
-    'w-full rounded-xl border border-line bg-white px-4 py-3 text-ink outline-none focus:border-primary'
+    'w-full glass-input border border-line px-4 py-3 text-ink outline-none focus:border-primary'
 
   return (
-    <div className="flex min-h-screen flex-col bg-page font-sans text-ink">
+    <div className="flex min-h-screen flex-col font-sans text-ink">
       {/* Navy header band */}
       <header className="bg-brand px-4 pb-10 pt-8 text-center">
         {/* White tile keeps the colourful logo readable on the navy band */}
@@ -75,7 +75,7 @@ export default function AdminLogin() {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="space-y-5 rounded-2xl bg-white p-6 shadow-sm"
+          className="glass-strong space-y-5 rounded-[32px] p-6"
           data-cy="admin-login-form"
         >
           <h1 className="text-2xl font-bold text-ink">Admin log in</h1>
@@ -118,7 +118,7 @@ export default function AdminLogin() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-primary py-3 font-semibold text-white disabled:opacity-60"
+            className="w-full rounded-full bg-primary py-3 font-semibold text-white disabled:opacity-60"
             data-cy="admin-login-submit"
           >
             {loading ? 'Logging in…' : 'Log in'}

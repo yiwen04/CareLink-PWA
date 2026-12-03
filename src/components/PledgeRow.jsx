@@ -15,8 +15,8 @@ export default function PledgeRow({ pledge, availability }) {
   return (
     <Link
       to={`/admin/donations/${pledge.id}`}
-      className={`flex items-center gap-3 rounded-2xl border-2 bg-white p-4 transition active:scale-[0.98] ${
-        stale ? 'border-urgent-text' : 'border-line'
+      className={`flex items-center gap-3 glass rounded-[22px] p-4 transition active:scale-[0.98] ${
+        stale ? 'outline-2 -outline-offset-1 outline-urgent-text' : ''
       }`}
       data-cy="pledge-row"
     >

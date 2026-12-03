@@ -16,7 +16,7 @@ export default function GeneralFundCard() {
   if (!fund) return <p className="mt-4 text-sm text-muted">Loading General Fund…</p>
 
   return (
-    <section className="mt-4 rounded-2xl border border-line bg-white p-4" data-cy="general-fund">
+    <section className="mt-4 glass rounded-[22px] p-4" data-cy="general-fund">
       <p className="text-sm text-muted">General Fund (daily needs)</p>
       <p className="mt-1 text-2xl font-bold text-brand" data-cy="general-fund-total">
         {formatRM(fund.total)}

@@ -23,7 +23,7 @@ function Field({ label, name, type = 'text', placeholder, value, onChange, error
         placeholder={placeholder}
         value={value}
         onChange={onChange}
-        className={`w-full rounded-xl border bg-white px-4 py-3 text-ink outline-none focus:border-primary ${
+        className={`w-full glass-input border px-4 py-3 text-ink outline-none focus:border-primary ${
           error ? 'border-urgent-text' : 'border-line'
         }`}
       />
@@ -192,7 +192,7 @@ export default function PledgeForm() {
   }
 
   const stepButton =
-    'flex h-11 w-11 items-center justify-center rounded-xl border-2 border-primary text-xl text-primary disabled:opacity-30'
+    'flex h-11 w-11 items-center justify-center rounded-full border-2 border-primary text-xl text-primary disabled:opacity-30'
 
   return (
     <div>
@@ -200,7 +200,7 @@ export default function PledgeForm() {
       <h1 className="mt-4 text-2xl font-bold text-ink">Pledge an item</h1>
 
       {/* Item summary */}
-      <div className="mt-4 rounded-2xl bg-accent p-4">
+      <div className="glass mt-4 rounded-[22px] p-4">
         <p className="font-semibold text-brand">{item.name}</p>
         <div className="mt-1">
           <ItemTypeChip type={item.item_type} />
@@ -210,59 +210,62 @@ export default function PledgeForm() {
         </p>
       </div>
 
-      {/* Quantity + amount */}
-      <div className="mt-6 grid grid-cols-2 gap-4">
-        <div>
-          <p className="text-muted">Quantity</p>
-          <div className="mt-2 flex items-center gap-4">
-            <button type="button" className={stepButton} onClick={() => setQty(qty - 1)} disabled={qty <= 1}>−</button>
-            <span className="w-6 text-center text-lg font-semibold">{qty}</span>
-            <button type="button" className={stepButton} onClick={() => setQty(qty + 1)} disabled={qty >= remaining}>+</button>
-          </div>
-        </div>
-        {amount !== null && (
+      {/* Pledge form panel (glass-strong keeps the form readable) */}
+      <div className="glass-strong mt-6 rounded-[32px] p-5">
+        {/* Quantity + amount */}
+        <div className="grid grid-cols-2 gap-4">
           <div>
-            <p className="text-muted">Pledge amount</p>
-            <p className="mt-2 text-2xl font-bold text-brand">RM {amount.toFixed(2)}</p>
+            <p className="text-muted">Quantity</p>
+            <div className="mt-2 flex items-center gap-4">
+              <button type="button" className={stepButton} onClick={() => setQty(qty - 1)} disabled={qty <= 1}>−</button>
+              <span className="w-6 text-center text-lg font-semibold">{qty}</span>
+              <button type="button" className={stepButton} onClick={() => setQty(qty + 1)} disabled={qty >= remaining}>+</button>
+            </div>
           </div>
-        )}
-      </div>
-      <p className="mt-2 text-sm text-muted" data-cy="pledge-max-note">Only {remaining} still needed</p>
-      {price && <p className="mt-1 text-xs text-muted">Price: RM {price.toFixed(2)} each</p>}
+          {amount !== null && (
+            <div>
+              <p className="text-muted">Pledge amount</p>
+              <p className="mt-2 text-2xl font-bold text-brand">RM {amount.toFixed(2)}</p>
+            </div>
+          )}
+        </div>
+        <p className="mt-2 text-sm text-muted" data-cy="pledge-max-note">Only {remaining} still needed</p>
+        {price && <p className="mt-1 text-xs text-muted">Price: RM {price.toFixed(2)} each</p>}
 
-      {/* Donor details */}
-      <div className="mt-6 space-y-5">
-        <Field label="Your name" name="name" placeholder="Full name" value={form.name} onChange={updateField} error={errors.name} />
-        <Field label="Email" name="email" type="email" placeholder="name@example.com" value={form.email} onChange={updateField} error={errors.email} />
-        <Field label="Phone (optional)" name="phone" type="tel" placeholder="012-345 6789" value={form.phone} onChange={updateField} error={errors.phone} />
-      </div>
+        {/* Donor details */}
+        <div className="mt-6 space-y-5">
+          <Field label="Your name" name="name" placeholder="Full name" value={form.name} onChange={updateField} error={errors.name} />
+          <Field label="Email" name="email" type="email" placeholder="name@example.com" value={form.email} onChange={updateField} error={errors.email} />
+          <Field label="Phone (optional)" name="phone" type="tel" placeholder="012-345 6789" value={form.phone} onChange={updateField} error={errors.phone} />
+        </div>
 
-      <label className="mt-6 flex items-start gap-3">
-        <input
-          type="checkbox"
-          checked={allowGeneralFund}
-          onChange={(e) => setAllowGeneralFund(e.target.checked)}
-          className="mt-1 h-5 w-5 shrink-0 accent-primary"
-          data-cy="pledge-general-fund"
-        />
-        <span className="text-sm text-ink">
-          If this item is already fully funded, use my donation for the General Fund (daily needs).
-        </span>
-      </label>
+        <label className="mt-6 flex items-start gap-3">
+          <input
+            type="checkbox"
+            checked={allowGeneralFund}
+            onChange={(e) => setAllowGeneralFund(e.target.checked)}
+            className="mt-1 h-5 w-5 shrink-0 accent-primary"
+            data-cy="pledge-general-fund"
+          />
+          <span className="text-sm text-ink">
+            If this item is already fully funded, use my donation for the General Fund (daily needs).
+          </span>
+        </label>
 
-      <p className="mt-4 text-sm text-muted">
-        We only use your details to confirm your pledge.
-      </p>
-
-      {pageError && (
-        <p role="alert" data-cy="pledge-taken-error" className="mt-4 rounded-xl bg-urgent-bg px-4 py-3 text-sm text-urgent-text">
-          {pageError}
+        <p className="mt-4 text-sm text-muted">
+          We only use your details to confirm your pledge.
         </p>
-      )}
 
-      <button data-cy="pledge-submit" onClick={handlePledge} className="mt-6 w-full rounded-xl bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white">
-        Pledge
-      </button>
+        {pageError && (
+          <p role="alert" data-cy="pledge-taken-error" className="mt-4 rounded-xl bg-urgent-bg px-4 py-3 text-sm text-urgent-text">
+            {pageError}
+          </p>
+        )}
+
+        <button data-cy="pledge-submit" onClick={handlePledge} className="mt-6 w-full rounded-full bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white">
+          Pledge
+        </button>
+      </div>
 
       {showCheckout && (
         <BottomSheet title="Confirm your pledge" onClose={() => !submitting && setShowCheckout(false)}>
@@ -296,7 +299,7 @@ export default function PledgeForm() {
             data-cy="pledge-confirm"
             onClick={confirmPledge}
             disabled={submitting || !!receiptError}
-            className="mt-6 w-full rounded-xl bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white disabled:opacity-60"
+            className="mt-6 w-full rounded-full bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white disabled:opacity-60"
           >
             {submitting ? 'Uploading…' : 'Confirm pledge'}
           </button>

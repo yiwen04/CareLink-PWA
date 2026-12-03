@@ -26,7 +26,7 @@ export default function AdminItemForm() {
 
       {/* On edit, show how far pledges have got (read-only) */}
       {!loading && item && (
-        <div className="mt-4 rounded-2xl bg-accent p-4">
+        <div className="glass mt-4 rounded-[22px] p-4">
           <p className="text-sm text-brand">
             {item.pledged_qty} of {item.target_qty} pledged
           </p>

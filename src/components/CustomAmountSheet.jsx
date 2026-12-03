@@ -39,7 +39,7 @@ export default function CustomAmountSheet({ initial = '', onClose, onContinue })
               placeholder="e.g. 75"
               aria-invalid={!!error}
               aria-describedby="custom_amount-msg"
-              className={`w-full rounded-xl border bg-white px-4 py-3 text-ink outline-none focus:border-primary ${
+              className={`w-full glass-input border px-4 py-3 text-ink outline-none focus:border-primary ${
                 error ? 'border-urgent-text' : 'border-line'
               }`}
               data-cy="hero-custom-input"
@@ -55,7 +55,7 @@ export default function CustomAmountSheet({ initial = '', onClose, onContinue })
 
         <button
           type="submit"
-          className="mt-6 w-full rounded-xl bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white"
+          className="mt-6 w-full rounded-full bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white"
           data-cy="hero-custom-continue"
         >
           Continue to transfer details

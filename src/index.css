@@ -36,3 +36,67 @@
     to { transform: translateX(0); }
   }
 }
+
+/* ---------- Liquid Glass ----------
+   Reusable frosted-glass surfaces. Written as Tailwind @utility blocks so they
+   behave like normal Tailwind classes (className="glass rounded-[22px] p-4").
+   .glass        → cards, rows, admin bottom nav
+   .glass-strong → sheets, drawer, forms (whiter, so text stays readable)
+   .glass-input  → text inputs inside sheets/forms */
+@utility glass {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.25));
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -1px 0 rgba(255, 255, 255, 0.3),
+    0 8px 24px rgba(27, 35, 80, 0.1);
+}
+
+@utility glass-strong {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.55));
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -1px 0 rgba(255, 255, 255, 0.3),
+    0 8px 24px rgba(27, 35, 80, 0.1);
+}
+
+@utility glass-input {
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 16px;
+}
+
+/* Fallbacks: no blur support, or the user asked for less transparency.
+   These sit outside Tailwind's layers, so they win over the utilities above. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-strong,
+  .glass-input {
+    background: rgba(255, 255, 255, 0.92);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong,
+  .glass-input {
+    background: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* One fixed gradient behind the whole app (donor and admin). Used on a
+   position:fixed div in App.jsx instead of background-attachment:fixed,
+   which is buggy on iOS Safari. Content scrolls over it. */
+@utility app-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(160deg, #d6d0f7 0%, #ece8fa 45%, #fff3cf 100%);
+}
