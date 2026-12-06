@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { requestSlipRead } from '../lib/readSlip'
 import { subscriptionReceiptPath } from '../utils/receipt'
 
 const SEND_ERROR = 'We could not send your details. Please try again.'
@@ -53,6 +54,7 @@ export function useSubscribe() {
       id: current.id,
       ...row,
       receipt_path: current.path,
+      slip_read_status: 'pending', // queue the receipt for reading (see read-slip)
     })
 
     // 23505 = "this id already exists": an earlier try was actually saved but
@@ -62,6 +64,8 @@ export function useSubscribe() {
       setSubmitError(SEND_ERROR)
       return null
     }
+
+    requestSlipRead('subscription', current.id) // background, never blocks
 
     setSubmitting(false)
     attempt.current = null // done; a new checkout starts fresh

@@ -9,6 +9,7 @@ import { receiptPath, validateReceipt, validateRequiredReceipt } from '../utils/
 import { useAvailability } from '../hooks/useAvailability'
 import { overPledgedMessage, readOverPledgedError, remainingQty, reservedQty } from '../utils/pledgeLimits'
 import { savePledgeId } from '../utils/pledgeStorage'
+import { requestSlipRead } from '../lib/readSlip'
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -141,6 +142,7 @@ export default function PledgeForm() {
       qty,
       receipt_path: path,
       allow_general_fund: allowGeneralFund,
+      slip_read_status: 'pending', // queue the receipt for reading (see read-slip)
     })
     setSubmitting(false)
     if (error) {
@@ -159,6 +161,7 @@ export default function PledgeForm() {
     }
 
     savePledgeId(pledgeId) // so the donor can find the status page again
+    requestSlipRead('pledge', pledgeId) // background, never blocks
 
     // Go to the thank-you page. "replace" swaps this form out of the history,
     // so pressing Back returns to the wishlist instead of a filled-in form.
