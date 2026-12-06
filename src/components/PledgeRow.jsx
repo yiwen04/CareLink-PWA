@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { formatDate, formatRM, pledgeAmount } from '../utils/format'
 import { confirmCheck, isStale } from '../utils/pledgeLimits'
+import SlipChip from './SlipChip'
 
 // One card on "Donations waiting" (Figma "8 Admin donations waiting").
 // Tapping it opens the detail page, where the admin checks the
@@ -34,6 +35,7 @@ export default function PledgeRow({ pledge, availability }) {
               </span>
             )}
             <span className="rounded-full bg-accent px-3 py-1 text-sm font-semibold text-brand">Pending</span>
+            <SlipChip row={pledge} expected={amount} />
           </div>
         </div>
 
