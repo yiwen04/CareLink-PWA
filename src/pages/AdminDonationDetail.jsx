@@ -4,6 +4,7 @@ import { usePledge } from '../hooks/usePledge'
 import { usePledgeDecision } from '../hooks/usePledgeDecision'
 import DetailRow from '../components/DetailRow'
 import ReceiptPreview from '../components/ReceiptPreview'
+import SlipDetailsCard from '../components/SlipDetailsCard'
 import ConfirmPledgeSheet from '../components/ConfirmPledgeSheet'
 import DeclinePledgeSheet from '../components/DeclinePledgeSheet'
 import RedirectPledgeSheet from '../components/RedirectPledgeSheet'
@@ -127,6 +128,7 @@ export default function AdminDonationDetail() {
       {/* Receipt */}
       <h2 className="mt-6 mb-2 font-semibold text-ink">Transfer receipt</h2>
       <ReceiptPreview path={pledge.receipt_path} url={receiptUrl} error={receiptError} />
+      <SlipDetailsCard type="pledge" id={pledge.id} expected={amount} hasReceipt={!!pledge.receipt_path} />
 
       {/* Over the amount needed: Confirm is off. Decline, or redirect if the donor allowed it. */}
       {isPending && check.exceeds && (

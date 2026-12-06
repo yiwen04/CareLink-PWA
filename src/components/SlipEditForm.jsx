@@ -1,0 +1,107 @@
+import { useState } from 'react'
+import FormField from './FormField'
+import { SLIP_TEXT_MAX, todayInKL, validateSlipEdit } from '../utils/slip'
+
+const inputClass = 'w-full glass-input border border-line px-4 py-3 text-ink outline-none focus:border-primary'
+
+// The admin types the slip details themselves (when the AI got them wrong).
+// slip: the current values (to start from). onSave(row) → Promise<boolean>.
+export default function SlipEditForm({ slip, saving, onSave, onCancel }) {
+  const [values, setValues] = useState({
+    amount: slip?.slip_amount != null ? Number(slip.slip_amount).toFixed(2) : '',
+    date: slip?.slip_date ?? '',
+    reference: slip?.slip_reference ?? '',
+    bank: slip?.slip_bank ?? '',
+  })
+  const [errors, setErrors] = useState({})
+  const today = todayInKL()
+
+  function update(e) {
+    setValues({ ...values, [e.target.name]: e.target.value })
+  }
+
+  async function submit(e) {
+    e.preventDefault()
+    const { errors: found, row } = validateSlipEdit(values, today)
+    setErrors(found)
+    if (Object.keys(found).length > 0) return
+    await onSave(row) // the card closes the form if it worked
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="mt-3 space-y-4" data-cy="slip-edit-form">
+      <FormField id="slip-amount" label="Amount (RM)" error={errors.amount}>
+        <input
+          id="slip-amount"
+          name="amount"
+          type="number"
+          inputMode="decimal"
+          step="0.01"
+          min="0.01"
+          value={values.amount}
+          onChange={update}
+          aria-describedby="slip-amount-msg"
+          className={inputClass}
+          data-cy="slip-edit-amount"
+        />
+      </FormField>
+      <FormField id="slip-date" label="Transfer date" error={errors.date}>
+        <input
+          id="slip-date"
+          name="date"
+          type="date"
+          max={today}
+          value={values.date}
+          onChange={update}
+          aria-describedby="slip-date-msg"
+          className={inputClass}
+          data-cy="slip-edit-date"
+        />
+      </FormField>
+      <FormField id="slip-reference" label="Reference" error={errors.reference}>
+        <input
+          id="slip-reference"
+          name="reference"
+          maxLength={SLIP_TEXT_MAX}
+          value={values.reference}
+          onChange={update}
+          aria-describedby="slip-reference-msg"
+          className={inputClass}
+          data-cy="slip-edit-reference"
+        />
+      </FormField>
+      <FormField id="slip-bank" label="Bank" error={errors.bank}>
+        <input
+          id="slip-bank"
+          name="bank"
+          maxLength={SLIP_TEXT_MAX}
+          value={values.bank}
+          onChange={update}
+          aria-describedby="slip-bank-msg"
+          className={inputClass}
+          data-cy="slip-edit-bank"
+        />
+      </FormField>
+
+      <div className="grid grid-cols-2 gap-3">
+        <button
+          type="submit"
+          disabled={saving}
+          className="rounded-full bg-primary py-3 font-semibold text-white disabled:opacity-40"
+          data-cy="slip-edit-save"
+        >
+          {saving ? 'Saving…' : 'Save'}
+        </button>
+        <button
+          type="button"
+          onClick={onCancel}
+          disabled={saving}
+          className="rounded-full border-2 border-primary bg-white py-3 font-semibold text-primary disabled:opacity-40"
+          data-cy="slip-edit-cancel"
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  )
+}
