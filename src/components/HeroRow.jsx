@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { formatDate, formatRM } from '../utils/format'
+import SlipChip from './SlipChip'
 
 // One pending Kids Hero on the admin "Donations waiting" list.
 // Same card style as PledgeRow. Tapping opens the detail page.
@@ -17,7 +18,10 @@ export default function HeroRow({ hero }) {
             <h2 className="truncate font-semibold text-ink">{hero.donor_name}</h2>
             <p className="truncate text-sm text-muted">{hero.donor_email}</p>
           </div>
-          <span className="shrink-0 rounded-full bg-accent px-3 py-1 text-sm font-semibold text-brand">Pending</span>
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            <span className="rounded-full bg-accent px-3 py-1 text-sm font-semibold text-brand">Pending</span>
+            <SlipChip row={hero} expected={hero.amount} />
+          </div>
         </div>
 
         <p className="mt-3 text-ink">

@@ -4,6 +4,7 @@ import { useHero } from '../hooks/useHero'
 import { usePendingDecision } from '../hooks/usePendingDecision'
 import DetailRow from '../components/DetailRow'
 import ReceiptPreview from '../components/ReceiptPreview'
+import SlipDetailsCard from '../components/SlipDetailsCard'
 import DecisionSheet from '../components/DecisionSheet'
 import { formatDate, formatRM } from '../utils/format'
 
@@ -104,6 +105,8 @@ export default function AdminHeroDetail() {
       {/* Receipt (10-minute signed link) */}
       <h2 className="mb-2 mt-6 font-semibold text-ink">Transfer receipt</h2>
       <ReceiptPreview path={hero.receipt_path} url={receiptUrl} error={receiptError} />
+      {/* Expected = the monthly amount (the database makes it equal the tier amount) */}
+      <SlipDetailsCard type="subscription" id={hero.id} expected={hero.amount} hasReceipt={!!hero.receipt_path} />
 
       {isPending && (
         <div className="mt-6 grid grid-cols-2 gap-3">

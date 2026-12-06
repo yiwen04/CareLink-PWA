@@ -6,7 +6,9 @@ import { supabase } from '../lib/supabase'
 function fetchPendingHeroes() {
   return supabase
     .from('subscriptions')
-    .select('id, donor_name, donor_email, amount, created_at, subscription_tiers(name, is_custom)')
+    .select(
+      'id, donor_name, donor_email, amount, created_at, slip_read_status, slip_amount, subscription_tiers(name, is_custom)'
+    )
     .eq('status', 'pending')
     .order('created_at', { ascending: true })
 }
