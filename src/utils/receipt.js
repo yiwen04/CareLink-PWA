@@ -1,5 +1,5 @@
 // Rules for transfer receipts. Keep in sync with the 'receipts' bucket
-// settings in supabase/migrations/20261116_pledge_receipts.sql.
+// settings in supabase/migrations/20261116063756_pledge_receipts.sql.
 export const RECEIPT_TYPES = {
   'image/jpeg': 'jpg',
   'image/png': 'png',

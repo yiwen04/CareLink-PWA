@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 
 // Ask the database for ONE pledge's public status.
-// get_pledge_status (migration 20261118_pledge_guards.sql) is a safe function:
+// get_pledge_status (migration 20261118145410_pledge_guards.sql) is a safe function:
 // first name, item, qty, price, status only. Never the email or phone.
 function fetchPledgeStatus(id) {
   return supabase.rpc('get_pledge_status', { p_id: id })

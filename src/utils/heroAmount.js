@@ -1,6 +1,6 @@
 // Kids Heroes amounts and tier labels.
 // HERO_MIN must match the insert policy in
-// supabase/migrations/20261116_kids_heroes.sql (custom amount >= 10, whole ringgit).
+// supabase/migrations/20261116132700_kids_heroes.sql (custom amount >= 10, whole ringgit).
 export const HERO_MIN = 10
 const HERO_MAX = 99999999 // numeric(10,2) limit, so the database never rejects it
 

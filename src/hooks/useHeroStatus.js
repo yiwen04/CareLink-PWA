@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 
 // Ask the database for ONE Kids Hero subscription's public status.
-// get_hero_status (migration 20261116_kids_heroes.sql) is a safe function:
+// get_hero_status (migration 20261116132700_kids_heroes.sql) is a safe function:
 // it returns only first_name, tier_name, amount, status and started_at,
 // never the email or phone, and works without logging in.
 function fetchHeroStatus(id) {

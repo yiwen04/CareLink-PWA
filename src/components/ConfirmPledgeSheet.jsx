@@ -4,7 +4,8 @@ import { formatDate, formatRM } from '../utils/format'
 
 // "Confirm this donation?" (Figma "8a Confirm donation sheet").
 // progress comes from progressAfterConfirm(); amount may be null (no price).
-export default function ConfirmPledgeSheet({ pledge, amount, progress, busy, error, onCancel, onConfirm }) {
+// busyLabel: optional text while busy (e.g. "Sending receipt…").
+export default function ConfirmPledgeSheet({ pledge, amount, progress, busy, busyLabel, error, onCancel, onConfirm }) {
   const itemName = pledge.wishlist_items?.name ?? 'this item'
 
   // While saving, ignore taps on the dark background / Close
@@ -57,7 +58,7 @@ export default function ConfirmPledgeSheet({ pledge, amount, progress, busy, err
           className="rounded-full bg-primary py-3 font-semibold text-white disabled:opacity-60"
           data-cy="confirm-submit"
         >
-          {busy ? 'Confirming…' : 'Confirm donation'}
+          {busy ? (busyLabel ?? 'Confirming…') : 'Confirm donation'}
         </button>
       </div>
     </BottomSheet>

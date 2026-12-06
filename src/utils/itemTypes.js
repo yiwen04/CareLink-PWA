@@ -1,5 +1,5 @@
 // Wish list item types. Must match the CHECK on wishlist_items.item_type
-// (supabase/migrations/20261118_item_type.sql), in this order.
+// (supabase/migrations/20261118152252_item_type.sql), in this order.
 export const ITEM_TYPES = [
   'Food',
   'Medical & Therapy',

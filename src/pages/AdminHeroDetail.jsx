@@ -1,11 +1,14 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useHero } from '../hooks/useHero'
 import { usePendingDecision } from '../hooks/usePendingDecision'
 import DetailRow from '../components/DetailRow'
 import ReceiptPreview from '../components/ReceiptPreview'
 import SlipDetailsCard from '../components/SlipDetailsCard'
 import DecisionSheet from '../components/DecisionSheet'
+import EReceiptCard from '../components/EReceiptCard'
+import { issueReceipt } from '../lib/receipts'
+import { approvalMessage, canHaveReceipt } from '../utils/eReceipt'
 import { formatDate, formatRM } from '../utils/format'
 
 // What to say when a subscription is no longer waiting
@@ -20,9 +23,13 @@ const LIST = '/admin/donations?tab=heroes'
 export default function AdminHeroDetail() {
   const { id } = useParams() // from the address /admin/heroes/:id
   const navigate = useNavigate()
+  // Opened from the Recent tab? Then "Back" returns there. Only admin paths are accepted.
+  const from = useLocation().state?.back
+  const backTo = typeof from === 'string' && from.startsWith('/admin/') ? from : LIST
   const { hero, receiptUrl, receiptError, loading, loadError } = useHero(id)
   const { decide, deciding, decisionError, clearError } = usePendingDecision('subscriptions', id)
   const [sheet, setSheet] = useState(null) // null, 'activate' or 'fail'
+  const [issuing, setIssuing] = useState(false) // making the e-receipt right after Activate
 
   function openSheet(name) {
     clearError()
@@ -34,14 +41,21 @@ export default function AdminHeroDetail() {
   async function handleDecision(status) {
     const ok = await decide(status)
     if (!ok) return // the error shows inside the sheet; it stays open
-    const message =
-      status === 'active' ? `${hero.donor_name} is now a Kids Hero.` : `Marked ${hero.donor_name}'s sign-up as failed.`
+
+    let message = `Marked ${hero.donor_name}'s sign-up as failed.`
+    if (status === 'active') {
+      // Already active in the database: a receipt problem never undoes that.
+      // The message says what happened; "Issue receipt" on this page can retry.
+      setIssuing(true)
+      message = approvalMessage(await issueReceipt('subscription', hero.id))
+      setIssuing(false)
+    }
     navigate(LIST, { replace: true, state: { message } })
   }
 
   const backLink = (
-    <Link to={LIST} className="text-sm font-semibold text-primary">
-      ← Back to Kids Heroes
+    <Link to={backTo} className="text-sm font-semibold text-primary">
+      {backTo === LIST ? '← Back to Kids Heroes' : '← Back to donations'}
     </Link>
   )
 
@@ -108,6 +122,11 @@ export default function AdminHeroDetail() {
       {/* Expected = the monthly amount (the database makes it equal the tier amount) */}
       <SlipDetailsCard type="subscription" id={hero.id} expected={hero.amount} hasReceipt={!!hero.receipt_path} />
 
+      {/* Official e-receipt: only once active */}
+      {canHaveReceipt('subscription', hero.status) && (
+        <EReceiptCard sourceType="subscription" id={hero.id} donorEmail={hero.donor_email} />
+      )}
+
       {isPending && (
         <div className="mt-6 grid grid-cols-2 gap-3">
           <button
@@ -133,8 +152,8 @@ export default function AdminHeroDetail() {
         <DecisionSheet
           title="Activate this Kids Hero?"
           actionLabel="Activate"
-          busyLabel="Activating…"
-          busy={deciding}
+          busyLabel={issuing ? 'Sending receipt…' : 'Activating…'}
+          busy={deciding || issuing}
           error={decisionError}
           onCancel={() => setSheet(null)}
           onConfirm={() => handleDecision('active')}

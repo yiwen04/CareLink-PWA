@@ -1,5 +1,5 @@
 // Pure helpers for the over-pledge rules. The database enforces them for real
-// (triggers in 20261118_pledge_guards.sql); these only decide what to SHOW.
+// (triggers in 20261118145410_pledge_guards.sql); these only decide what to SHOW.
 
 // A pending pledge with no receipt for this many days is "Stale"
 export const STALE_DAYS = 2

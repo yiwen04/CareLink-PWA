@@ -4,7 +4,8 @@ import { formatRM } from '../utils/format'
 // "Redirect to General Fund?" — used when the item is already fully funded
 // and the donor allowed their donation to go to daily needs instead.
 // Saves status 'redirected'. The item's progress does not change.
-export default function RedirectPledgeSheet({ pledge, amount, busy, error, onCancel, onRedirect }) {
+// busyLabel: optional text while busy (e.g. "Sending receipt…").
+export default function RedirectPledgeSheet({ pledge, amount, busy, busyLabel, error, onCancel, onRedirect }) {
   // While saving, ignore taps on the dark background / Close
   const close = () => {
     if (!busy) onCancel()
@@ -44,7 +45,7 @@ export default function RedirectPledgeSheet({ pledge, amount, busy, error, onCan
           className="rounded-full bg-primary py-3 font-semibold text-white disabled:opacity-60"
           data-cy="redirect-submit"
         >
-          {busy ? 'Redirecting…' : 'Redirect'}
+          {busy ? (busyLabel ?? 'Redirecting…') : 'Redirect'}
         </button>
       </div>
     </BottomSheet>

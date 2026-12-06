@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { usePledge } from '../hooks/usePledge'
 import { usePledgeDecision } from '../hooks/usePledgeDecision'
 import DetailRow from '../components/DetailRow'
@@ -8,6 +8,9 @@ import SlipDetailsCard from '../components/SlipDetailsCard'
 import ConfirmPledgeSheet from '../components/ConfirmPledgeSheet'
 import DeclinePledgeSheet from '../components/DeclinePledgeSheet'
 import RedirectPledgeSheet from '../components/RedirectPledgeSheet'
+import EReceiptCard from '../components/EReceiptCard'
+import { issueReceipt } from '../lib/receipts'
+import { approvalMessage, canHaveReceipt } from '../utils/eReceipt'
 import { useAvailability } from '../hooks/useAvailability'
 import { formatDate, formatRM, pledgeAmount } from '../utils/format'
 import { progressAfterConfirm } from '../utils/pledgeProgress'
@@ -26,9 +29,13 @@ const doneVerb = { confirmed: 'Confirmed', rejected: 'Declined', redirected: 'Re
 export default function AdminDonationDetail() {
   const { id } = useParams() // from the address /admin/donations/:id
   const navigate = useNavigate()
+  // Opened from the Recent tab? Then "Back" returns there. Only admin paths are accepted.
+  const from = useLocation().state?.back
+  const backTo = typeof from === 'string' && from.startsWith('/admin/') ? from : '/admin/donations'
   const { pledge, receiptUrl, receiptError, loading, loadError } = usePledge(id)
   const { decide, deciding, decisionError, clearError } = usePledgeDecision(id)
   const [sheet, setSheet] = useState(null) // which sheet is open: null, 'confirm', 'decline' or 'redirect'
+  const [issuing, setIssuing] = useState(false) // making the e-receipt right after approving
   // Needed / confirmed totals for this pledge's item (waits until the pledge has loaded)
   const { availability } = useAvailability(pledge?.wishlist_item_id)
 
@@ -41,15 +48,23 @@ export default function AdminDonationDetail() {
   async function handleDecision(status) {
     const ok = await decide(status)
     if (!ok) return // error is shown inside the sheet; it stays open
+
+    let message = `${doneVerb[status]} ${pledge.donor_name}'s donation.`
+    // Confirmed / redirected: issue the e-receipt now. The approval is already
+    // saved, so a receipt problem never undoes it: the message just says so,
+    // and the admin can press "Issue receipt" on this page later.
+    if (status !== 'rejected') {
+      setIssuing(true)
+      message = approvalMessage(await issueReceipt('pledge', pledge.id))
+      setIssuing(false)
+    }
+
     // Back to the list with a message. replace: Back won't return to this pledge.
-    navigate('/admin/donations', {
-      replace: true,
-      state: { message: `${doneVerb[status]} ${pledge.donor_name}'s donation.` },
-    })
+    navigate('/admin/donations', { replace: true, state: { message } })
   }
 
   const backLink = (
-    <Link to="/admin/donations" className="text-sm font-semibold text-primary">
+    <Link to={backTo} className="text-sm font-semibold text-primary">
       ← Back to donations
     </Link>
   )
@@ -130,6 +145,11 @@ export default function AdminDonationDetail() {
       <ReceiptPreview path={pledge.receipt_path} url={receiptUrl} error={receiptError} />
       <SlipDetailsCard type="pledge" id={pledge.id} expected={amount} hasReceipt={!!pledge.receipt_path} />
 
+      {/* Official e-receipt: only once confirmed or redirected */}
+      {canHaveReceipt('pledge', pledge.status) && (
+        <EReceiptCard sourceType="pledge" id={pledge.id} donorEmail={pledge.donor_email} />
+      )}
+
       {/* Over the amount needed: Confirm is off. Decline, or redirect if the donor allowed it. */}
       {isPending && check.exceeds && (
         <p role="alert" className="mt-6 rounded-xl bg-urgent-bg px-4 py-3 text-sm text-urgent-text" data-cy="donation-exceeds">
@@ -178,7 +198,8 @@ export default function AdminDonationDetail() {
           pledge={pledge}
           amount={amount}
           progress={progress}
-          busy={deciding}
+          busy={deciding || issuing}
+          busyLabel={issuing ? 'Sending receipt…' : undefined}
           error={decisionError}
           onCancel={() => setSheet(null)}
           onConfirm={() => handleDecision('confirmed')}
@@ -189,7 +210,8 @@ export default function AdminDonationDetail() {
         <RedirectPledgeSheet
           pledge={pledge}
           amount={amount}
-          busy={deciding}
+          busy={deciding || issuing}
+          busyLabel={issuing ? 'Sending receipt…' : undefined}
           error={decisionError}
           onCancel={() => setSheet(null)}
           onRedirect={() => handleDecision('redirected')}
