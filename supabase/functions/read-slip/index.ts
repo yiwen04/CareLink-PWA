@@ -7,7 +7,9 @@
 //     'pending', so each slip is read at most once by donors.
 //
 // Secrets (Supabase dashboard → Edge Functions → Secrets, never in the repo):
-//   GEMINI_API_KEY, GEMINI_MODEL, optional ALLOWED_ORIGINS (comma-separated).
+//   GEMINI_API_KEY, GEMINI_MODEL, optional GEMINI_FALLBACK_MODEL (used for the
+//   last attempt when the main model is busy), optional ALLOWED_ORIGINS
+//   (comma-separated).
 // SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided
 // automatically by Supabase.
 //
@@ -27,7 +29,12 @@ import {
 const TABLES = { pledge: 'pledges', subscription: 'subscriptions' } as const
 type SlipType = keyof typeof TABLES
 
-const GEMINI_TIMEOUT_MS = 20_000 // total, including retries
+// Gemini sometimes answers 503 ("overloaded") or hangs with no answer.
+// Each attempt gets its own limit, so one hung call can't use up the whole
+// budget; donors never wait for this (fire-and-forget), only an admin's
+// "Read again" does. Edge Functions may run up to 150 s.
+const GEMINI_TIMEOUT_MS = 50_000 // total, including retries
+const GEMINI_ATTEMPT_TIMEOUT_MS = 20_000 // one attempt
 const GEMINI_MAX_ATTEMPTS = 3
 const RETRY_STATUSES = [429, 500, 503]
 // A donor read that started less than this long ago is treated as "in progress",
@@ -37,9 +44,14 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 // ---------- CORS ----------
 const DEFAULT_ORIGINS = ['http://localhost:5173', 'http://localhost:4173']
+// Browsers send the origin WITHOUT a trailing slash, so drop one if the
+// secret has it ("https://x.vercel.app/" would otherwise never match).
 const allowedOrigins = [
   ...DEFAULT_ORIGINS,
-  ...(Deno.env.get('ALLOWED_ORIGINS') ?? '').split(',').map((o) => o.trim()).filter(Boolean),
+  ...(Deno.env.get('ALLOWED_ORIGINS') ?? '')
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean),
 ]
 
 function corsHeaders(req: Request): Record<string, string> {
@@ -81,11 +93,11 @@ async function askGemini(base64: string, mimeType: string) {
   const apiKey = Deno.env.get('GEMINI_API_KEY')
   const model = Deno.env.get('GEMINI_MODEL')
   if (!apiKey || !model) throw new Error('gemini_not_configured')
+  // Optional: a second model for the LAST attempt, used when the main one is busy
+  const fallbackModel = Deno.env.get('GEMINI_FALLBACK_MODEL')?.trim() || model
 
-  // One 20 s budget for ALL attempts together
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS)
   const startedAt = Date.now()
+  const deadline = startedAt + GEMINI_TIMEOUT_MS
   const body = JSON.stringify({
     contents: [
       {
@@ -99,40 +111,57 @@ async function askGemini(base64: string, mimeType: string) {
       responseSchema: SLIP_RESPONSE_SCHEMA,
     },
   })
-  try {
-    let res: Response | null = null
-    for (let attempt = 1; attempt <= GEMINI_MAX_ATTEMPTS; attempt++) {
-      const attemptStarted = Date.now()
+  // Last failure seen, reported if every attempt fails
+  let lastError = 'gemini_timeout'
+
+  for (let attempt = 1; attempt <= GEMINI_MAX_ATTEMPTS; attempt++) {
+    const remaining = deadline - Date.now()
+    if (remaining < 2_000) break // not enough time left for a real attempt
+    const useModel = attempt === GEMINI_MAX_ATTEMPTS ? fallbackModel : model
+    const attemptStarted = Date.now()
+
+    let res: Response
+    try {
       // Key goes in a header, not the URL, so it never shows up in logs.
       res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(useModel)}:generateContent`,
         {
           method: 'POST',
-          signal: controller.signal,
+          signal: AbortSignal.timeout(Math.min(GEMINI_ATTEMPT_TIMEOUT_MS, remaining)),
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
           body,
         },
       )
-      // Status + timing only (no key, no image), to see why reads fail
-      console.log(`read-slip gemini attempt ${attempt}: HTTP ${res.status} in ${Date.now() - attemptStarted} ms (${mimeType})`)
-      // 429 / 500 / 503 = Gemini busy: wait a moment and try again
-      if (res.ok || !RETRY_STATUSES.includes(res.status) || attempt === GEMINI_MAX_ATTEMPTS) break
-      await new Promise((resolve) => setTimeout(resolve, 1000 * attempt))
+    } catch (err) {
+      const timedOut = err instanceof DOMException && (err.name === 'TimeoutError' || err.name === 'AbortError')
+      lastError = timedOut ? 'gemini_timeout' : 'gemini_network_error'
+      console.log(
+        `read-slip gemini attempt ${attempt}: ${timedOut ? 'no answer' : 'network error'} after ${Date.now() - attemptStarted} ms (${mimeType}${useModel === model ? '' : ', fallback model'})`,
+      )
+      continue // a hang or dropped connection is "busy" too: try again
     }
-    if (!res || !res.ok) throw new Error(`gemini_http_${res?.status ?? 'none'}`)
-    const answer = await res.json()
-    const text = answer?.candidates?.[0]?.content?.parts?.[0]?.text
-    if (typeof text !== 'string') throw new Error('gemini_empty_response')
-    return parseSlip(text)
-  } catch (err) {
-    if (err instanceof DOMException && err.name === 'AbortError') {
-      console.log(`read-slip gemini aborted after ${Date.now() - startedAt} ms`)
-      throw new Error('gemini_timeout')
+
+    // Status + timing only (no key, no image), to see why reads fail
+    console.log(
+      `read-slip gemini attempt ${attempt}: HTTP ${res.status} in ${Date.now() - attemptStarted} ms (${mimeType}${useModel === model ? '' : ', fallback model'})`,
+    )
+
+    if (res.ok) {
+      const answer = await res.json()
+      const text = answer?.candidates?.[0]?.content?.parts?.[0]?.text
+      if (typeof text !== 'string') throw new Error('gemini_empty_response')
+      return parseSlip(text)
     }
-    throw err
-  } finally {
-    clearTimeout(timer)
+
+    lastError = `gemini_http_${res.status}`
+    await res.body?.cancel() // free the connection
+    if (!RETRY_STATUSES.includes(res.status)) break // e.g. 400 / 403: retrying won't help
+    // 429 / 500 / 503 = Gemini busy: wait a moment and try again
+    if (attempt < GEMINI_MAX_ATTEMPTS) await new Promise((resolve) => setTimeout(resolve, 1000 * attempt))
   }
+
+  console.log(`read-slip gemini gave up after ${Date.now() - startedAt} ms: ${lastError}`)
+  throw new Error(lastError)
 }
 
 // Short, safe error text for slip_read_error (never the key or the image)
