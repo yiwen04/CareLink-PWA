@@ -25,6 +25,11 @@ Shell: Windows PowerShell — give PowerShell commands, not bash.
   as a Supabase secret.
 - Edge Functions must verify the caller's JWT and role (admin/staff only)
   before calling Gemini, so the free quota cannot be abused.
+  Agreed exception (US03): `read-slip` may also be called by anonymous
+  donors, but only for a row whose `slip_read_status` is 'pending'. Each
+  read moves it to 'done' or 'failed', so a donor can trigger at most one
+  Gemini call per pledge/subscription. Donors get only `{ ok: true }` back,
+  never the extracted data. Don't widen this to other functions or states.
 - Every table gets Row Level Security enabled, with policies written in the
   same migration that creates the table.
 - Never disable RLS to "make it work". Fix the policy.
