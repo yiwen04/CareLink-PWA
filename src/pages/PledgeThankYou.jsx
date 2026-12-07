@@ -21,14 +21,30 @@ export default function PledgeThankYou() {
     }
   }
 
-  const backButton = (
+  // "My donations" login, prefilled with the email from the form when we have it.
+  // Passed as router state, never in the URL (PDPA).
+  const trackButton = (
     <Link
-      to="/"
-      data-cy="thanks-back"
-      className="mt-8 block w-full rounded-full bg-primary py-3 text-center font-semibold text-white"
+      to="/my-donations"
+      state={pledge?.email ? { email: pledge.email } : undefined}
+      data-cy="thanks-track-donations"
+      className="mt-3 block w-full rounded-full border-2 border-primary py-3 text-center font-semibold text-primary"
     >
-      Back to wishlist
+      Track your donations
     </Link>
+  )
+
+  const backButton = (
+    <>
+      <Link
+        to="/"
+        data-cy="thanks-back"
+        className="mt-8 block w-full rounded-full bg-primary py-3 text-center font-semibold text-white"
+      >
+        Back to wishlist
+      </Link>
+      {trackButton}
+    </>
   )
 
   if (!pledge) {

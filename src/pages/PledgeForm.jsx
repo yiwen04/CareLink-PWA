@@ -170,6 +170,7 @@ export default function PledgeForm() {
       replace: true,
       state: {
         name: form.name.trim(),
+        email: form.email.trim(), // prefills the "Track your donations" login
         itemName: item.name,
         qty,
         amount,
