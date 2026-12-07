@@ -106,7 +106,7 @@ One row: `[logo + wordmark] ........ [Crown] [Cart] [Menu]`
   Tapping the backdrop closes it.
 - Heading is `<Wordmark />`, not "Menu".
 - Order: Wishlist · Kids Heroes · (My latest pledge / My Kids Hero badge, if
-  saved on this device) · divider (`border-t border-line`) · Admin.
+  saved on this device) · My donations · divider (`border-t border-line`) · Admin.
 - Active link: `bg-accent font-semibold text-primary`; others `text-muted`.
 
 ### Bottom sheets

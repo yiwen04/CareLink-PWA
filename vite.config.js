@@ -9,6 +9,11 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      // Caching: the default generateSW setup only precaches the built static
+      // files (js/css/html) and serves index.html for page navigations.
+      // There is deliberately NO runtimeCaching, so Supabase auth, rpc
+      // (e.g. get_my_donations), storage and Edge Function responses always
+      // go to the network and are never stored. Keep it that way.
       devOptions: {
         enabled: true,
       },
