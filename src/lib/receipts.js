@@ -1,7 +1,9 @@
 import { supabase } from './supabase'
 import { receiptErrorMessage } from '../utils/eReceipt'
 
-// Official e-receipts (US04), for admins only.
+// Official e-receipts (US04). issueReceipt / getReceipt are for admins only.
+// openReceiptPdf is shared: admins can open any receipt, and a logged-in donor
+// can open only their own (storage policy "Donors read own e-receipts", US07).
 // The receipt itself is made by the 'issue-receipt' Edge Function (it needs
 // secret keys, so it can never run in the browser). This file only asks it,
 // reads the result, and opens the stored PDF.

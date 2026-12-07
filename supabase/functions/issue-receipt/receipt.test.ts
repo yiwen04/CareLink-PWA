@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  donationHistoryUrl,
   escapeHtml,
   formatReceiptDate,
   formatRM,
@@ -140,5 +141,23 @@ describe('wrapText', () => {
 describe('escapeHtml', () => {
   it('escapes HTML special characters', () => {
     expect(escapeHtml(`<b>"Tom" & 'Jerry'</b>`)).toBe('&lt;b&gt;&quot;Tom&quot; &amp; &#39;Jerry&#39;&lt;/b&gt;')
+  })
+})
+
+describe('donationHistoryUrl', () => {
+  it('links to /my-donations with no email in the URL', () => {
+    const url = donationHistoryUrl('https://carelink.example')
+    expect(url).toBe('https://carelink.example/my-donations')
+    expect(url).not.toMatch(/email|@|\?/)
+  })
+
+  it('drops trailing slashes and spaces', () => {
+    expect(donationHistoryUrl(' https://carelink.example/ ')).toBe('https://carelink.example/my-donations')
+  })
+
+  it('falls back to the Vercel site when the secret is missing or empty', () => {
+    expect(donationHistoryUrl(undefined)).toBe('https://carelink-pwa.vercel.app/my-donations')
+    expect(donationHistoryUrl('')).toBe('https://carelink-pwa.vercel.app/my-donations')
+    expect(donationHistoryUrl('  /  ')).toBe('https://carelink-pwa.vercel.app/my-donations')
   })
 })

@@ -10,6 +10,9 @@ const baseLinks = [
   { to: '/kids-heroes', label: 'Kids Heroes' },
 ]
 
+// Always shown: the donor's full history, with an email-code login (US07)
+const historyLink = { to: '/my-donations', label: 'My donations', cy: 'nav-my-donations' }
+
 // Header icons that link to a page (the menu icon is a button, added separately)
 const headerIcons = [
   { to: '/kids-heroes', label: 'Kids Heroes', Icon: Crown, cy: 'header-kids-heroes' },
@@ -31,6 +34,7 @@ export default function Layout() {
     ...baseLinks,
     ...(pledgeId ? [{ to: `/pledge/status/${pledgeId}`, label: 'My latest pledge', cy: 'drawer-pledge-status' }] : []),
     ...(heroId ? [{ to: `/hero/${heroId}`, label: 'My Kids Hero badge', cy: 'drawer-hero-badge' }] : []),
+    historyLink,
   ]
 
   return (

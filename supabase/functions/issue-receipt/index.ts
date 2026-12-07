@@ -13,7 +13,9 @@
 //
 // Secrets (Supabase dashboard → Edge Functions → Secrets, never in the repo):
 //   BREVO_API_KEY, RECEIPT_FROM_EMAIL, RECEIPT_FROM_NAME,
-//   optional ALLOWED_ORIGINS (comma-separated).
+//   optional ALLOWED_ORIGINS (comma-separated),
+//   optional PUBLIC_SITE_URL (for the "View my donation history" link;
+//   defaults to https://carelink-pwa.vercel.app).
 // SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided
 // automatically by Supabase.
 //
@@ -27,6 +29,7 @@ import { createClient, type SupabaseClient } from 'jsr:@supabase/supabase-js@2'
 import { encodeBase64 } from 'jsr:@std/encoding@1/base64'
 import { buildReceiptPdf } from './pdf.ts'
 import {
+  donationHistoryUrl,
   ELIGIBLE,
   escapeHtml,
   formatRM,
@@ -258,11 +261,15 @@ async function sendEmail(row: ReceiptRow, pdf: Uint8Array): Promise<void> {
 
   const name = escapeHtml(row.donor_name)
   const receiptNo = escapeHtml(row.receipt_no)
+  // Link to the donor's history page (US07). No email in the URL (PDPA).
+  const historyUrl = escapeHtml(donationHistoryUrl(Deno.env.get('PUBLIC_SITE_URL')))
   const html = `<!DOCTYPE html><html><body style="font-family:Arial,Helvetica,sans-serif;color:#1B1B33;line-height:1.5">
 <p>Dear ${name},</p>
 <p>Thank you for your donation of <strong>${escapeHtml(formatRM(Number(row.amount)))}</strong>.
 Your official receipt <strong>${receiptNo}</strong> is attached as a PDF.</p>
 <p>Your support makes a real difference to our children.</p>
+<p><a href="${historyUrl}" style="color:#36368C;font-weight:bold">View my donation history</a><br>
+<span style="color:#54546E;font-size:13px">Log in with a 6-digit code sent to this email to see all your donations and receipts.</span></p>
 <p>Warm regards,<br>${escapeHtml(fromName)}</p>
 </body></html>`
 

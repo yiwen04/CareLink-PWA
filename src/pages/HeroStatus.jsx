@@ -188,6 +188,15 @@ export default function HeroStatus() {
         </button>
       )}
 
+      {/* This page never has the donor's email (get_hero_status hides it), so a plain link */}
+      <Link
+        to="/my-donations"
+        className="mt-4 block w-full rounded-full border-2 border-primary py-3 text-center font-semibold text-primary"
+        data-cy="hero-track-donations"
+      >
+        Track your donations
+      </Link>
+
       {backToHeroes}
 
       {showTransfer && (

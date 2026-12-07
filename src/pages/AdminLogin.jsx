@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { useAuth } from '../hooks/useAuth'
 
 export default function AdminLogin() {
   const navigate = useNavigate()
@@ -8,6 +9,19 @@ export default function AdminLogin() {
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const [loggingOut, setLoggingOut] = useState(false)
+  const auth = useAuth()
+
+  // A donor logged in on "My donations" (email code) is not an admin.
+  // Show a clear note instead of the form. Not while this form is itself
+  // logging someone in (handleSubmit signs a non-admin out again).
+  const donorSession = !loading && !auth.loading && !auth.error && auth.session && !auth.isAdmin
+
+  async function logOutDonor() {
+    setLoggingOut(true)
+    await supabase.auth.signOut()
+    setLoggingOut(false)
+  }
 
   async function handleSubmit(e) {
     e.preventDefault() // stop the browser from reloading the page on submit
@@ -72,6 +86,21 @@ export default function AdminLogin() {
       </header>
 
       <main className="mx-auto -mt-6 w-full max-w-md flex-1 px-4">
+        {donorSession ? (
+          <div className="glass-strong space-y-5 rounded-[32px] p-6" data-cy="admin-login-donor-session">
+            <h1 className="text-2xl font-bold text-ink">Admin log in</h1>
+            <p className="text-ink">You're signed in as a donor. Log out to sign in as admin.</p>
+            <button
+              type="button"
+              onClick={logOutDonor}
+              disabled={loggingOut}
+              className="w-full rounded-full bg-primary py-3 font-semibold text-white disabled:opacity-60"
+              data-cy="admin-login-donor-logout"
+            >
+              {loggingOut ? 'Logging out…' : 'Log out'}
+            </button>
+          </div>
+        ) : (
         <form
           onSubmit={handleSubmit}
           noValidate
@@ -124,6 +153,7 @@ export default function AdminLogin() {
             {loading ? 'Logging in…' : 'Log in'}
           </button>
         </form>
+        )}
 
         <Link to="/" className="mt-6 block text-center text-sm font-semibold text-primary">
           ← Back to wishlist

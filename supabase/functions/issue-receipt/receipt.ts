@@ -165,6 +165,18 @@ export function escapeHtml(text: string): string {
     .replace(/'/g, '&#39;')
 }
 
+// ---------- Links ----------
+export const DEFAULT_SITE_URL = 'https://carelink-pwa.vercel.app'
+
+// "View my donation history" link for the receipt email: <site>/my-donations.
+// No email in the link (PDPA): the donor types it on the login page.
+// siteUrl: the PUBLIC_SITE_URL secret (may be empty or end with "/").
+// Not HTML-escaped: escape it where used.
+export function donationHistoryUrl(siteUrl: string | undefined): string {
+  const base = (siteUrl ?? '').trim().replace(/\/+$/, '') || DEFAULT_SITE_URL
+  return `${base}/my-donations`
+}
+
 // Short, safe error text for email_error (no key, no donor details)
 export function shortError(err: unknown): string {
   const msg = err instanceof Error ? err.message : 'unknown_error'
