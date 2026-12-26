@@ -99,3 +99,13 @@ Shell: Windows PowerShell — give PowerShell commands, not bash.
 - Ask before adding a new dependency (Vitest, Cypress, Tailwind and
   vite-plugin-pwa are already approved).
 - Make small, focused commits with clear messages.
+
+## Workflow: plan in claude.ai, build here
+
+- Stories are planned in the CareLink project on claude.ai. Each one has a spec
+  in `docs/specs/USxx.md`. The spec is the source of truth for scope.
+- `/build-story USxx` builds a spec step by step. `/wrap-up USxx` closes it.
+- Do not change the scope here. If the spec is wrong or unclear, stop and ask.
+- Do not commit, push or merge. Suggest the message and commands instead.
+- Manual test scripts replace Cypress (team decision, 17 Nov 2026). Where this
+  file mentions Cypress, use the "Manual tests" table in the spec instead.
