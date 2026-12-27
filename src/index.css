@@ -28,12 +28,34 @@
     to { transform: translateY(0); }
   }
 
+  /* Pop-up as a centred window (from md) */
+  --animate-window-in: window-in 0.2s ease-out;
+
+  @keyframes window-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
   /* Side drawer: slides in from the right edge */
   --animate-slide-in-right: slide-in-right 0.25s ease-out;
 
   @keyframes slide-in-right {
     from { transform: translateX(100%); }
     to { transform: translateX(0); }
+  }
+}
+
+/* One visible keyboard focus for everything clickable. :focus-visible only shows
+   it for keyboard users, not after a tap or click. Text inputs opt out with
+   outline-none and change their border colour instead. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
   }
 }
 

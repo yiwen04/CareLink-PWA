@@ -13,7 +13,7 @@ export default function ReceiptUpload({ file, onChange, error, disabled, require
       </p>
 
       <label
-        className={`mt-3 flex cursor-pointer items-center justify-center rounded-xl border-2 border-dashed px-4 py-4 text-center font-semibold ${
+        className={`mt-3 flex cursor-pointer items-center justify-center rounded-xl border-2 border-dashed px-4 py-4 text-center font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary ${
           error ? 'border-urgent-text text-urgent-text' : 'border-line text-primary'
         } ${disabled ? 'pointer-events-none opacity-60' : ''}`}
       >
@@ -42,7 +42,7 @@ export default function ReceiptUpload({ file, onChange, error, disabled, require
         </div>
       )}
       {error && <p data-cy="receipt-error" className="mt-1 text-sm text-urgent-text">{error}</p>}
-      <p className="mt-1 text-xs text-muted">JPG, PNG, WEBP or PDF, up to 5 MB.</p>
+      <p className="mt-1 text-sm text-muted">JPG, PNG, WEBP or PDF, up to 5 MB.</p>
     </div>
   )
 }

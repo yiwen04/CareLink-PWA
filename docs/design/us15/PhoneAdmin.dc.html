@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin on a phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#36368C}a:hover{color:#2A2A6E}
+</style>
+</helmet>
+<div style="box-sizing: border-box; display: flex; flex-direction: column; min-height: 900px; font-family: Inter, sans-serif; color: #1B1B33; background: #F3F0FB">
+<header style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: #2A2A6E; color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.03em"><img src="/_blob/3fe3cbdc9db84a2f65552fbf9be37e81" alt="" style="width: 40px; height: 40px; border-radius: 12px; background: #FFFFFF; object-fit: contain">CareLink<button type="button" style="margin-left: auto; min-height: 44px; padding: 0 16px; border: 1px solid #8A86C4; border-radius: 14px; background: transparent; color: #FFFFFF; font: 600 15px Inter, sans-serif; cursor: pointer">Log out</button></header>
+<main style="padding: 28px 20px 24px">
+<h1 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 34px; line-height: 1.1; letter-spacing: -0.03em; color: #2A2A6E">Donations waiting</h1>
+<p style="margin: 8px 0 0; font-size: 16px; line-height: 1.5; color: #54546E">Match each donation against your bank statement, then confirm it.</p>
+<div style="margin-top: 16px; display: flex; gap: 22px; font-size: 16px"><a href="#" aria-current="page" style="padding: 12px 0; border-bottom: 3px solid #36368C; color: #2A2A6E; font-weight: 600; text-decoration: none">Pledges (3)</a><a href="#" style="padding: 12px 0; border-bottom: 3px solid transparent; color: #54546E; text-decoration: none">Kids Heroes (1)</a><a href="#" style="padding: 12px 0; border-bottom: 3px solid transparent; color: #54546E; text-decoration: none">Recent</a></div>
+<p style="margin: 16px 0 0; font-size: 16px; color: #54546E">General Fund <strong style="color: #2A2A6E">RM 120.00</strong></p>
+<div style="margin-top: 16px; display: flex; flex-direction: column; gap: 12px">
+<a href="#" style="display: block; padding: 18px 20px; border-radius: 22px; background: #FFFFFF; box-shadow: 0 8px 24px rgba(27,35,80,0.07); color: #1B1B33; text-decoration: none"><span style="display: flex; justify-content: space-between; gap: 12px; font-size: 17px; font-weight: 600"><span>Test Donor A</span><span>RM 90.00</span></span><span style="display: block; margin-top: 4px; font-size: 15px; color: #54546E">Diapers × 2</span><span style="margin-top: 14px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; color: #54546E"><span style="padding: 5px 12px; border-radius: 999px; background: #DCFCE7; color: #166534; font-size: 14px; font-weight: 600">✓ Matches</span>24 Dec</span></a>
+<a href="#" style="display: block; padding: 18px 20px; border-radius: 22px; background: #FFFFFF; box-shadow: 0 8px 24px rgba(27,35,80,0.07); color: #1B1B33; text-decoration: none"><span style="display: flex; justify-content: space-between; gap: 12px; font-size: 17px; font-weight: 600"><span>Test Donor B</span><span>RM 105.00</span></span><span style="display: block; margin-top: 4px; font-size: 15px; color: #54546E">Rice (10kg bag) × 3</span><span style="margin-top: 14px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; color: #54546E"><span style="padding: 5px 12px; border-radius: 999px; background: #FEE2E2; color: #991B1B; font-size: 14px; font-weight: 600">! Says RM 100</span>25 Dec</span></a>
+<a href="#" style="display: block; padding: 18px 20px; border-radius: 22px; background: #FFFFFF; box-shadow: 0 8px 24px rgba(27,35,80,0.07); color: #1B1B33; text-decoration: none"><span style="display: flex; justify-content: space-between; gap: 12px; font-size: 17px; font-weight: 600"><span>Test Donor C</span><span>RM 32.00</span></span><span style="display: block; margin-top: 4px; font-size: 15px; color: #54546E">Cooking oil (5L) × 1</span><span style="margin-top: 14px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; color: #54546E"><span style="padding: 5px 12px; border-radius: 999px; background: #FEF3C7; color: #92400E; font-size: 14px; font-weight: 600">Not read</span>26 Dec</span></a>
+</div>
+</main>
+<nav aria-label="Admin" style="margin: auto 16px 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 6px; border-radius: 999px; background: #2A2A6E; font-size: 15px; text-align: center"><a href="#" style="padding: 15px 8px; border-radius: 999px; color: #E8E4F6; text-decoration: none">Wishlist</a><a href="#" aria-current="page" style="padding: 15px 8px; border-radius: 999px; background: #FFFFFF; color: #2A2A6E; font-weight: 600; text-decoration: none">Donations (4)</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

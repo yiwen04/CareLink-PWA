@@ -96,7 +96,7 @@ export default function HeroStatus() {
   return (
     <div data-cy={`hero-status-${hero.status}`}>
       {/* Navy header band, full width (cancels the page padding) */}
-      <section className="-mx-4 -mt-6 rounded-b-3xl bg-brand px-4 pb-6 pt-6">
+      <section className="-mx-5 -mt-5 rounded-b-3xl bg-brand px-5 pb-6 pt-6">
         <h1 className="text-2xl font-bold text-highlight">{text.title(hero.first_name)}</h1>
         <p className="mt-2 text-white">{text.intro}</p>
       </section>

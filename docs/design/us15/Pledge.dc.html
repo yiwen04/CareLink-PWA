@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pledge an item</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#36368C}a:hover{color:#2A2A6E}
+</style>
+</helmet>
+<div style="box-sizing: border-box; min-height: 880px; font-family: Inter, sans-serif; color: #1B1B33; background: linear-gradient(160deg, #D6D0F7 0%, #ECE8FA 45%, #FFF3CF 100%)">
+
+<header style="box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 20px 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 26px; letter-spacing: -0.03em"><img src="/_blob/3fe3cbdc9db84a2f65552fbf9be37e81" alt="" style="width: 44px; height: 44px; object-fit: contain"><span style="color: #2A2A6E">Care<span style="color: #AA8B0E">Link</span></span></a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 36px; font-size: 16px">
+<a href="Main.dc.html" style="padding: 12px 0; text-decoration: none; font-weight: 600; color: #2A2A6E; border-bottom: 2px solid #2A2A6E">Wishlist</a>
+<a href="KidsHeroes.dc.html" style="padding: 12px 0; text-decoration: none; color: #2A2A6E; border-bottom: 2px solid transparent">Kids Heroes</a>
+<a href="#" style="padding: 12px 0; text-decoration: none; color: #2A2A6E; border-bottom: 2px solid transparent">My donations</a>
+</nav>
+<a href="KidsHeroes.dc.html" style="padding: 14px 24px; border-radius: 999px; background: #36368C; color: #FFFFFF; text-decoration: none; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 15px">Become a Kids Hero</a>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 32px 40px 72px; box-sizing: border-box">
+<a href="Main.dc.html" style="display: inline-block; padding: 12px 0; font-size: 16px; font-weight: 600; text-decoration: none">← Back to wishlist</a>
+<div style="margin-top: 12px; display: flex; flex-wrap: wrap; border-radius: 32px; overflow: hidden; background: #FFFFFF; box-shadow: 0 20px 60px rgba(27,35,80,0.14)">
+
+<section style="flex: 1 1 460px; box-sizing: border-box; padding: 48px; display: flex; flex-direction: column; background: #2A2A6E; color: #FFFFFF">
+<div style="display: flex; justify-content: center; padding: 8px 0 32px"><svg aria-hidden="true" width="240" height="240" viewBox="0 0 300 300" fill="none"><rect x="52" y="64" width="196" height="186" rx="22" fill="#E8E4F6"/><path d="M52 100h196" stroke="#36368C" stroke-width="3"/><path d="M112 64c0-34 76-34 76 0" stroke="#FACC15" stroke-width="10" stroke-linecap="round"/><path d="M92 140h116c0 14-10 24-24 26-4 30-20 46-34 46s-30-16-34-46c-14-2-24-12-24-26Z" fill="#FFFFFF" stroke="#2A2A6E" stroke-width="4" stroke-linejoin="round"/><path d="M92 140v14M208 140v14" stroke="#FACC15" stroke-width="10" stroke-linecap="round"/></svg></div>
+<p style="margin: auto 0 0; font-size: 17px; color: #DDD8EE">Daily essentials</p>
+<h1 style="margin: 6px 0 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 64px; line-height: 1; letter-spacing: -0.04em">Diapers</h1>
+<div style="margin-top: 32px; height: 12px; border-radius: 999px; background: #4A4A92"><div style="width: 60%; height: 12px; border-radius: 999px; background: #FACC15"></div></div>
+<p style="margin: 14px 0 0; display: flex; justify-content: space-between; font-size: 17px"><span>6 of 10 pledged</span><span style="font-weight: 600; color: #FACC15">4 left</span></p>
+</section>
+
+<section style="flex: 1 1 560px; box-sizing: border-box; padding: 48px 56px">
+<h2 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 30px; letter-spacing: -0.02em; color: #2A2A6E">Your pledge</h2>
+<div style="margin-top: 24px; padding-bottom: 28px; border-bottom: 1px solid #DDD8EE; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px">
+<div style="display: flex; align-items: center; gap: 20px">
+<button type="button" onClick="{{ less }}" aria-label="One less" style="width: 48px; height: 48px; border-radius: 999px; border: 2px solid #36368C; background: #FFFFFF; color: #36368C; font-size: 24px; cursor: pointer">−</button>
+<span style="min-width: 28px; text-align: center; font-weight: 600; font-size: 24px">{{ qty }}</span>
+<button type="button" onClick="{{ more }}" aria-label="One more" style="width: 48px; height: 48px; border-radius: 999px; border: 2px solid #36368C; background: #FFFFFF; color: #36368C; font-size: 24px; cursor: pointer">+</button>
+<span style="font-size: 16px; color: #54546E">RM 45.00 each</span>
+</div>
+<p style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 40px; letter-spacing: -0.03em; color: #2A2A6E">RM {{ total }}</p>
+</div>
+<div style="margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px">
+<div><label for="n" style="font-weight: 600; font-size: 16px">Your name</label><input id="n" type="text" placeholder="Full name" style="margin-top: 8px; width: 100%; height: 52px; box-sizing: border-box; padding: 0 16px; border: 1px solid #8A86A8; border-radius: 16px; font: 16px Inter, sans-serif"></div>
+<div><label for="p" style="font-weight: 600; font-size: 16px">Phone (optional)</label><input id="p" type="tel" placeholder="012-345 6789" style="margin-top: 8px; width: 100%; height: 52px; box-sizing: border-box; padding: 0 16px; border: 1px solid #8A86A8; border-radius: 16px; font: 16px Inter, sans-serif"></div>
+</div>
+<div style="margin-top: 20px"><label for="e" style="font-weight: 600; font-size: 16px">Email</label><input id="e" type="email" placeholder="name@example.com" style="margin-top: 8px; width: 100%; height: 52px; box-sizing: border-box; padding: 0 16px; border: 1px solid #8A86A8; border-radius: 16px; font: 16px Inter, sans-serif"></div>
+<label style="margin-top: 24px; display: flex; align-items: flex-start; gap: 12px; font-size: 16px; line-height: 1.5"><input type="checkbox" checked style="margin: 2px 0 0; width: 20px; height: 20px; flex: none; accent-color: #36368C">If this item is already fully funded, use my donation for the General Fund (daily needs).</label>
+<button type="button" style="margin-top: 28px; width: 100%; min-height: 56px; border: 0; border-radius: 999px; background: #36368C; color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 17px; cursor: pointer">Continue to payment</button>
+<p style="margin: 14px 0 0; text-align: center; font-size: 15px; color: #54546E">We only use your details to confirm your pledge.</p>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":880}}'>
+class Component extends DCLogic {
+state = { qty: 2 };
+renderVals() {
+const q = this.state.qty;
+return { qty: q, total: (q * 45).toFixed(2), less: () => this.setState({ qty: Math.max(1, q - 1) }), more: () => this.setState({ qty: Math.min(4, q + 1) }) };
+}
+}
+</script>
+</body>
+</html>
