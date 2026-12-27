@@ -75,8 +75,8 @@ export default function Wishlist() {
         <>
           <NeedBanner items={mostNeeded(items)} />
 
-          <h2 className="mt-9 font-display text-2xl font-bold tracking-[-0.02em] text-brand lg:mt-16 lg:text-3xl">All items</h2>
-          <div className="mt-3.5 grid gap-3 md:grid-cols-2 lg:mt-6 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4">
+          <h2 className="mt-6 font-display text-[22px] font-bold tracking-[-0.02em] text-brand lg:mt-16 lg:text-3xl">All items</h2>
+          <div className="mt-2.5 grid gap-2 md:gap-3 md:grid-cols-2 lg:mt-6 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4">
             {items.map((item) => (
               <ItemTile key={item.id} item={item} />
             ))}

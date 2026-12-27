@@ -1,13 +1,14 @@
-import { HERO_MIN, tierLabel } from '../utils/heroAmount'
+import { tierAmountText } from '../utils/heroAmount'
 
-// One tier card in the Kids Heroes list (Figma "4 Kids Heroes").
+// One monthly amount on the Kids Heroes page: three of these sit side by side.
 // A real radio button sits underneath (hidden with sr-only), so keyboards
-// and screen readers work. "group" + "group-has-checked:" style the
-// round dot when this option is chosen.
+// and screen readers work. "has-checked:" fills the box when it is chosen.
 export default function TierOption({ tier, checked, onChange }) {
+  const { main, sub } = tierAmountText(tier)
+
   return (
     <label
-      className="group flex min-h-16 cursor-pointer items-center gap-4 glass rounded-[22px] px-4 py-3 transition has-checked:outline-2 has-checked:-outline-offset-1 has-checked:outline-highlight has-checked:bg-yellow-100/70 has-focus-visible:ring-2 has-focus-visible:ring-primary"
+      className="relative flex min-h-[76px] cursor-pointer flex-col items-center justify-center rounded-[18px] border-2 border-line bg-white px-1 py-2 text-center text-brand transition-colors hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary lg:min-h-[104px] lg:rounded-[20px]"
       data-cy={`hero-tier-${tier.is_custom ? 'custom' : Number(tier.amount)}`}
     >
       <input
@@ -18,13 +19,8 @@ export default function TierOption({ tier, checked, onChange }) {
         onChange={() => onChange(tier.id)}
         className="sr-only"
       />
-      {/* The round dot: empty ring, filled when chosen */}
-      <span
-        aria-hidden="true"
-        className="h-6 w-6 shrink-0 rounded-full border-2 border-muted group-has-checked:border-primary group-has-checked:bg-primary group-has-checked:shadow-[inset_0_0_0_4px_white]"
-      />
-      <span className="flex-1 text-xl font-bold text-brand">{tierLabel(tier)}</span>
-      {tier.is_custom && <span className="text-sm font-semibold text-muted">RM{HERO_MIN}+</span>}
+      <span className="font-display text-xl font-bold leading-tight lg:text-[26px]">{main}</span>
+      <span className="mt-0.5 text-sm lg:mt-1">{sub}</span>
     </label>
   )
 }

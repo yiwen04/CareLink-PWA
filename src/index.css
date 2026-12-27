@@ -100,6 +100,13 @@
   .glass-input {
     background: rgba(255, 255, 255, 0.92);
   }
+
+  /* "max-lg:glass" (Kids Heroes badges) is glass below lg only */
+  @media (width < 64rem) {
+    .max-lg\:glass {
+      background: rgba(255, 255, 255, 0.92);
+    }
+  }
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -109,6 +116,14 @@
     background: rgba(255, 255, 255, 0.92);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+
+  @media (width < 64rem) {
+    .max-lg\:glass {
+      background: rgba(255, 255, 255, 0.92);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
   }
 }
 
