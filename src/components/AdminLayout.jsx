@@ -26,6 +26,8 @@ const tabs = [
     count: 'monthly',
     end: true, // /admin/heroes/:id is a sign-up, opened from "Donations waiting"
   },
+  // The monthly report opens from this page, so the phone bar stays at four tabs
+  { to: '/admin/expenses', label: 'Expenses', cy: 'admin-tab-expenses', sideCy: 'admin-side-expenses' },
 ]
 
 // Logo and name, on navy. The white tile keeps the colourful logo readable.
