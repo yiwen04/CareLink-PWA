@@ -4,9 +4,9 @@ import Wishlist from './pages/Wishlist'
 import KidsHeroes from './pages/KidsHeroes'
 import PledgeForm from './pages/PledgeForm'
 import PledgeThankYou from './pages/PledgeThankYou'
-import PledgeStatus from './pages/PledgeStatus'
 import HeroStatus from './pages/HeroStatus'
 import MyDonations from './pages/MyDonations'
+import DonationHistoryPage from './pages/DonationHistoryPage'
 import AdminLogin from './pages/AdminLogin'
 import AdminWishlist from './pages/AdminWishlist'
 import AdminItemForm from './pages/AdminItemForm'
@@ -27,12 +27,13 @@ export default function App() {
           <Route path="/kids-heroes" element={<KidsHeroes />} />
           <Route path="/pledge/:id" element={<PledgeForm />} />
           <Route path="/thank-you" element={<PledgeThankYou />} />
-          {/* A donor's pledge status. No login: the id is the private link. */}
-          <Route path="/pledge/status/:id" element={<PledgeStatus />} />
+          {/* The pledge status page is gone (US15): old links go to My donations */}
+          <Route path="/pledge/status/:id" element={<Navigate to="/my-donations" replace />} />
           {/* A donor's Kids Hero status + badge. No login: the id is the private link. */}
           <Route path="/hero/:id" element={<HeroStatus />} />
           {/* A donor's full history (US07). Login with an email code. */}
           <Route path="/my-donations" element={<MyDonations />} />
+          <Route path="/my-donations/history" element={<DonationHistoryPage />} />
         </Route>
 
         {/* Admin pages: outside <Layout /> so the donor menu doesn't show */}

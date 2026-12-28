@@ -46,7 +46,7 @@ export default function ConfirmPledgeSheet({ pledge, amount, progress, busy, bus
           type="button"
           onClick={close}
           disabled={busy}
-          className="rounded-full border-2 border-primary py-3 font-semibold text-primary disabled:opacity-60"
+          className="min-h-12 rounded-full px-3 font-display font-semibold border-2 border-primary text-primary transition-colors hover:bg-white disabled:opacity-60"
           data-cy="confirm-cancel"
         >
           Cancel
@@ -55,7 +55,7 @@ export default function ConfirmPledgeSheet({ pledge, amount, progress, busy, bus
           type="button"
           onClick={onConfirm}
           disabled={busy}
-          className="rounded-full bg-primary py-3 font-semibold text-white disabled:opacity-60"
+          className="min-h-12 rounded-full px-3 font-display font-semibold bg-primary text-white transition-colors hover:bg-brand disabled:opacity-60"
           data-cy="confirm-submit"
         >
           {busy ? (busyLabel ?? 'Confirming…') : 'Confirm donation'}

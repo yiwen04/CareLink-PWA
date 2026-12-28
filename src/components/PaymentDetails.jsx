@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import EnlargedQr from './EnlargedQr'
 import { paymentDetails } from '../config/payment'
 import { accountNumberForCopy } from '../utils/copyText'
 
@@ -41,12 +43,12 @@ export default function PaymentDetails({ title = 'Transfer to:', reference }) {
       >
         <img src={duitNowQr} alt={`DuitNow QR code for ${qrShortName}`} className="h-48 w-48 object-contain" />
       </button>
-      <p className="mt-1 text-center text-xs text-muted">Tap the QR to enlarge</p>
+      <p className="mt-1 text-center text-sm text-muted">Tap the QR to enlarge</p>
 
       <a
         href={duitNowQr}
         download={duitNowQrFileName}
-        className="mx-auto mt-2 block w-fit rounded-full border border-primary px-4 py-2 font-display text-sm font-semibold uppercase tracking-widest text-primary"
+        className="mx-auto mt-2 flex min-h-11 w-fit items-center rounded-full border border-primary px-5 font-display text-[15px] font-semibold text-primary transition-colors hover:bg-white"
         data-cy="payment-save-qr"
       >
         Save QR
@@ -54,21 +56,21 @@ export default function PaymentDetails({ title = 'Transfer to:', reference }) {
 
       <dl className="mt-4 space-y-2">
         <div>
-          <dt className="text-xs text-muted">Bank</dt>
+          <dt className="text-sm text-muted">Bank</dt>
           <dd className="font-semibold">{bankName}</dd>
         </div>
         <div>
-          <dt className="text-xs text-muted">Account name</dt>
+          <dt className="text-sm text-muted">Account name</dt>
           <dd className="font-semibold">{accountName}</dd>
         </div>
         <div>
-          <dt className="text-xs text-muted">Account number</dt>
+          <dt className="text-sm text-muted">Account number</dt>
           <dd className="flex items-center justify-between gap-3">
             <span className="text-lg font-bold tracking-wide" data-cy="payment-account-number">{accountNumber}</span>
             <button
               type="button"
               onClick={copyAccountNumber}
-              className="rounded-full bg-primary px-4 py-2 font-display text-sm font-semibold uppercase tracking-widest text-white"
+              className="min-h-11 rounded-full bg-primary px-5 font-display text-[15px] font-semibold text-white transition-colors hover:bg-brand"
               data-cy="payment-copy"
             >
               Copy
@@ -88,34 +90,21 @@ export default function PaymentDetails({ title = 'Transfer to:', reference }) {
         </p>
       )}
 
-      {toast && (
-        <div
-          role="status"
-          className="pointer-events-none fixed inset-x-0 bottom-6 z-[60] flex justify-center px-4"
-          data-cy="payment-toast"
-        >
-          <span className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white shadow-lg">{toast}</span>
-        </div>
-      )}
+      {/* At the end of <body>, so a glass pop-up can't trap it inside its box */}
+      {toast &&
+        createPortal(
+          <div
+            role="status"
+            className="pointer-events-none fixed inset-x-0 bottom-6 z-[60] flex justify-center px-4 font-sans"
+            data-cy="payment-toast"
+          >
+            <span className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white shadow-lg">{toast}</span>
+          </div>,
+          document.body,
+        )}
 
       {enlarged && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="DuitNow QR code, enlarged"
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/70 p-4"
-          onClick={() => setEnlarged(false)}
-          data-cy="payment-qr-enlarged"
-        >
-          <img
-            src={duitNowQr}
-            alt={`DuitNow QR code for ${qrShortName}`}
-            className="max-h-[75vh] w-full max-w-sm rounded-xl bg-white object-contain p-3"
-          />
-          <button type="button" className="rounded-full bg-white px-5 py-2 font-display text-sm font-semibold uppercase tracking-widest text-primary">
-            Close
-          </button>
-        </div>
+        <EnlargedQr src={duitNowQr} alt={`DuitNow QR code for ${qrShortName}`} onClose={() => setEnlarged(false)} />
       )}
     </div>
   )

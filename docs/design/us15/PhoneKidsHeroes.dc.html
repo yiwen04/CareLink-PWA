@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kids Heroes on a phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#36368C}a:hover{color:#2A2A6E}
+</style>
+</helmet>
+<div style="box-sizing: border-box; min-height: 1270px; font-family: Inter, sans-serif; color: #1B1B33; background: linear-gradient(160deg, #D6D0F7 0%, #ECE8FA 45%, #FFF3CF 100%)">
+<header style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px 8px 20px">
+<a href="Phone.dc.html" style="display: flex; align-items: center; gap: 8px; text-decoration: none; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 24px; letter-spacing: -0.03em"><img src="/_blob/3fe3cbdc9db84a2f65552fbf9be37e81" alt="" style="width: 40px; height: 40px; object-fit: contain"><span style="color: #2A2A6E">Care<span style="color: #AA8B0E">Link</span></span></a>
+<div style="display: flex"><a href="PhoneKidsHeroes.dc.html" aria-label="Kids Heroes" style="width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #2A2A6E; background: transparent; border: 0; padding: 0; cursor: pointer; text-decoration: none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l4.500 4L12 5l4.500 6L21 7l-2 11H5L3 7ZM5 21h14"/></svg><span style="width: 4px; height: 4px; border-radius: 999px; background: #2A2A6E"></span></a><a href="Phone.dc.html" aria-label="Wishlist" style="width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #2A2A6E; background: transparent; border: 0; padding: 0; cursor: pointer; text-decoration: none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.500"/><circle cx="18" cy="20" r="1.500"/><path d="M2 3h3l2.500 12h11L21 7H6"/></svg></a><button type="button" aria-label="Menu" style="width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #2A2A6E; background: transparent; border: 0; padding: 0; cursor: pointer; text-decoration: none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
+</header>
+<main style="padding: 20px 20px 40px">
+<h1 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 52px; line-height: 1; letter-spacing: -0.04em; color: #2A2A6E">Kids Heroes</h1>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.5">Give monthly. Help the home plan ahead for its children.</p>
+<section style="margin-top: 24px; padding: 24px 20px; border-radius: 28px; background: #FFFFFF; box-shadow: 0 16px 40px rgba(27,35,80,0.12)">
+<h2 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.02em; color: #2A2A6E">Choose a monthly amount</h2>
+<div style="margin-top: 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ tiers }}" as="tier" hint-placeholder-count="3">
+<button type="button" onClick="{{ tier.pick }}" aria-pressed="{{ tier.on }}" style="min-height: 92px; padding: 8px; border-radius: 20px; border: 2px solid {{ tier.border }}; background: {{ tier.bg }}; color: {{ tier.fg }}; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 21px; cursor: pointer">{{ tier.label }}<span style="display: block; margin-top: 4px; font-family: Inter, sans-serif; font-weight: 400; font-size: 14px">{{ tier.sub }}</span></button>
+</sc-for>
+</div>
+<p style="margin: 24px 0 0; font-size: 16px; line-height: 1.5; color: #54546E">Next: transfer by bank or DuitNow QR, then upload your receipt. Your badge unlocks once the home confirms it.</p>
+<button type="button" style="margin-top: 28px; width: 100%; min-height: 56px; border: 0; border-radius: 999px; background: #36368C; color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 17px; cursor: pointer">Become a Kids Hero</button>
+</section>
+<section style="margin-top: 24px; padding: 28px 20px; border-radius: 28px; background: #2A2A6E; color: #FFFFFF">
+<h2 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 24px; letter-spacing: -0.02em">Badges you can earn</h2>
+<p style="margin: 6px 0 0; font-size: 16px; line-height: 1.5; color: #DDD8EE">The longer you give, the higher you go.</p>
+<ul style="list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; text-align: center"><li><img src="/_blob/ff637babebe38d43d9df2c0d4d90658b" alt="" style="width: 120px; height: 120px; object-fit: contain"><p style="margin: 10px 0 0; font-weight: 600; font-size: 16px">Kids Hero</p><p style="margin: 2px 0 0; font-size: 14px; color: #DDD8EE">First confirmed gift</p></li><li><img src="/_blob/28e1af68d7ca956e949347c966462995" alt="" style="width: 120px; height: 120px; object-fit: contain"><p style="margin: 10px 0 0; font-weight: 600; font-size: 16px">Bronze Supporter</p><p style="margin: 2px 0 0; font-size: 14px; color: #DDD8EE">3 months</p></li><li><img src="/_blob/af9361f7c092b36d6f5567e7436df447" alt="" style="width: 120px; height: 120px; object-fit: contain"><p style="margin: 10px 0 0; font-weight: 600; font-size: 16px">Silver Guardian</p><p style="margin: 2px 0 0; font-size: 14px; color: #DDD8EE">9 months</p></li><li><img src="/_blob/bd95f69a77407245d5d7a3330c6431fb" alt="" style="width: 120px; height: 120px; object-fit: contain"><p style="margin: 10px 0 0; font-weight: 600; font-size: 16px">Gold Ambassador</p><p style="margin: 2px 0 0; font-size: 14px; color: #DDD8EE">12 months</p></li></ul>
+</section>
+<p style="margin: 28px 0 0; font-size: 16px; line-height: 1.6; color: #54546E">Your monthly gift helps cover rent, salaries and utility bills, so the home can care for its residents full-time.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1270}}'>
+class Component extends DCLogic {
+state = { picked: 'RM50' };
+renderVals() {
+const all = [['RM30', 'a month'], ['RM50', 'a month'], ['Other', 'you choose']];
+return { tiers: all.map(([label, sub]) => {
+const on = this.state.picked === label;
+return { label, sub, on, bg: on ? '#36368C' : '#FFFFFF', fg: on ? '#FFFFFF' : '#2A2A6E', border: on ? '#36368C' : '#DDD8EE', pick: () => this.setState({ picked: label }) };
+}) };
+}
+}
+</script>
+</body>
+</html>

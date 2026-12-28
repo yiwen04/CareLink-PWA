@@ -10,9 +10,9 @@ const CHIPS = {
 }
 
 const BUTTON =
-  'flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold disabled:opacity-40'
-const OUTLINE = `${BUTTON} border-2 border-primary bg-white text-primary`
-const FILLED = `${BUTTON} bg-primary text-white`
+  'flex min-h-11 items-center justify-center gap-2 rounded-full px-3 font-display text-[15px] font-semibold transition-colors disabled:opacity-40'
+const OUTLINE = `${BUTTON} border-2 border-primary bg-white text-primary hover:bg-accent`
+const FILLED = `${BUTTON} bg-primary text-white hover:bg-brand`
 
 function Spinner() {
   return <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
@@ -44,7 +44,7 @@ export default function EReceiptCard({ sourceType, id, donorEmail }) {
         <button
           type="button"
           onClick={reload}
-          className="mt-2 rounded-full border border-urgent-text px-3 py-2 text-sm font-semibold text-urgent-text"
+          className="mt-2 min-h-11 rounded-full border border-urgent-text px-4 font-display text-sm font-semibold text-urgent-text"
         >
           Try again
         </button>
@@ -76,7 +76,7 @@ export default function EReceiptCard({ sourceType, id, donorEmail }) {
           <DetailRow label="Email">
             <span className="flex flex-wrap items-center justify-end gap-2">
               <span
-                className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${chip.className}`}
+                className={`whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold ${chip.className}`}
                 data-cy={`ereceipt-status-${receipt.email_status}`}
               >
                 {chip.label}
@@ -116,8 +116,8 @@ export default function EReceiptCard({ sourceType, id, donorEmail }) {
   }
 
   return (
-    <section className="mt-4 glass rounded-[22px] p-4" aria-labelledby="ereceipt-title" data-cy="ereceipt-card">
-      <h2 id="ereceipt-title" className="mb-2 font-semibold text-ink">
+    <section className="rounded-[22px] bg-white shadow-[0_8px_24px_rgba(27,35,80,0.07)] p-5" aria-labelledby="ereceipt-title" data-cy="ereceipt-card">
+      <h2 id="ereceipt-title" className="mb-2 font-display text-xl font-bold tracking-[-0.02em] text-brand">
         Official receipt
       </h2>
 

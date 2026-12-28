@@ -4,6 +4,7 @@ import { useAdminWishlist } from '../hooks/useAdminWishlist'
 import { useArchiveItems } from '../hooks/useArchiveItems'
 import { useFlashMessage } from '../hooks/useFlashMessage'
 import AdminItemRow from '../components/AdminItemRow'
+import AdminItemTable from '../components/AdminItemTable'
 import ArchiveConfirm from '../components/ArchiveConfirm'
 import { itemCount, toggleId } from '../utils/selection'
 
@@ -55,7 +56,33 @@ export default function AdminWishlist() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-ink">Manage wishlist</h1>
+      {/* Title. The main button sits beside it on a computer, and floats above the bottom
+          bar on a phone: "Archive (n)" in select mode, otherwise "+ Add item". */}
+      <div className="lg:flex lg:items-center lg:justify-between lg:gap-6">
+        <h1 className="font-display text-[34px] font-extrabold leading-[1.1] tracking-[-0.03em] text-brand lg:text-[40px]">Manage wishlist</h1>
+        {selecting && hasItems ? (
+          <div className="fixed inset-x-0 bottom-24 z-10 mx-auto max-w-md px-4 pb-[env(safe-area-inset-bottom)] lg:static lg:mx-0 lg:p-0">
+            <button
+              type="button"
+              onClick={openConfirm}
+              disabled={selected.size === 0}
+              className="min-h-12 w-full rounded-full bg-urgent-text px-6 font-display font-semibold text-white shadow-lg disabled:bg-muted lg:w-auto lg:shadow-none"
+              data-cy="admin-archive-button"
+            >
+              Archive ({selected.size})
+            </button>
+          </div>
+        ) : (
+          <Link
+            to="/admin/wishlist/new"
+            className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-5 z-10 flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 font-display font-semibold text-white shadow-lg transition hover:bg-brand active:scale-95 lg:static lg:shadow-none"
+            data-cy="admin-add-item"
+          >
+            <span aria-hidden="true" className="text-xl leading-none">+</span>
+            Add item
+          </Link>
+        )}
+      </div>
 
       {flash && (
         <p role="status" className="mt-4 rounded-xl bg-green-100 px-4 py-3 text-sm text-green-800" data-cy="admin-wishlist-flash">
@@ -65,18 +92,18 @@ export default function AdminWishlist() {
 
       {/* Loading state */}
       {loading && (
-        <p className="mt-6 text-muted" data-cy="admin-wishlist-loading">
+        <p className="mt-5 max-w-[640px] rounded-[22px] bg-white p-5 text-muted" data-cy="admin-wishlist-loading">
           Loading items…
         </p>
       )}
 
       {/* Error state, with a way to retry */}
       {!loading && error && (
-        <div className="mt-6 rounded-2xl bg-urgent-bg p-4" role="alert" data-cy="admin-wishlist-error">
-          <p className="text-sm text-urgent-text">{error}</p>
+        <div className="mt-5 max-w-[640px] rounded-[22px] bg-urgent-bg p-5" role="alert" data-cy="admin-wishlist-error">
+          <p className="text-urgent-text">{error}</p>
           <button
             onClick={reload}
-            className="mt-3 rounded-full border border-urgent-text px-3 py-2 text-sm font-semibold text-urgent-text"
+            className="mt-3 min-h-11 rounded-full border border-urgent-text px-4 font-display text-sm font-semibold text-urgent-text"
           >
             Try again
           </button>
@@ -85,7 +112,7 @@ export default function AdminWishlist() {
 
       {/* Empty state */}
       {!loading && !error && items.length === 0 && (
-        <div className="mt-6 glass rounded-[22px] p-6 text-center" data-cy="admin-wishlist-empty">
+        <div className="mt-5 max-w-[640px] rounded-[22px] bg-white p-5 md:p-6" data-cy="admin-wishlist-empty">
           <p className="font-semibold text-ink">No items yet</p>
           <p className="mt-1 text-sm text-muted">Tap “Add item” to post the first need.</p>
         </div>
@@ -95,22 +122,26 @@ export default function AdminWishlist() {
       {hasItems && (
         <>
           {/* Toolbar: count on the left, Select / Cancel on the right */}
-          <div className="mt-4 flex items-center justify-between px-1">
-            <p className="text-sm text-muted" data-cy="admin-wishlist-count">
+          <div className="mt-2 flex items-center justify-between lg:mt-4">
+            <p className="text-muted" data-cy="admin-wishlist-count">
               {selecting ? `${selected.size} selected` : itemCount(items.length)}
             </p>
             <button
               type="button"
               onClick={selecting ? stopSelecting : startSelecting}
-              className="py-2 text-sm font-semibold text-primary"
+              className="min-h-11 px-1 font-semibold text-primary hover:underline"
               data-cy="admin-select-toggle"
             >
               {selecting ? 'Cancel' : 'Select'}
             </button>
           </div>
 
-          {/* pb-16 keeps the last row from hiding under the floating button / action bar */}
-          <ul className="mt-2 space-y-4 pb-16" data-cy="admin-wishlist-list">
+          <div className="mt-2 hidden lg:block">
+            <AdminItemTable items={items} selecting={selecting} selected={selected} onToggle={toggle} />
+          </div>
+
+          {/* pb-16 keeps the last row from hiding under the floating button */}
+          <ul className="mt-1 space-y-3 pb-16 lg:hidden" data-cy="admin-wishlist-list">
             {items.map((item) => (
               <li key={item.id}>
                 <AdminItemRow
@@ -123,31 +154,6 @@ export default function AdminWishlist() {
             ))}
           </ul>
         </>
-      )}
-
-      {/* Bottom of the screen: "Archive (n)" in select mode, otherwise "+ Add item".
-          bottom-16 sits just above the bottom nav. */}
-      {selecting && hasItems ? (
-        <div className="fixed inset-x-0 bottom-24 z-10 mx-auto max-w-md px-4 pb-[env(safe-area-inset-bottom)]">
-          <button
-            type="button"
-            onClick={openConfirm}
-            disabled={selected.size === 0}
-            className="w-full rounded-full bg-urgent-text py-3 font-semibold text-white shadow-lg disabled:bg-muted disabled:opacity-60"
-            data-cy="admin-archive-button"
-          >
-            Archive ({selected.size})
-          </button>
-        </div>
-      ) : (
-        <Link
-          to="/admin/wishlist/new"
-          className="fixed bottom-28 right-4 z-10 flex items-center gap-2 rounded-full bg-primary px-5 py-3 font-semibold text-white shadow-lg transition active:scale-95"
-          data-cy="admin-add-item"
-        >
-          <span aria-hidden="true" className="text-xl leading-none">+</span>
-          Add item
-        </Link>
       )}
 
       {confirming && (

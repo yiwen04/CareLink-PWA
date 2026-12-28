@@ -27,7 +27,7 @@ export default function MyDonations() {
   let body
   if (session === undefined) {
     body = (
-      <p className="text-center text-muted" data-cy="my-donations-checking">
+      <p className="max-w-[480px] rounded-[22px] bg-white p-5 text-muted" data-cy="my-donations-checking">
         Checking your login…
       </p>
     )
@@ -36,7 +36,7 @@ export default function MyDonations() {
   } else {
     body = (
       <>
-        <div className="mb-6 flex items-center justify-between gap-3 glass rounded-[22px] px-4 py-3">
+        <div className="mb-5 flex items-center justify-between gap-3 rounded-[22px] bg-white px-4 py-3 md:px-5 lg:mb-8">
           <p className="min-w-0 text-sm text-muted">
             Signed in as{' '}
             <span className="font-semibold break-all text-ink" data-cy="my-donations-email">
@@ -47,7 +47,7 @@ export default function MyDonations() {
             type="button"
             onClick={logOut}
             disabled={loggingOut}
-            className="min-h-11 shrink-0 rounded-full border-2 border-primary px-4 text-sm font-semibold text-primary disabled:opacity-50"
+            className="min-h-11 shrink-0 rounded-full border-2 border-primary px-4 font-display text-[15px] font-semibold text-primary transition-colors hover:bg-accent disabled:opacity-50"
             data-cy="my-donations-logout"
           >
             {loggingOut ? 'Logging out…' : 'Log out'}

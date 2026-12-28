@@ -55,7 +55,7 @@ export default function CustomAmountSheet({ initial = '', onClose, onContinue })
 
         <button
           type="submit"
-          className="mt-6 w-full rounded-full bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white"
+          className="mt-6 min-h-14 w-full rounded-full bg-primary px-6 font-display text-[17px] font-semibold text-white transition-colors hover:bg-brand"
           data-cy="hero-custom-continue"
         >
           Continue to transfer details

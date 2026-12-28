@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mergeRecent, receiptChipKind, receiptOf, recentDate } from './recentDonations'
+import { mergeRecent, receiptChipKind, receiptOf, recentDate, recentLink, recentStatusLabel } from './recentDonations'
 
 describe('receiptOf', () => {
   it('accepts an object, an array or nothing', () => {
@@ -47,5 +47,21 @@ describe('mergeRecent', () => {
 
   it('copes with missing lists', () => {
     expect(mergeRecent(null, undefined)).toEqual([])
+  })
+})
+
+describe('recentStatusLabel', () => {
+  it('shows friendly words, and an unknown status as it is', () => {
+    expect(recentStatusLabel('redirected')).toBe('General Fund')
+    expect(recentStatusLabel('active')).toBe('Active')
+    expect(recentStatusLabel('new-status')).toBe('new-status')
+  })
+})
+
+describe('recentLink', () => {
+  it('opens the right detail page and returns to the Recent tab', () => {
+    const state = { back: '/admin/donations?tab=recent' }
+    expect(recentLink({ kind: 'pledge', id: '1' })).toEqual({ to: '/admin/donations/1', state })
+    expect(recentLink({ kind: 'hero', id: '2' })).toEqual({ to: '/admin/heroes/2', state })
   })
 })

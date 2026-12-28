@@ -33,3 +33,10 @@ export function sortTiers(tiers) {
     return Number(a.amount ?? 0) - Number(b.amount ?? 0)
   })
 }
+
+// The two lines on an amount button: { main: 'RM30', sub: 'a month' },
+// or { main: 'Other', sub: 'you choose' } for the custom tier.
+export function tierAmountText(tier) {
+  if (tier.is_custom) return { main: 'Other', sub: 'you choose' }
+  return { main: formatHeroAmount(tier.amount), sub: 'a month' }
+}

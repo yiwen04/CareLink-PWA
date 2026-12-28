@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin: donations waiting</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#36368C}a:hover{color:#2A2A6E}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+</style>
+</helmet>
+<div style="box-sizing: border-box; min-height: 720px; display: flex; flex-wrap: wrap; font-family: Inter, sans-serif; color: #1B1B33; background: #F3F0FB">
+
+<aside style="flex: 1 1 248px; max-width: 100%; box-sizing: border-box; padding: 28px 20px; display: flex; flex-direction: column; gap: 32px; background: #2A2A6E; color: #FFFFFF">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 8px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.03em"><img src="/_blob/3fe3cbdc9db84a2f65552fbf9be37e81" alt="" style="width: 40px; height: 40px; border-radius: 12px; background: #FFFFFF; object-fit: contain">CareLink</div>
+<nav aria-label="Admin" style="display: flex; flex-direction: column; gap: 4px; font-size: 16px">
+<a href="#" style="padding: 14px 16px; border-radius: 14px; color: #E8E4F6; text-decoration: none">Wishlist</a>
+<a href="AdminDonations.dc.html" aria-current="page" style="display: flex; justify-content: space-between; padding: 14px 16px; border-radius: 14px; background: #FFFFFF; color: #2A2A6E; font-weight: 600; text-decoration: none">Donations waiting<span style="padding: 1px 9px; border-radius: 999px; background: #FEF3C7; color: #92400E; font-size: 14px">4</span></a>
+</nav>
+<button type="button" style="margin-top: auto; min-height: 48px; border: 1px solid #8A86C4; border-radius: 14px; background: transparent; color: #FFFFFF; font: 600 16px Inter, sans-serif; cursor: pointer">Log out</button>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 40px 48px 56px">
+<h1 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 40px; letter-spacing: -0.03em; color: #2A2A6E">Donations waiting</h1>
+<p style="margin: 8px 0 0; font-size: 17px; color: #54546E">Match each donation against your bank statement, then confirm it.</p>
+
+<div style="margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; gap: 28px; font-size: 16px">
+<a href="#" aria-current="page" style="padding: 12px 0; border-bottom: 3px solid #36368C; color: #2A2A6E; font-weight: 600; text-decoration: none">Pledges (3)</a>
+<a href="#" style="padding: 12px 0; border-bottom: 3px solid transparent; color: #54546E; text-decoration: none">Kids Heroes (1)</a>
+<a href="#" style="padding: 12px 0; border-bottom: 3px solid transparent; color: #54546E; text-decoration: none">Recent</a>
+</div>
+<p style="margin: 0; font-size: 16px; color: #54546E">General Fund <strong style="color: #2A2A6E">RM 120.00</strong></p>
+</div>
+
+<div style="margin-top: 20px; overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 860px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 8px 24px rgba(27,35,80,0.07); font-size: 16px; text-align: left">
+<thead><tr>
+<th scope="col" style="width: 24%; padding: 18px 24px; border-bottom: 1px solid #DDD8EE; font-weight: 500; font-size: 15px; color: #54546E">Donor</th>
+<th scope="col" style="width: 23%; padding: 18px 16px; border-bottom: 1px solid #DDD8EE; font-weight: 500; font-size: 15px; color: #54546E">Item</th>
+<th scope="col" style="width: 14%; padding: 18px 16px; border-bottom: 1px solid #DDD8EE; font-weight: 500; font-size: 15px; color: #54546E; text-align: right">Amount</th>
+<th scope="col" style="width: 17%; padding: 18px 16px 18px 32px; border-bottom: 1px solid #DDD8EE; font-weight: 500; font-size: 15px; color: #54546E">Slip</th>
+<th scope="col" style="width: 12%; padding: 18px 16px; border-bottom: 1px solid #DDD8EE; font-weight: 500; font-size: 15px; color: #54546E">Sent</th>
+<th scope="col" style="width: 10%; padding: 18px 24px 18px 0; border-bottom: 1px solid #DDD8EE"><br></th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row" style="padding: 22px 24px; border-bottom: 1px solid #DDD8EE; font-weight: 600">Test Donor A<div style="margin-top: 3px; font-weight: 400; font-size: 15px; color: #54546E">donor.a@example.com</div></th>
+<td style="padding: 22px 16px; border-bottom: 1px solid #DDD8EE">Diapers × 2</td>
+<td style="padding: 22px 16px; border-bottom: 1px solid #DDD8EE; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">RM 90.00</td>
+<td style="padding: 22px 16px 22px 32px; border-bottom: 1px solid #DDD8EE"><span style="padding: 5px 12px; border-radius: 999px; background: #DCFCE7; color: #166534; font-size: 15px; font-weight: 600; white-space: nowrap">✓ Matches</span></td>
+<td style="padding: 22px 16px; border-bottom: 1px solid #DDD8EE; color: #54546E">24 Dec</td>
+<td style="padding: 22px 24px 22px 0; border-bottom: 1px solid #DDD8EE; text-align: right"><a href="#" style="font-weight: 600">Check</a></td>
+</tr>
+<tr>
+<th scope="row" style="padding: 22px 24px; border-bottom: 1px solid #DDD8EE; font-weight: 600">Test Donor B<div style="margin-top: 3px; font-weight: 400; font-size: 15px; color: #54546E">donor.b@example.com</div></th>
+<td style="padding: 22px 16px; border-bottom: 1px solid #DDD8EE">Rice (10kg bag) × 3</td>
+<td style="padding: 22px 16px; border-bottom: 1px solid #DDD8EE; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">RM 105.00</td>
+<td style="padding: 22px 16px 22px 32px; border-bottom: 1px solid #DDD8EE"><span style="padding: 5px 12px; border-radius: 999px; background: #FEE2E2; color: #991B1B; font-size: 15px; font-weight: 600; white-space: nowrap">! Says RM 100</span></td>
+<td style="padding: 22px 16px; border-bottom: 1px solid #DDD8EE; color: #54546E">25 Dec</td>
+<td style="padding: 22px 24px 22px 0; border-bottom: 1px solid #DDD8EE; text-align: right"><a href="#" style="font-weight: 600">Check</a></td>
+</tr>
+<tr>
+<th scope="row" style="padding: 22px 24px; border-bottom: 1px solid #DDD8EE; font-weight: 600">Test Donor C<div style="margin-top: 3px; font-weight: 400; font-size: 15px; color: #54546E">donor.c@example.com</div></th>
+<td style="padding: 22px 16px; border-bottom: 1px solid #DDD8EE">Cooking oil (5L) × 1</td>
+<td style="padding: 22px 16px; border-bottom: 1px solid #DDD8EE; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">RM 32.00</td>
+<td style="padding: 22px 16px 22px 32px; border-bottom: 1px solid #DDD8EE"><span style="padding: 5px 12px; border-radius: 999px; background: #FEF3C7; color: #92400E; font-size: 15px; font-weight: 600; white-space: nowrap">Not read</span></td>
+<td style="padding: 22px 16px; border-bottom: 1px solid #DDD8EE; color: #54546E">26 Dec</td>
+<td style="padding: 22px 24px 22px 0; border-bottom: 1px solid #DDD8EE; text-align: right"><a href="#" style="font-weight: 600">Check</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":720}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -10,27 +10,25 @@ export default function AdminItemForm() {
   const { item, loading, loadError, save } = useWishlistItem(id)
 
   return (
-    <div>
-      <Link to="/admin/wishlist" className="text-sm font-semibold text-primary">
+    <div className="max-w-[720px]">
+      <Link to="/admin/wishlist" className="-mt-3 inline-flex min-h-11 items-center font-semibold text-primary hover:underline">
         ← Back to list
       </Link>
-      <h1 className="mt-4 text-2xl font-bold text-ink">{isNew ? 'Add wishlist item' : 'Edit item'}</h1>
+      <h1 className="mt-1 font-display text-[34px] font-extrabold leading-[1.1] tracking-[-0.03em] text-brand lg:text-[40px]">{isNew ? 'Add wishlist item' : 'Edit item'}</h1>
 
-      {loading && <p className="mt-6 text-muted">Loading item…</p>}
+      {loading && <p className="mt-5 rounded-[22px] bg-white p-5 text-muted">Loading item…</p>}
 
       {!loading && loadError && (
-        <p role="alert" className="mt-6 rounded-2xl bg-urgent-bg p-4 text-sm text-urgent-text" data-cy="item-load-error">
+        <p role="alert" className="mt-5 rounded-[22px] bg-urgent-bg p-5 text-urgent-text" data-cy="item-load-error">
           {loadError}
         </p>
       )}
 
       {/* On edit, show how far pledges have got (read-only) */}
       {!loading && item && (
-        <div className="glass mt-4 rounded-[22px] p-4">
-          <p className="text-sm text-brand">
-            {item.pledged_qty} of {item.target_qty} pledged
-          </p>
-        </div>
+        <p className="mt-2 text-muted lg:text-[17px]">
+          {item.pledged_qty} of {item.target_qty} pledged
+        </p>
       )}
 
       {/* key: a fresh, empty form whenever the item changes (e.g. edit → new) */}

@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { getBadge, sortByUrgency } from '../utils/badge'
-import { progressLabel, remainingQty, reservedPercent, reservedQty } from '../utils/pledgeLimits'
-import ItemTypeChip from '../components/ItemTypeChip'
+import { sortByUrgency } from '../utils/badge'
+import { mostNeeded } from '../utils/wishlist'
+import ItemTile from '../components/ItemTile'
+import NeedBanner from '../components/NeedBanner'
 import PageTitle from '../components/PageTitle'
+
+// Loading, error and empty messages: a white card that doesn't stretch on a computer
+const messageCard = 'max-w-[640px] rounded-[22px] bg-white p-6'
 
 export default function Wishlist() {
   const [items, setItems] = useState([])
@@ -58,63 +62,55 @@ export default function Wishlist() {
         description="Everyday items the home needs. Pledge one and watch it fill up live."
       />
 
-      {loading && <p className="mt-6 text-muted">Loading wish list…</p>}
-      {error && <p className="mt-6 text-urgent-text">Couldn't load the wish list. Please try again later.</p>}
+      {loading && <p className={`${messageCard} text-muted`}>Loading wish list…</p>}
+      {error && (
+        <p role="alert" className={`${messageCard} text-urgent-text`}>Couldn't load the wish list. Please try again later.</p>
+      )}
       {!loading && !error && items.length === 0 && (
-        <p className="mt-6 text-muted">No needs right now. Thank you for your support!</p>
+        <p className={`${messageCard} text-muted`}>No needs right now. Thank you for your support!</p>
       )}
 
-      {/* 3. One card per item */}
-      <div className="mt-4 space-y-4">
-        {items.map((item) => {
-          // Completed = confirmed all needed. Fully pledged = confirmed + pending
-          // cover it all (so nothing is left to pledge, but the admin still has to confirm).
-          const isCompleted = item.pledged_qty >= item.target_qty
-          const reserved = reservedQty(item, item.availability)
-          const isFullyPledged = !isCompleted && remainingQty(item, item.availability) === 0
-          const badge = isFullyPledged
-            ? { label: 'Fully pledged', style: 'bg-accent text-brand' }
-            : getBadge(item)
-          const percent = reservedPercent(reserved, item.target_qty)
+      {/* 3. The banner, then every item (also the ones in the banner) */}
+      {items.length > 0 && (
+        <>
+          <NeedBanner items={mostNeeded(items)} />
 
-          const isClosed = isCompleted || isFullyPledged
-          const Card = isClosed ? 'div' : Link
+          <h2 className="mt-6 font-display text-[22px] font-bold tracking-[-0.02em] text-brand lg:mt-16 lg:text-3xl">All items</h2>
+          <div className="mt-2.5 grid gap-2 md:gap-3 md:grid-cols-2 lg:mt-6 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4">
+            {items.map((item) => (
+              <ItemTile key={item.id} item={item} />
+            ))}
+          </div>
+        </>
+      )}
 
-          return (
-            <Card
-              key={item.id}
-              to={isClosed ? undefined : `/pledge/${item.id}`}
-              data-cy={isFullyPledged ? 'wishlist-card-full' : 'wishlist-card'}
-              aria-disabled={isClosed || undefined}
-              className={`block glass rounded-[22px] p-4 ${isClosed ? 'opacity-70' : 'transition active:scale-[0.98]'}`}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h2 className="font-semibold text-ink">{item.name}</h2>
-                  <div className="mt-1">
-                    <ItemTypeChip type={item.item_type} />
-                  </div>
-                </div>
-                <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide ${badge.style}`}>
-                  {badge.label}
-                </span>
-              </div>
-
-              {item.description && <p className="mt-2 text-sm text-muted">{item.description}</p>}
-
-              <div className="mt-3 h-2.5 w-full rounded-full bg-line">
-                <div
-                  className="h-2.5 rounded-full bg-primary transition-all duration-500"
-                  style={{ width: `${percent}%` }}
-                />
-              </div>
-              <p className="mt-2 text-sm text-muted">
-                {progressLabel(reserved, item.target_qty)}
-              </p>
-            </Card>
-          )
-        })}
-      </div>
+      {/* Invitation to give monthly */}
+      <section className="mt-9 flex items-center gap-4 lg:mt-[72px] lg:gap-6">
+        <img
+          src="/badges/carelink-badge-kids-hero-256.png"
+          alt=""
+          width="112"
+          height="112"
+          loading="lazy"
+          className="h-[88px] w-[88px] shrink-0 object-contain lg:order-1 lg:h-28 lg:w-28"
+        />
+        <div className="lg:flex-1">
+          <h2 className="font-display text-[21px] font-bold leading-tight tracking-[-0.02em] text-brand lg:text-4xl lg:tracking-[-0.03em]">
+            Give every month as a Kids Hero
+          </h2>
+          <p className="mt-2.5 hidden text-[17px] lg:block">Give monthly. Help the home plan ahead.</p>
+          <Link to="/kids-heroes" data-cy="wishlist-monthly-link" className="inline-block py-3 font-semibold text-primary hover:underline lg:hidden">
+            See monthly giving
+          </Link>
+        </div>
+        <Link
+          to="/kids-heroes"
+          data-cy="wishlist-monthly-button"
+          className="order-2 hidden shrink-0 rounded-full border-2 border-primary px-6 py-3 font-display font-semibold text-primary transition-colors hover:bg-primary hover:text-white lg:block"
+        >
+          See monthly giving
+        </Link>
+      </section>
     </div>
   )
 }

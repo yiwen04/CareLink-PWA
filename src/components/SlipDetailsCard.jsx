@@ -33,7 +33,7 @@ export default function SlipDetailsCard({ type, id, expected, hasReceipt }) {
         <button
           type="button"
           onClick={reload}
-          className="mt-2 rounded-full border border-urgent-text px-3 py-2 text-sm font-semibold text-urgent-text"
+          className="mt-2 min-h-11 rounded-full border border-urgent-text px-4 font-display text-sm font-semibold text-urgent-text"
         >
           Try again
         </button>
@@ -84,13 +84,13 @@ export default function SlipDetailsCard({ type, id, expected, hasReceipt }) {
   const showActions = !loading && !error && !editing && !reading
 
   return (
-    <section className="mt-4 glass rounded-[22px] p-4" aria-labelledby="slip-title" data-cy="slip-card">
+    <section className="rounded-[22px] bg-white shadow-[0_8px_24px_rgba(27,35,80,0.07)] p-5" aria-labelledby="slip-title" data-cy="slip-card">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h2 id="slip-title" className="font-semibold text-ink">
+        <h2 id="slip-title" className="font-display text-xl font-bold tracking-[-0.02em] text-brand">
           Slip details (AI)
         </h2>
         {slip?.slip_corrected && (
-          <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-brand" data-cy="slip-corrected">
+          <span className="rounded-full bg-accent px-3 py-1 text-sm font-semibold text-brand" data-cy="slip-corrected">
             Edited by admin
           </span>
         )}
@@ -111,7 +111,7 @@ export default function SlipDetailsCard({ type, id, expected, hasReceipt }) {
               type="button"
               onClick={readAgain}
               disabled={busy}
-              className="min-h-11 rounded-full border-2 border-primary bg-white px-3 text-sm font-semibold text-primary disabled:opacity-40"
+              className="min-h-11 rounded-full border-2 border-primary bg-white px-3 font-display text-[15px] font-semibold text-primary transition-colors hover:bg-accent disabled:opacity-40"
               data-cy="slip-read-again"
             >
               Read again
@@ -121,7 +121,7 @@ export default function SlipDetailsCard({ type, id, expected, hasReceipt }) {
             type="button"
             onClick={() => setEditing(true)}
             disabled={busy}
-            className={`min-h-11 rounded-full border-2 border-primary bg-white px-3 text-sm font-semibold text-primary disabled:opacity-40 ${
+            className={`min-h-11 rounded-full border-2 border-primary bg-white px-3 font-display text-[15px] font-semibold text-primary transition-colors hover:bg-accent disabled:opacity-40 ${
               hasReceipt ? '' : 'col-span-2'
             }`}
             data-cy="slip-edit"

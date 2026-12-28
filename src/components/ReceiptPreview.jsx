@@ -10,7 +10,7 @@ export default function ReceiptPreview({ path, url, error }) {
 
   if (!path) {
     return (
-      <p className="glass rounded-[22px] p-4 text-sm text-muted" data-cy="receipt-none">
+      <p className="rounded-[22px] bg-white p-5 text-muted" data-cy="receipt-none">
         No receipt uploaded. Check your bank statement for a matching transfer.
       </p>
     )
@@ -18,7 +18,7 @@ export default function ReceiptPreview({ path, url, error }) {
 
   if (error) {
     return (
-      <p role="alert" className="rounded-2xl bg-urgent-bg p-4 text-sm text-urgent-text" data-cy="receipt-error">
+      <p role="alert" className="rounded-[22px] bg-urgent-bg p-5 text-urgent-text" data-cy="receipt-error">
         {error}
       </p>
     )
@@ -30,7 +30,7 @@ export default function ReceiptPreview({ path, url, error }) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-primary py-3 font-semibold text-primary"
+      className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-primary bg-white px-4 font-display font-semibold text-primary transition-colors hover:bg-accent"
       data-cy="receipt-open"
     >
       <span aria-hidden="true">📄</span> Open receipt
@@ -46,9 +46,9 @@ export default function ReceiptPreview({ path, url, error }) {
         src={url}
         alt="Donor's transfer receipt"
         onError={() => setImageFailed(true)}
-        className="max-h-96 w-full rounded-2xl border border-line bg-white object-contain"
+        className="max-h-96 w-full rounded-[22px] bg-white object-contain p-2 lg:max-h-[80vh]"
       />
-      <span className="mt-1 block text-center text-xs text-muted">Tap to open full size</span>
+      <span className="mt-1.5 block text-center text-sm text-muted">Tap to open full size</span>
     </a>
   )
 }

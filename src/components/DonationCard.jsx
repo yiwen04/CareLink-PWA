@@ -1,7 +1,7 @@
 import { formatDate, formatRM } from '../utils/format'
 import { donationTitle, receiptState, statusChip } from '../utils/myDonations'
 
-// Chip colours, the same pills as PledgeStatus / HeroStatus
+// Chip colours, the same pills as HeroStatus
 const TONES = {
   pending: 'bg-needed-bg text-needed-text',
   good: 'bg-green-100 text-green-800',
@@ -19,11 +19,11 @@ export default function DonationCard({ row, downloading, downloadError, onDownlo
   const hasAmount = row.amount !== null && row.amount !== undefined
 
   return (
-    <li className="glass rounded-[22px] p-4" data-cy="donation-card" data-kind={row.kind} data-status={row.status}>
+    <li className="rounded-[22px] bg-white p-4 shadow-[0_8px_24px_rgba(27,35,80,0.1)] md:p-5" data-cy="donation-card" data-kind={row.kind} data-status={row.status}>
       <div className="flex items-start justify-between gap-3">
         <p className="min-w-0 font-semibold text-ink">{donationTitle(row)}</p>
         <span
-          className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${TONES[chip.tone]}`}
+          className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold ${TONES[chip.tone]}`}
           data-cy="donation-status"
         >
           {chip.label}
@@ -45,7 +45,7 @@ export default function DonationCard({ row, downloading, downloadError, onDownlo
           type="button"
           onClick={() => onDownload(row)}
           disabled={downloading}
-          className="mt-3 min-h-11 w-full rounded-full border-2 border-primary px-3 text-sm font-semibold text-primary disabled:opacity-50"
+          className="mt-3 min-h-11 w-full rounded-full border-2 border-primary px-3 font-display text-[15px] font-semibold text-primary transition-colors hover:bg-accent disabled:opacity-50"
           data-cy="donation-receipt"
         >
           {downloading ? 'Opening…' : `Download e-receipt (${row.receipt_no})`}

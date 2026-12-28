@@ -4,10 +4,12 @@ import { useDonorOtp } from '../hooks/useDonorOtp'
 import { cleanCode, CODE_LENGTH } from '../utils/donorLogin'
 
 const PRIMARY =
-  'w-full rounded-full bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white disabled:opacity-50'
+  'flex min-h-12 w-full items-center justify-center rounded-full px-4 text-center font-display font-semibold transition-colors bg-primary text-white hover:bg-brand disabled:opacity-60 disabled:hover:bg-primary'
 const SECONDARY =
-  'w-full rounded-full border-2 border-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-primary disabled:opacity-50'
-const INPUT = 'w-full glass-input border border-line px-4 py-3 text-ink outline-none focus:border-primary'
+  'flex min-h-12 w-full items-center justify-center rounded-full px-4 text-center font-display font-semibold transition-colors border-2 border-primary text-primary hover:bg-accent disabled:opacity-60'
+const INPUT =
+  'h-[52px] w-full rounded-2xl border border-muted/70 bg-white px-4 text-ink outline-none focus:border-primary focus:ring-1 focus:ring-primary'
+const CARD = 'max-w-[480px] space-y-5 rounded-[28px] bg-white p-5 shadow-[0_16px_40px_rgba(27,35,80,0.12)] md:p-8'
 
 // "My donations" login: email → 6-digit code. No password.
 // initialEmail: prefilled from router state (may be ''). Never from the URL.
@@ -36,7 +38,7 @@ export default function DonorLoginForm({ initialEmail }) {
 
   if (step === 'email') {
     return (
-      <form onSubmit={handleSend} noValidate className="glass-strong space-y-5 rounded-[32px] p-6" data-cy="donor-email-form">
+      <form onSubmit={handleSend} noValidate className={CARD} data-cy="donor-email-form">
         <FormField id="donor-email" label="Email" hint="We'll email you a 6-digit code. No password needed.">
           <input
             id="donor-email"
@@ -60,7 +62,7 @@ export default function DonorLoginForm({ initialEmail }) {
   }
 
   return (
-    <form onSubmit={handleVerify} noValidate className="glass-strong space-y-5 rounded-[32px] p-6" data-cy="donor-code-form">
+    <form onSubmit={handleVerify} noValidate className={CARD} data-cy="donor-code-form">
       <p className="text-sm text-muted">
         We sent a 6-digit code to <span className="font-semibold text-ink break-all">{email}</span>. It may take a
         minute, and check your spam folder too.

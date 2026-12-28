@@ -78,8 +78,8 @@ export default function ItemForm({ item, save }) {
 
   // Same box style as the other forms; red border when the field has an error
   function inputClass(field) {
-    return `w-full glass-input border px-4 py-3 text-ink outline-none focus:border-primary ${
-      errors[field] ? 'border-urgent-text' : 'border-line'
+    return `min-h-[52px] py-3 w-full rounded-2xl border bg-white px-4 text-ink outline-none focus:border-primary focus:ring-1 focus:ring-primary ${
+      errors[field] ? 'border-urgent-text' : 'border-muted/70'
     }`
   }
 
@@ -89,38 +89,41 @@ export default function ItemForm({ item, save }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="glass-strong mt-6 space-y-5 rounded-[32px] p-5" data-cy="item-form">
-      <FormField id="name" label="Item name" error={errors.name}>
-        <input
-          id="name"
-          name="name"
-          value={values.name}
-          onChange={update}
-          maxLength={NAME_MAX}
-          placeholder="e.g. Rice (10kg bag)"
-          className={inputClass('name')}
-          data-cy="item-name"
-          {...a11y('name')}
-        />
-      </FormField>
+    <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-5 rounded-[28px] bg-white p-5 shadow-[0_16px_40px_rgba(27,35,80,0.12)] md:p-8" data-cy="item-form">
+      {/* Short fields sit side by side on a computer */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <FormField id="name" label="Item name" error={errors.name}>
+          <input
+            id="name"
+            name="name"
+            value={values.name}
+            onChange={update}
+            maxLength={NAME_MAX}
+            placeholder="e.g. Rice (10kg bag)"
+            className={inputClass('name')}
+            data-cy="item-name"
+            {...a11y('name')}
+          />
+        </FormField>
 
-      <FormField id="item_type" label="Item type" error={errors.item_type}>
-        <select
-          id="item_type"
-          name="item_type"
-          value={values.item_type}
-          onChange={update}
-          className={inputClass('item_type')}
-          data-cy="item-type"
-          {...a11y('item_type')}
-        >
-          {ITEM_TYPES.map((type) => (
-            <option key={type} value={type}>
-              {itemTypeIcon(type)} {type}
-            </option>
-          ))}
-        </select>
-      </FormField>
+        <FormField id="item_type" label="Item type" error={errors.item_type}>
+          <select
+            id="item_type"
+            name="item_type"
+            value={values.item_type}
+            onChange={update}
+            className={inputClass('item_type')}
+            data-cy="item-type"
+            {...a11y('item_type')}
+          >
+            {ITEM_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {itemTypeIcon(type)} {type}
+              </option>
+            ))}
+          </select>
+        </FormField>
+      </div>
 
       <FormField
         id="description"
@@ -141,46 +144,48 @@ export default function ItemForm({ item, save }) {
         />
       </FormField>
 
-      <FormField
-        id="target_qty"
-        label="Target quantity"
-        hint={pledgedQty > 0 ? `${pledgedQty} already pledged.` : undefined}
-        error={errors.target_qty}
-      >
-        <input
+      <div className="grid gap-5 lg:grid-cols-2">
+        <FormField
           id="target_qty"
-          name="target_qty"
-          inputMode="numeric"
-          value={values.target_qty}
-          onChange={update}
-          placeholder="10"
-          className={inputClass('target_qty')}
-          data-cy="item-target"
-          {...a11y('target_qty')}
-        />
-      </FormField>
-
-      <FormField
-        id="unit_price"
-        label="Price per unit (optional)"
-        hint="Leave empty if the item has no fixed price."
-        error={errors.unit_price}
-      >
-        <div className="relative">
-          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted">RM</span>
+          label="Target quantity"
+          hint={pledgedQty > 0 ? `${pledgedQty} already pledged.` : undefined}
+          error={errors.target_qty}
+        >
           <input
-            id="unit_price"
-            name="unit_price"
-            inputMode="decimal"
-            value={values.unit_price}
+            id="target_qty"
+            name="target_qty"
+            inputMode="numeric"
+            value={values.target_qty}
             onChange={update}
-            placeholder="0.00"
-            className={`${inputClass('unit_price')} pl-12`}
-            data-cy="item-price"
-            {...a11y('unit_price')}
+            placeholder="10"
+            className={inputClass('target_qty')}
+            data-cy="item-target"
+            {...a11y('target_qty')}
           />
-        </div>
-      </FormField>
+        </FormField>
+
+        <FormField
+          id="unit_price"
+          label="Price per unit (optional)"
+          hint="Leave empty if the item has no fixed price."
+          error={errors.unit_price}
+        >
+          <div className="relative">
+            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted">RM</span>
+            <input
+              id="unit_price"
+              name="unit_price"
+              inputMode="decimal"
+              value={values.unit_price}
+              onChange={update}
+              placeholder="0.00"
+              className={`${inputClass('unit_price')} pl-12`}
+              data-cy="item-price"
+              {...a11y('unit_price')}
+            />
+          </div>
+        </FormField>
+      </div>
 
       {/* Urgency: two big tap targets. Real radio buttons underneath, so
           keyboards and screen readers work; has-checked: styles the chosen one.
@@ -191,7 +196,7 @@ export default function ItemForm({ item, save }) {
           {urgencyOptions.map((opt) => (
             <label
               key={opt.value}
-              className={`group flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-line bg-white/50 font-semibold text-muted has-focus-visible:ring-2 has-focus-visible:ring-primary ${opt.selected}`}
+              className={`group flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-line bg-white font-semibold text-muted has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary ${opt.selected}`}
               data-cy={`item-urgency-${opt.value}`}
             >
               <input
@@ -220,7 +225,7 @@ export default function ItemForm({ item, save }) {
       <div className="grid grid-cols-2 gap-3 pt-2">
         <Link
           to="/admin/wishlist"
-          className="flex items-center justify-center rounded-full border-2 border-primary py-3 font-semibold text-primary"
+          className="flex items-center justify-center min-h-12 rounded-full px-3 font-display font-semibold border-2 border-primary text-primary transition-colors hover:bg-accent"
           data-cy="item-cancel"
         >
           Cancel
@@ -228,7 +233,7 @@ export default function ItemForm({ item, save }) {
         <button
           type="submit"
           disabled={saving}
-          className="rounded-full bg-primary py-3 font-semibold text-white disabled:opacity-60"
+          className="min-h-12 rounded-full px-3 font-display font-semibold bg-primary text-white transition-colors hover:bg-brand disabled:opacity-60"
           data-cy="item-save"
         >
           {saving ? 'Saving…' : 'Save item'}

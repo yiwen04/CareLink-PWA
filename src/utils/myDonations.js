@@ -5,7 +5,7 @@
 import { getHeroBadges } from './heroBadges'
 
 // Chip text and colour for each status. tone matches the pill colours
-// already used on PledgeStatus / HeroStatus.
+// already used on HeroStatus.
 const CHIPS = {
   pledge: {
     pending: { label: 'Waiting for verification', tone: 'pending' },

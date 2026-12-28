@@ -101,13 +101,13 @@ export default function HeroCheckoutSheet({ tier, amount, onClose, onSuccess }) 
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-full bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white disabled:opacity-60"
+          className="min-h-14 w-full rounded-full bg-primary px-3 font-display text-base md:text-[17px] font-semibold text-white transition-colors hover:bg-brand disabled:opacity-60 disabled:hover:bg-primary"
           data-cy="hero-submit"
         >
           {submitting ? 'Sending…' : submitError ? 'Try again' : `Become a Kids Hero (${monthly} / month)`}
         </button>
 
-        <p className="text-center text-xs text-muted">
+        <p className="text-center text-sm text-muted">
           The home confirms your transfer, then your Kids Hero badge appears.
         </p>
       </form>

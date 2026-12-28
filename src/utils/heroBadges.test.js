@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { badgeSrc, BADGES, getHeroBadges, monthsSince } from './heroBadges'
+import { badgeSrc, BADGES, getEarnedBadges, getHeroBadges, monthsSince } from './heroBadges'
 
 // Started 15 Jan 2026, 10:00 Malaysia time (02:00 UTC)
 const START = '2026-01-15T02:00:00Z'
@@ -85,5 +85,24 @@ describe('badge helpers', () => {
     expect(BADGES.gold).toMatchObject({ name: 'Gold Ambassador', caption: '12 months', minMonths: 12 })
     expect(BADGES.pending).toMatchObject({ name: 'Status Pending', caption: 'Verification' })
     expect(BADGES['kids-hero']).toMatchObject({ name: 'Kids Hero', caption: 'Basic Member' })
+  })
+})
+
+describe('getEarnedBadges', () => {
+  const active = { status: 'active', started_at: START }
+
+  it.each([
+    ['day 0', '2026-01-15T02:00:00Z', ['kids-hero']],
+    ['3 months', '2026-04-15T02:00:00Z', ['kids-hero', 'bronze']],
+    ['9 months', '2026-10-15T02:00:00Z', ['kids-hero', 'bronze', 'silver']],
+    ['12 months', '2027-01-15T02:00:00Z', ['kids-hero', 'bronze', 'silver', 'gold']],
+  ])('keeps the lower badges at %s', (_label, now, expected) => {
+    expect(getEarnedBadges(active, at(now))).toEqual(expected)
+  })
+
+  it('is empty unless active, and Kids Hero only without a start date', () => {
+    expect(getEarnedBadges({ status: 'pending', started_at: null })).toEqual([])
+    expect(getEarnedBadges({ status: 'failed', started_at: START })).toEqual([])
+    expect(getEarnedBadges({ status: 'active', started_at: null })).toEqual(['kids-hero'])
   })
 })

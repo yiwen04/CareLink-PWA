@@ -33,7 +33,7 @@ export default function RedirectPledgeSheet({ pledge, amount, busy, busyLabel, e
           type="button"
           onClick={close}
           disabled={busy}
-          className="rounded-full border-2 border-primary py-3 font-semibold text-primary disabled:opacity-60"
+          className="min-h-12 rounded-full px-3 font-display font-semibold border-2 border-primary text-primary transition-colors hover:bg-white disabled:opacity-60"
           data-cy="redirect-cancel"
         >
           Cancel
@@ -42,7 +42,7 @@ export default function RedirectPledgeSheet({ pledge, amount, busy, busyLabel, e
           type="button"
           onClick={onRedirect}
           disabled={busy}
-          className="rounded-full bg-primary py-3 font-semibold text-white disabled:opacity-60"
+          className="min-h-12 rounded-full px-3 font-display font-semibold bg-primary text-white transition-colors hover:bg-brand disabled:opacity-60"
           data-cy="redirect-submit"
         >
           {busy ? (busyLabel ?? 'Redirecting…') : 'Redirect'}

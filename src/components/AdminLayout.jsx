@@ -3,13 +3,40 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { usePendingCount } from '../hooks/usePendingCount'
 
-// showCount: this tab gets the "how many are waiting" badge
+// The admin menu. Used by the sidebar (computer) and the bottom bar (phone), so a
+// new page only needs one new line here.
+// shortLabel: for the bottom bar. showCount: gets the "how many are waiting" number.
 const tabs = [
-  { to: '/admin/wishlist', label: 'Wishlist', icon: '🎁', cy: 'admin-tab-wishlist' },
-  { to: '/admin/donations', label: 'Donations waiting', icon: '🧾', cy: 'admin-tab-donations', showCount: true },
+  { to: '/admin/wishlist', label: 'Wishlist', cy: 'admin-tab-wishlist', sideCy: 'admin-side-wishlist' },
+  {
+    to: '/admin/donations',
+    label: 'Donations waiting',
+    shortLabel: 'Donations',
+    cy: 'admin-tab-donations',
+    sideCy: 'admin-side-donations',
+    showCount: true,
+  },
 ]
 
-// Frame around every admin page: top bar, page content, bottom tab bar.
+// Logo and name, on navy. The white tile keeps the colourful logo readable.
+const brand = (
+  <>
+    <img
+      src="/logo-mark.png"
+      alt=""
+      width="40"
+      height="40"
+      className="h-10 w-10 rounded-xl bg-white object-contain"
+      onError={(e) => (e.currentTarget.style.display = 'none')}
+    />
+    <span className="font-display text-xl font-extrabold tracking-[-0.03em]">
+      CareLink <span className="text-base font-semibold text-accent">Admin</span>
+    </span>
+  </>
+)
+
+// Frame around every admin page. Phone and tablet: top bar and a bottom bar.
+// Computer: a navy sidebar on the left. Only one menu ever shows.
 export default function AdminLayout() {
   const [loggingOut, setLoggingOut] = useState(false)
   const [logoutError, setLogoutError] = useState(null)
@@ -30,75 +57,103 @@ export default function AdminLayout() {
     }
   }
 
+  const count = pendingCount > 99 ? '99+' : pendingCount
+  const logoutLabel = loggingOut ? 'Logging out…' : 'Log out'
+
   return (
-    <div className="min-h-screen font-sans text-ink">
-      {/* Top bar */}
-      <header className="sticky top-0 z-20 flex items-center gap-3 bg-brand px-4 py-3">
-        {/* White tile keeps the colourful logo readable on the dark bar */}
-        <img
-          src="/logo-mark.png"
-          alt=""
-          width="44"
-          height="44"
-          className="h-11 w-11 rounded-xl bg-white object-contain p-0.5"
-          onError={(e) => (e.currentTarget.style.display = 'none')}
-        />
-        <span className="text-xl font-bold tracking-tight text-white">
-          CareLink <span className="font-normal text-accent">Admin</span>
-        </span>
+    <div className="min-h-screen font-sans text-ink lg:flex">
+      {/* Phone and tablet: top bar */}
+      <header className="sticky top-0 z-20 flex items-center gap-2.5 bg-brand px-4 py-2.5 text-white lg:hidden">
+        {brand}
         <button
+          type="button"
           onClick={handleLogout}
           disabled={loggingOut}
-          className="ml-auto rounded-xl border border-accent px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
+          className="ml-auto min-h-11 rounded-[14px] border border-white/40 px-4 text-[15px] font-semibold focus-visible:outline-white disabled:opacity-60"
           data-cy="admin-logout"
         >
-          {loggingOut ? 'Logging out…' : 'Log out'}
+          {logoutLabel}
         </button>
       </header>
 
-      {logoutError && (
-        <p role="alert" className="bg-urgent-bg px-4 py-2 text-center text-sm text-urgent-text">
-          {logoutError}
-        </p>
-      )}
+      {/* Computer: left sidebar, always in view */}
+      <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col gap-8 overflow-y-auto bg-brand px-4 py-7 text-white lg:flex xl:w-64 xl:px-5">
+        <div className="flex items-center gap-2.5 px-2">{brand}</div>
+        <nav aria-label="Admin" className="flex flex-col gap-1">
+          {tabs.map((tab) => (
+            <NavLink
+              key={tab.to}
+              to={tab.to}
+              data-cy={tab.sideCy}
+              className={({ isActive }) =>
+                `flex min-h-12 items-center justify-between gap-1 rounded-[14px] px-2.5 transition-colors focus-visible:outline-white xl:px-4 ${
+                  isActive ? 'bg-white font-semibold text-brand' : 'text-accent hover:bg-white/10'
+                }`
+              }
+            >
+              {tab.label}
+              {tab.showCount && pendingCount > 0 && (
+                <span className="rounded-full bg-needed-bg px-2 text-sm font-semibold text-needed-text">
+                  {count}
+                  <span className="sr-only"> waiting</span>
+                </span>
+              )}
+            </NavLink>
+          ))}
+        </nav>
+        <button
+          type="button"
+          onClick={handleLogout}
+          disabled={loggingOut}
+          className="mt-auto min-h-12 shrink-0 rounded-[14px] border border-white/40 px-4 font-semibold transition-colors hover:bg-white/10 focus-visible:outline-white disabled:opacity-60"
+          data-cy="admin-side-logout"
+        >
+          {logoutLabel}
+        </button>
+      </aside>
 
-      {/* Page content. pb-28 leaves room so the bottom nav never covers it. */}
-      <main className="mx-auto max-w-md px-4 pb-28 pt-6">
-        <Outlet />
+      {/* Page content. pb-28 leaves room so the bottom bar never covers it. */}
+      <main className="mx-auto max-w-md px-5 pb-28 pt-6 md:max-w-3xl lg:mx-0 lg:min-w-0 lg:max-w-none lg:flex-1 lg:px-6 lg:pb-14 lg:pt-10 xl:px-12">
+        <div className="max-w-7xl">
+          {logoutError && (
+            <p role="alert" className="mb-4 rounded-xl bg-urgent-bg px-4 py-3 text-sm text-urgent-text">
+              {logoutError}
+            </p>
+          )}
+          <Outlet />
+        </div>
       </main>
 
-      {/* Bottom tab bar: a floating glass pill, inset from the sides and
-          lifted above the iPhone home indicator (safe-area-inset-bottom). */}
-      <nav className="fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-20 mx-auto max-w-md">
-        <div className="glass grid grid-cols-2 gap-1 rounded-full p-1.5">
+      {/* Phone and tablet: a floating navy pill, inset from the sides and
+          lifted above the iPhone home indicator (safe-area-inset-bottom).
+          Every tab gets the same width, however many there are. */}
+      <nav
+        aria-label="Admin"
+        className="fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-20 mx-auto max-w-md lg:hidden"
+      >
+        <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-full bg-brand p-1.5 shadow-[0_8px_24px_rgba(27,35,80,0.25)]">
           {tabs.map((tab) => (
             <NavLink
               key={tab.to}
               to={tab.to}
               data-cy={tab.cy}
               className={({ isActive }) =>
-                `flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-xs ${
-                  isActive
-                    ? 'bg-white/70 font-semibold text-brand'
-                    : 'text-muted'
+                `flex min-h-12 items-center justify-center gap-1.5 rounded-full px-2 text-[15px] focus-visible:outline-white ${
+                  isActive ? 'bg-white font-semibold text-brand' : 'text-accent'
                 }`
               }
             >
-              <span className="flex items-center gap-1">
-                <span aria-hidden="true" className="text-xl">{tab.icon}</span>
-                {/* Count badge (Figma: amber pill next to the icon). Hidden when 0. */}
-                {tab.showCount && pendingCount > 0 && (
-                  <span
-                    className="min-w-5 rounded-full bg-needed-bg px-1.5 text-center text-xs font-semibold text-needed-text"
-                    data-cy="admin-pending-count"
-                  >
-                    {pendingCount > 99 ? '99+' : pendingCount}
-                  </span>
-                )}
-              </span>
-              {tab.label}
-              {/* Screen readers hear "Donations waiting, 3 waiting" */}
-              {tab.showCount && pendingCount > 0 && <span className="sr-only">, {pendingCount} waiting</span>}
+              {tab.shortLabel ?? tab.label}
+              {/* Hidden when 0. Screen readers hear "Donations 3 waiting" */}
+              {tab.showCount && pendingCount > 0 && (
+                <span
+                  className="rounded-full bg-needed-bg px-1.5 text-sm font-semibold text-needed-text"
+                  data-cy="admin-pending-count"
+                >
+                  {count}
+                  <span className="sr-only"> waiting</span>
+                </span>
+              )}
             </NavLink>
           ))}
         </div>

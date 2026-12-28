@@ -3,15 +3,18 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import BottomSheet from '../components/BottomSheet'
 import PaymentDetails from '../components/PaymentDetails'
-import ItemTypeChip from '../components/ItemTypeChip'
+import ItemArt from '../components/ItemArt'
 import ReceiptUpload from '../components/ReceiptUpload'
 import { receiptPath, validateReceipt, validateRequiredReceipt } from '../utils/receipt'
 import { useAvailability } from '../hooks/useAvailability'
-import { overPledgedMessage, readOverPledgedError, remainingQty, reservedQty } from '../utils/pledgeLimits'
-import { savePledgeId } from '../utils/pledgeStorage'
+import { overPledgedMessage, readOverPledgedError, remainingQty, reservedPercent, reservedQty } from '../utils/pledgeLimits'
 import { requestSlipRead } from '../lib/readSlip'
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+// Loading, "not available" and "fully pledged" messages: a white card that doesn't stretch on a computer
+const messageCard = 'max-w-[640px] rounded-[22px] bg-white p-6'
+const backLink = 'inline-block py-3 font-semibold text-primary hover:underline'
 
 // One reusable input box with label + error message
 function Field({ label, name, type = 'text', placeholder, value, onChange, error }) {
@@ -24,8 +27,9 @@ function Field({ label, name, type = 'text', placeholder, value, onChange, error
         placeholder={placeholder}
         value={value}
         onChange={onChange}
-        className={`w-full glass-input border px-4 py-3 text-ink outline-none focus:border-primary ${
-          error ? 'border-urgent-text' : 'border-line'
+        aria-invalid={!!error}
+        className={`h-[52px] w-full rounded-2xl border bg-white px-4 text-ink outline-none focus:border-primary focus:ring-1 focus:ring-primary ${
+          error ? 'border-urgent-text' : 'border-muted/70'
         }`}
       />
       {error && <span className="mt-1 block text-sm text-urgent-text">{error}</span>}
@@ -69,13 +73,13 @@ export default function PledgeForm() {
 
   if (loadError) {
     return (
-      <div>
+      <div className={messageCard}>
         <p className="text-muted">{loadError}</p>
-        <Link to="/" className="mt-4 inline-block font-semibold text-primary">← Back to wishlist</Link>
+        <Link to="/" className={`mt-2 ${backLink}`}>← Back to wishlist</Link>
       </div>
     )
   }
-  if (!item || availLoading) return <p className="text-muted">Loading…</p>
+  if (!item || availLoading) return <p className={`${messageCard} text-muted`}>Loading…</p>
 
   const remaining = remainingQty(item, availability)
   const reserved = reservedQty(item, availability)
@@ -160,7 +164,6 @@ export default function PledgeForm() {
       return
     }
 
-    savePledgeId(pledgeId) // so the donor can find the status page again
     requestSlipRead('pledge', pledgeId) // background, never blocks
 
     // Go to the thank-you page. "replace" swaps this form out of the history,
@@ -175,7 +178,6 @@ export default function PledgeForm() {
         qty,
         amount,
         reference: pledgeId.slice(0, 8).toUpperCase(),
-        pledgeId,
         hasReceipt: !!path,
       },
     })
@@ -183,92 +185,111 @@ export default function PledgeForm() {
 
   if (remaining <= 0) {
     return (
-      <div>
+      <div className={messageCard}>
         {pageError && (
           <p role="alert" data-cy="pledge-taken-error" className="mb-4 rounded-xl bg-urgent-bg px-4 py-3 text-sm text-urgent-text">
             {pageError}
           </p>
         )}
         <p className="text-muted">This item is fully pledged. Thank you!</p>
-        <Link to="/" className="mt-4 inline-block font-semibold text-primary">← Back to wishlist</Link>
+        <Link to="/" className={`mt-2 ${backLink}`}>← Back to wishlist</Link>
       </div>
     )
   }
 
   const stepButton =
-    'flex h-11 w-11 items-center justify-center rounded-full border-2 border-primary text-xl text-primary disabled:opacity-30'
+    'flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-primary text-2xl leading-none text-primary transition-colors enabled:hover:bg-accent disabled:opacity-30'
 
   return (
-    <div>
-      <Link to="/" className="text-sm font-semibold text-primary">← Back to wishlist</Link>
-      <h1 className="mt-4 text-2xl font-bold text-ink">Pledge an item</h1>
+    // Less space above than other pages: the back link comes first
+    <div className="-mt-4 lg:-mt-6">
+      <Link to="/" className={backLink}>← Back to wishlist</Link>
 
-      {/* Item summary */}
-      <div className="glass mt-4 rounded-[22px] p-4">
-        <p className="font-semibold text-brand">{item.name}</p>
-        <div className="mt-1">
-          <ItemTypeChip type={item.item_type} />
-        </div>
-        <p className="mt-1 text-sm text-brand">
-          {reserved} of {item.target_qty} pledged, {remaining} still needed
-        </p>
-      </div>
+      {/* One box, two panels. Phone and tablet: item above the form. Computer: side by side. */}
+      <div className="overflow-hidden rounded-[28px] bg-white shadow-[0_16px_40px_rgba(27,35,80,0.12)] lg:mt-3 lg:grid lg:grid-cols-[45fr_55fr] lg:rounded-[32px]">
+        {/* The item */}
+        <section
+          aria-label="Item"
+          className="flex items-center gap-2 bg-brand py-[22px] pl-6 pr-3 text-white md:px-8 lg:flex-col-reverse lg:items-stretch lg:justify-end lg:gap-8 lg:p-12"
+        >
+          <div className="min-w-0 flex-1 lg:flex lg:flex-col lg:justify-end">
+            <p className="text-[15px] text-line lg:text-[17px]" data-cy="item-type-chip">{item.item_type}</p>
+            <h1 className="mt-1 font-display text-[38px] font-extrabold leading-none tracking-[-0.04em] break-words lg:mt-1.5 lg:text-5xl xl:text-[64px]">
+              {item.name}
+            </h1>
+            <div className="mt-[18px] h-2.5 rounded-full bg-white/15 lg:mt-8 lg:h-3">
+              <div
+                className="h-full rounded-full bg-highlight transition-[width] duration-500 motion-reduce:transition-none"
+                style={{ width: `${reservedPercent(reserved, item.target_qty)}%` }}
+              />
+            </div>
+            <p className="mt-2.5 flex flex-wrap justify-between gap-x-3 text-[15px] lg:mt-3.5 lg:text-[17px]">
+              <span>{reserved} of {item.target_qty} pledged</span>
+              <span className="font-semibold text-highlight">{remaining} still needed</span>
+            </p>
+          </div>
+          <ItemArt type={item.item_type} className="h-[116px] w-[116px] shrink-0 md:h-40 md:w-40 lg:mx-auto lg:h-60 lg:w-60" />
+        </section>
 
-      {/* Pledge form panel (glass-strong keeps the form readable) */}
-      <div className="glass-strong mt-6 rounded-[32px] p-5">
-        {/* Quantity + amount */}
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <p className="text-muted">Quantity</p>
-            <div className="mt-2 flex items-center gap-4">
-              <button type="button" className={stepButton} onClick={() => setQty(qty - 1)} disabled={qty <= 1}>−</button>
-              <span className="w-6 text-center text-lg font-semibold">{qty}</span>
-              <button type="button" className={stepButton} onClick={() => setQty(qty + 1)} disabled={qty >= remaining}>+</button>
+        {/* The form */}
+        <section aria-labelledby="pledge-form-title" className="px-5 pb-6 pt-[26px] md:p-8 lg:px-14 lg:py-12">
+          <h2 id="pledge-form-title" className="font-display text-2xl font-bold tracking-[-0.02em] text-brand lg:text-3xl">Your pledge</h2>
+
+          {/* Quantity + amount */}
+          <div className="mt-5 border-b border-line pb-6 lg:mt-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div role="group" aria-label="Quantity" className="flex items-center gap-3.5 lg:gap-5">
+                <button type="button" aria-label="One less" className={stepButton} onClick={() => setQty(qty - 1)} disabled={qty <= 1}>−</button>
+                <span className="min-w-7 text-center text-2xl font-semibold" data-cy="pledge-qty">{qty}</span>
+                <button type="button" aria-label="One more" className={stepButton} onClick={() => setQty(qty + 1)} disabled={qty >= remaining}>+</button>
+                {price && <span className="text-muted">RM {price.toFixed(2)} each</span>}
+              </div>
+              {amount !== null && (
+                <p className="font-display text-[34px] font-extrabold leading-tight tracking-[-0.03em] text-brand lg:text-[40px]" data-cy="pledge-amount">
+                  <span className="sr-only">Pledge amount: </span>RM {amount.toFixed(2)}
+                </p>
+              )}
             </div>
           </div>
-          {amount !== null && (
-            <div>
-              <p className="text-muted">Pledge amount</p>
-              <p className="mt-2 text-2xl font-bold text-brand">RM {amount.toFixed(2)}</p>
+
+          {/* Donor details */}
+          <div className="mt-6 grid gap-5 md:grid-cols-2 lg:mt-7">
+            <Field label="Your name" name="name" placeholder="Full name" value={form.name} onChange={updateField} error={errors.name} />
+            <Field label="Phone (optional)" name="phone" type="tel" placeholder="012-345 6789" value={form.phone} onChange={updateField} error={errors.phone} />
+            <div className="md:col-span-2">
+              <Field label="Email" name="email" type="email" placeholder="name@example.com" value={form.email} onChange={updateField} error={errors.email} />
             </div>
+          </div>
+
+          <label className="mt-6 flex cursor-pointer items-start gap-3">
+            <input
+              type="checkbox"
+              checked={allowGeneralFund}
+              onChange={(e) => setAllowGeneralFund(e.target.checked)}
+              className="mt-0.5 h-5 w-5 shrink-0 accent-primary"
+              data-cy="pledge-general-fund"
+            />
+            <span className="text-ink">
+              If this item is already fully funded, use my donation for the General Fund (daily needs).
+            </span>
+          </label>
+
+          {pageError && (
+            <p role="alert" data-cy="pledge-taken-error" className="mt-5 rounded-xl bg-urgent-bg px-4 py-3 text-sm text-urgent-text">
+              {pageError}
+            </p>
           )}
-        </div>
-        <p className="mt-2 text-sm text-muted" data-cy="pledge-max-note">Only {remaining} still needed</p>
-        {price && <p className="mt-1 text-xs text-muted">Price: RM {price.toFixed(2)} each</p>}
 
-        {/* Donor details */}
-        <div className="mt-6 space-y-5">
-          <Field label="Your name" name="name" placeholder="Full name" value={form.name} onChange={updateField} error={errors.name} />
-          <Field label="Email" name="email" type="email" placeholder="name@example.com" value={form.email} onChange={updateField} error={errors.email} />
-          <Field label="Phone (optional)" name="phone" type="tel" placeholder="012-345 6789" value={form.phone} onChange={updateField} error={errors.phone} />
-        </div>
-
-        <label className="mt-6 flex items-start gap-3">
-          <input
-            type="checkbox"
-            checked={allowGeneralFund}
-            onChange={(e) => setAllowGeneralFund(e.target.checked)}
-            className="mt-1 h-5 w-5 shrink-0 accent-primary"
-            data-cy="pledge-general-fund"
-          />
-          <span className="text-sm text-ink">
-            If this item is already fully funded, use my donation for the General Fund (daily needs).
-          </span>
-        </label>
-
-        <p className="mt-4 text-sm text-muted">
-          We only use your details to confirm your pledge.
-        </p>
-
-        {pageError && (
-          <p role="alert" data-cy="pledge-taken-error" className="mt-4 rounded-xl bg-urgent-bg px-4 py-3 text-sm text-urgent-text">
-            {pageError}
-          </p>
-        )}
-
-        <button data-cy="pledge-submit" onClick={handlePledge} className="mt-6 w-full rounded-full bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white">
-          Pledge
-        </button>
+          <button
+            type="button"
+            data-cy="pledge-submit"
+            onClick={handlePledge}
+            className="mt-7 min-h-14 w-full rounded-full bg-primary px-6 font-display text-[17px] font-semibold text-white transition-colors hover:bg-brand"
+          >
+            Continue to payment
+          </button>
+          <p className="mt-3.5 text-center text-[15px] text-muted">We only use your details to confirm your pledge.</p>
+        </section>
       </div>
 
       {showCheckout && (
@@ -303,7 +324,7 @@ export default function PledgeForm() {
             data-cy="pledge-confirm"
             onClick={confirmPledge}
             disabled={submitting || !!receiptError}
-            className="mt-6 w-full rounded-full bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white disabled:opacity-60"
+            className="mt-6 min-h-14 w-full rounded-full bg-primary px-6 font-display text-[17px] font-semibold text-white transition-colors hover:bg-brand disabled:opacity-60 disabled:hover:bg-primary"
           >
             {submitting ? 'Uploading…' : 'Confirm pledge'}
           </button>

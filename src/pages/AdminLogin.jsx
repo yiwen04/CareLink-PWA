@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
+import Wordmark from '../components/Wordmark'
 
 export default function AdminLogin() {
   const navigate = useNavigate()
@@ -66,35 +67,38 @@ export default function AdminLogin() {
   }
 
   const inputClass =
-    'w-full glass-input border border-line px-4 py-3 text-ink outline-none focus:border-primary'
+    'h-[52px] w-full rounded-2xl border border-muted/70 bg-white px-4 text-ink outline-none focus:border-primary focus:ring-1 focus:ring-primary'
+  const cardClass = 'space-y-5 rounded-[28px] bg-white p-5 shadow-[0_16px_40px_rgba(27,35,80,0.12)] md:p-8'
+  const buttonClass =
+    'min-h-14 w-full rounded-full bg-primary px-6 font-display text-[17px] font-semibold text-white transition-colors hover:bg-brand disabled:opacity-60 disabled:hover:bg-primary'
+  const title = (
+    <h1 className="font-display text-[34px] font-extrabold leading-[1.1] tracking-[-0.03em] text-brand lg:text-[40px]">Admin log in</h1>
+  )
 
   return (
-    <div className="flex min-h-screen flex-col font-sans text-ink">
-      {/* Navy header band */}
-      <header className="bg-brand px-4 pb-10 pt-8 text-center">
-        {/* White tile keeps the colourful logo readable on the navy band */}
-        <img
-          src="/logo-mark.png"
-          alt=""
-          width="112"
-          height="112"
-          className="mx-auto h-28 w-28 rounded-3xl bg-white object-contain p-2 shadow-md"
-          onError={(e) => (e.currentTarget.style.display = 'none')}
-        />
-        <p className="mt-3 text-3xl font-bold tracking-tight text-white">CareLink</p>
-        <p className="text-sm text-accent">Admin portal</p>
-      </header>
-
-      <main className="mx-auto -mt-6 w-full max-w-md flex-1 px-4">
+    // One white card in the middle of the screen. Phone: near the top, so the keyboard doesn't cover it.
+    <div className="flex min-h-screen justify-center px-5 py-8 font-sans text-ink md:items-center">
+      <main className="w-full max-w-[480px]">
+        <div className="mb-5 flex items-center justify-center gap-2">
+          <img
+            src="/logo-mark.png"
+            alt=""
+            width="40"
+            height="40"
+            className="h-10 w-10 object-contain"
+            onError={(e) => (e.currentTarget.style.display = 'none')}
+          />
+          <Wordmark />
+        </div>
         {donorSession ? (
-          <div className="glass-strong space-y-5 rounded-[32px] p-6" data-cy="admin-login-donor-session">
-            <h1 className="text-2xl font-bold text-ink">Admin log in</h1>
+          <div className={cardClass} data-cy="admin-login-donor-session">
+            {title}
             <p className="text-ink">You're signed in as a donor. Log out to sign in as admin.</p>
             <button
               type="button"
               onClick={logOutDonor}
               disabled={loggingOut}
-              className="w-full rounded-full bg-primary py-3 font-semibold text-white disabled:opacity-60"
+              className={buttonClass}
               data-cy="admin-login-donor-logout"
             >
               {loggingOut ? 'Logging out…' : 'Log out'}
@@ -104,10 +108,10 @@ export default function AdminLogin() {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="glass-strong space-y-5 rounded-[32px] p-6"
+          className={cardClass}
           data-cy="admin-login-form"
         >
-          <h1 className="text-2xl font-bold text-ink">Admin log in</h1>
+          {title}
 
           <label className="block">
             <span className="mb-2 block font-semibold text-ink">Email</span>
@@ -147,7 +151,7 @@ export default function AdminLogin() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-full bg-primary py-3 font-semibold text-white disabled:opacity-60"
+            className={buttonClass}
             data-cy="admin-login-submit"
           >
             {loading ? 'Logging in…' : 'Log in'}
@@ -155,7 +159,7 @@ export default function AdminLogin() {
         </form>
         )}
 
-        <Link to="/" className="mt-6 block text-center text-sm font-semibold text-primary">
+        <Link to="/" className="mx-auto mt-3 flex min-h-11 w-fit items-center font-semibold text-primary hover:underline">
           ← Back to wishlist
         </Link>
       </main>

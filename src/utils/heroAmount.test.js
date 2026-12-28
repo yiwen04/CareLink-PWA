@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { formatHeroAmount, sortTiers, tierLabel, validateCustomAmount } from './heroAmount'
+import { formatHeroAmount, sortTiers, tierAmountText, tierLabel, validateCustomAmount } from './heroAmount'
 
 describe('validateCustomAmount', () => {
   it.each(['10', '75', ' 100 '])('accepts "%s"', (text) => {
@@ -35,6 +35,16 @@ describe('tierLabel', () => {
   it('labels fixed and custom tiers', () => {
     expect(tierLabel({ amount: 30, is_custom: false })).toBe('RM30 / month')
     expect(tierLabel({ amount: null, is_custom: true })).toBe('Custom amount')
+  })
+})
+
+describe('tierAmountText', () => {
+  it('splits a fixed tier into the amount and "a month"', () => {
+    expect(tierAmountText({ amount: '30', is_custom: false })).toEqual({ main: 'RM30', sub: 'a month' })
+  })
+
+  it('shows the custom tier as "Other"', () => {
+    expect(tierAmountText({ amount: null, is_custom: true })).toEqual({ main: 'Other', sub: 'you choose' })
   })
 })
 
