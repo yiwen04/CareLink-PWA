@@ -105,3 +105,26 @@ export function parseSlip(text: string): { fields: SlipFields; raw: Record<strin
     },
   }
 }
+
+// ---------- Which Gemini model, and when to try again ----------
+
+// Used when GEMINI_FALLBACK_MODEL is not set (or is the same as the main model).
+// The first one that is not the main model becomes the backup.
+export const DEFAULT_FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash']
+
+export function pickFallbackModel(model: string, configured?: string | null): string {
+  const wanted = configured?.trim()
+  if (wanted && wanted !== model) return wanted
+  return DEFAULT_FALLBACK_MODELS.find((m) => m !== model) ?? model
+}
+
+// The main model gets the first try; the backup gets the rest.
+export function modelForAttempt(attempt: number, model: string, fallback: string): string {
+  return attempt === 1 ? model : fallback
+}
+
+// True for failures that may go away by themselves (Gemini busy, slow or
+// unreachable), so a second round later is worth it.
+export function isBusyError(reason: string): boolean {
+  return ['gemini_timeout', 'gemini_network_error', 'gemini_http_429', 'gemini_http_500', 'gemini_http_503'].includes(reason)
+}

@@ -7,8 +7,8 @@
 //     'pending', so each slip is read at most once by donors.
 //
 // Secrets (Supabase dashboard → Edge Functions → Secrets, never in the repo):
-//   GEMINI_API_KEY, GEMINI_MODEL, optional GEMINI_FALLBACK_MODEL (used for the
-//   last attempt when the main model is busy), optional ALLOWED_ORIGINS
+//   GEMINI_API_KEY, GEMINI_MODEL, optional GEMINI_FALLBACK_MODEL (used from the
+//   second try; slip.ts has a default), optional ALLOWED_ORIGINS
 //   (comma-separated).
 // SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided
 // automatically by Supabase.
@@ -18,7 +18,10 @@
 
 import { createClient, type SupabaseClient } from 'jsr:@supabase/supabase-js@2'
 import {
+  isBusyError,
+  modelForAttempt,
   parseSlip,
+  pickFallbackModel,
   SLIP_MAX_BYTES,
   SLIP_PROMPT,
   SLIP_RESPONSE_SCHEMA,
@@ -26,20 +29,28 @@ import {
   toBase64,
 } from './slip.ts'
 
+// Provided by Supabase: keeps the function running after the answer is sent.
+declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void }
+
 const TABLES = { pledge: 'pledges', subscription: 'subscriptions' } as const
 type SlipType = keyof typeof TABLES
 
 // Gemini sometimes answers 503 ("overloaded") or hangs with no answer.
 // Each attempt gets its own limit, so one hung call can't use up the whole
-// budget; donors never wait for this (fire-and-forget), only an admin's
-// "Read again" does. Edge Functions may run up to 150 s.
+// budget. Donors never wait for this: they get their answer at once and the
+// slip is read in the background, with a second round a minute later if Gemini
+// was busy. Only an admin's "Read again" waits (one round).
 const GEMINI_TIMEOUT_MS = 50_000 // total, including retries
 const GEMINI_ATTEMPT_TIMEOUT_MS = 20_000 // one attempt
 const GEMINI_MAX_ATTEMPTS = 3
 const RETRY_STATUSES = [429, 500, 503]
+// Donor reads only. Supabase stops a function after 150 s (free plan), so both
+// rounds and the pause between them must fit in BACKGROUND_BUDGET_MS.
+const SECOND_ROUND_DELAY_MS = 50_000
+const BACKGROUND_BUDGET_MS = 140_000
 // A donor read that started less than this long ago is treated as "in progress",
 // so two quick calls for the same row don't both call Gemini.
-const DONOR_LOCK_MS = 2 * 60 * 1000
+const DONOR_LOCK_MS = 3 * 60 * 1000
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 // ---------- CORS ----------
@@ -89,16 +100,19 @@ async function callerIsAdmin(req: Request, admin: SupabaseClient): Promise<boole
 }
 
 // ---------- Gemini ----------
-async function askGemini(base64: string, mimeType: string) {
+async function askGemini(base64: string, mimeType: string, budgetMs = GEMINI_TIMEOUT_MS) {
   const apiKey = Deno.env.get('GEMINI_API_KEY')
   const model = Deno.env.get('GEMINI_MODEL')
   if (!apiKey || !model) throw new Error('gemini_not_configured')
-  // Optional: a second model for the LAST attempt, used when the main one is busy
-  const fallbackModel = Deno.env.get('GEMINI_FALLBACK_MODEL')?.trim() || model
+  // A second model, used from the second try: the main one may be busy
+  const fallbackModel = pickFallbackModel(model, Deno.env.get('GEMINI_FALLBACK_MODEL'))
 
   const startedAt = Date.now()
-  const deadline = startedAt + GEMINI_TIMEOUT_MS
-  const body = JSON.stringify({
+  const deadline = startedAt + budgetMs
+  // Less "thinking": copying fields from a slip needs little, and it is faster.
+  // Some models may not accept this setting, so it is dropped after a 400.
+  let lowThinking = true
+  const buildBody = () => JSON.stringify({
     contents: [
       {
         role: 'user',
@@ -109,6 +123,7 @@ async function askGemini(base64: string, mimeType: string) {
       temperature: 0,
       responseMimeType: 'application/json',
       responseSchema: SLIP_RESPONSE_SCHEMA,
+      ...(lowThinking ? { thinkingConfig: { thinkingLevel: 'low' } } : {}),
     },
   })
   // Last failure seen, reported if every attempt fails
@@ -117,7 +132,7 @@ async function askGemini(base64: string, mimeType: string) {
   for (let attempt = 1; attempt <= GEMINI_MAX_ATTEMPTS; attempt++) {
     const remaining = deadline - Date.now()
     if (remaining < 2_000) break // not enough time left for a real attempt
-    const useModel = attempt === GEMINI_MAX_ATTEMPTS ? fallbackModel : model
+    const useModel = modelForAttempt(attempt, model, fallbackModel)
     const attemptStarted = Date.now()
 
     let res: Response
@@ -129,7 +144,7 @@ async function askGemini(base64: string, mimeType: string) {
           method: 'POST',
           signal: AbortSignal.timeout(Math.min(GEMINI_ATTEMPT_TIMEOUT_MS, remaining)),
           headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-          body,
+          body: buildBody(),
         },
       )
     } catch (err) {
@@ -155,6 +170,11 @@ async function askGemini(base64: string, mimeType: string) {
 
     lastError = `gemini_http_${res.status}`
     await res.body?.cancel() // free the connection
+    if (res.status === 400 && lowThinking) {
+      lowThinking = false // maybe the thinking setting: try once more without it
+      continue
+    }
+    if (res.status === 404 && useModel !== fallbackModel) continue // model retired: use the backup
     if (!RETRY_STATUSES.includes(res.status)) break // e.g. 400 / 403: retrying won't help
     // 429 / 500 / 503 = Gemini busy: wait a moment and try again
     if (attempt < GEMINI_MAX_ATTEMPTS) await new Promise((resolve) => setTimeout(resolve, 1000 * attempt))
@@ -196,7 +216,7 @@ Deno.serve(async (req) => {
 
   // 2. Permission + load the row
   const isAdmin = await callerIsAdmin(req, admin)
-  let row: { receipt_path: string | null } | null
+  let row: { receipt_path: string | null }
 
   if (isAdmin) {
     const { data, error } = await admin.from(table).select('receipt_path').eq('id', id).maybeSingle()
@@ -205,7 +225,7 @@ Deno.serve(async (req) => {
     row = data
   } else {
     // Claim the row in one step: only if it is 'pending' and no read started
-    // in the last 2 minutes. slip_read_at marks the attempt.
+    // in the last 3 minutes. slip_read_at marks the attempt.
     const lockBefore = new Date(Date.now() - DONOR_LOCK_MS).toISOString()
     const { data, error } = await admin
       .from(table)
@@ -224,71 +244,84 @@ Deno.serve(async (req) => {
     row = data
   }
 
-  const markFailed = async (reason: string) => {
-    await admin
+  // Saves the result on the row. A donor read only writes while the row is still
+  // 'pending', so it never overwrites what an admin typed or re-read meanwhile.
+  const save = async (values: Record<string, unknown>) => {
+    let query = admin
       .from(table)
-      .update({ slip_read_status: 'failed', slip_read_error: reason, slip_read_at: new Date().toISOString() })
+      .update({ ...values, slip_read_at: new Date().toISOString() })
       .eq('id', id)
+    if (!isAdmin) query = query.eq('slip_read_status', 'pending')
+    const { error } = await query
+    return error
   }
 
   // 3. Read the slip. Every failure from here on is saved on the row.
-  try {
-    if (!row.receipt_path) throw new Error('no_receipt')
+  const readSlip = async (): Promise<Record<string, unknown>> => {
+    const startedAt = Date.now()
+    try {
+      if (!row.receipt_path) throw new Error('no_receipt')
 
-    const { data: file, error: dlError } = await admin.storage.from('receipts').download(row.receipt_path)
-    if (dlError || !file) throw new Error('download_failed')
-    if (file.size > SLIP_MAX_BYTES) throw new Error('file_too_large')
+      const { data: file, error: dlError } = await admin.storage.from('receipts').download(row.receipt_path)
+      if (dlError || !file) throw new Error('download_failed')
+      if (file.size > SLIP_MAX_BYTES) throw new Error('file_too_large')
 
-    const mimeType = slipMimeType(row.receipt_path, file.type)
-    if (!mimeType) throw new Error('unsupported_file_type')
+      const mimeType = slipMimeType(row.receipt_path, file.type)
+      if (!mimeType) throw new Error('unsupported_file_type')
 
-    const base64 = toBase64(new Uint8Array(await file.arrayBuffer()))
-    const { fields, raw } = await askGemini(base64, mimeType)
+      const base64 = toBase64(new Uint8Array(await file.arrayBuffer()))
 
-    if (!fields.is_transfer_slip) {
-      // Keep what Gemini saw, so an admin can check why it was rejected
-      await admin
-        .from(table)
-        .update({
-          slip_read_status: 'failed',
-          slip_read_error: 'not_a_transfer_slip',
-          slip_raw: raw,
-          slip_read_at: new Date().toISOString(),
-        })
-        .eq('id', id)
-      return isAdmin ? json(req, 200, { ok: false, status: 'failed', error: 'not_a_transfer_slip' }) : json(req, 200, { ok: true })
-    }
+      let result: Awaited<ReturnType<typeof askGemini>>
+      try {
+        result = await askGemini(base64, mimeType)
+      } catch (err) {
+        if (isAdmin || !isBusyError(shortError(err))) throw err
+        // Donor read and Gemini was busy: wait, then one more round
+        console.log(`read-slip ${type} ${id}: ${shortError(err)}, second round in ${SECOND_ROUND_DELAY_MS / 1000} s`)
+        await new Promise((resolve) => setTimeout(resolve, SECOND_ROUND_DELAY_MS))
+        const left = BACKGROUND_BUDGET_MS - (Date.now() - startedAt)
+        result = await askGemini(base64, mimeType, Math.min(GEMINI_TIMEOUT_MS, left))
+      }
+      const { fields, raw } = result
 
-    const { error: saveError } = await admin
-      .from(table)
-      .update({
+      if (!fields.is_transfer_slip) {
+        // Keep what Gemini saw, so an admin can check why it was rejected
+        await save({ slip_read_status: 'failed', slip_read_error: 'not_a_transfer_slip', slip_raw: raw })
+        return { ok: false, status: 'failed', error: 'not_a_transfer_slip' }
+      }
+
+      const saveError = await save({
         slip_amount: fields.amount,
         slip_date: fields.date,
         slip_reference: fields.reference,
         slip_bank: fields.bank,
         slip_raw: raw,
         slip_read_status: 'done',
-        slip_read_at: new Date().toISOString(),
         slip_read_error: null,
         slip_corrected: false,
       })
-      .eq('id', id)
-    if (saveError) throw new Error('save_failed')
+      if (saveError) throw new Error('save_failed')
 
-    if (!isAdmin) return json(req, 200, { ok: true })
-    return json(req, 200, {
-      ok: true,
-      status: 'done',
-      amount: fields.amount,
-      date: fields.date,
-      reference: fields.reference,
-      bank: fields.bank,
-      recipient_name: fields.recipient_name,
-    })
-  } catch (err) {
-    const reason = shortError(err)
-    console.error(`read-slip ${type} ${id}: ${reason}`) // short code only: no key, no image
-    await markFailed(reason)
-    return isAdmin ? json(req, 200, { ok: false, status: 'failed', error: reason }) : json(req, 200, { ok: true })
+      return {
+        ok: true,
+        status: 'done',
+        amount: fields.amount,
+        date: fields.date,
+        reference: fields.reference,
+        bank: fields.bank,
+        recipient_name: fields.recipient_name,
+      }
+    } catch (err) {
+      const reason = shortError(err)
+      console.error(`read-slip ${type} ${id}: ${reason}`) // short code only: no key, no image
+      await save({ slip_read_status: 'failed', slip_read_error: reason })
+      return { ok: false, status: 'failed', error: reason }
+    }
   }
+
+  if (isAdmin) return json(req, 200, await readSlip())
+
+  // Donors get { ok: true } straight away and never see the extracted data
+  EdgeRuntime.waitUntil(readSlip())
+  return json(req, 200, { ok: true })
 })
