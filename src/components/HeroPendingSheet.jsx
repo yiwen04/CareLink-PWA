@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { usePendingDecision } from '../hooks/usePendingDecision'
 import { useReceiptLink } from '../hooks/useReceiptLink'
+import { issueReceipt } from '../lib/receipts'
+import { giftReceiptNote } from '../utils/eReceipt'
 import { formatDate, formatRM } from '../utils/format'
 import BottomSheet from './BottomSheet'
 import DetailRow from './DetailRow'
@@ -14,20 +16,25 @@ export default function HeroPendingSheet({ row, month, onDone, onClose }) {
   const link = useReceiptLink(row.receipt_path)
   const { decide, deciding, decisionError } = usePendingDecision('hero_payments', row.payment_id)
   const [chosen, setChosen] = useState(null) // which button is saving
+  const [issuing, setIssuing] = useState(false) // confirmed; now making the e-receipt
+  const busy = deciding || issuing
 
   async function handle(status) {
     setChosen(status)
     if (!(await decide(status))) return // the error shows below; the pop-up stays open
-    onDone(
-      status === 'paid'
-        ? `Confirmed ${row.donor_name}'s ${month} gift.`
-        : `Rejected ${row.donor_name}'s ${month} receipt. They can send another one this month.`
-    )
+    if (status === 'rejected') {
+      onDone(`Rejected ${row.donor_name}'s ${month} receipt. They can send another one this month.`)
+      return
+    }
+    // Already paid in the database: an e-receipt problem never undoes that
+    setIssuing(true)
+    const result = await issueReceipt('hero_payment', row.payment_id)
+    onDone(`Confirmed ${row.donor_name}'s ${month} gift. ${giftReceiptNote(result)}`)
   }
 
   // While saving, ignore taps on the dark background / Close
   const close = () => {
-    if (!deciding) onClose()
+    if (!busy) onClose()
   }
 
   return (
@@ -61,16 +68,16 @@ export default function HeroPendingSheet({ row, month, onDone, onClose }) {
         <button
           type="button"
           onClick={() => handle('paid')}
-          disabled={deciding}
+          disabled={busy}
           className={`${BUTTON} bg-primary text-white hover:bg-brand`}
           data-cy="hero-payment-confirm"
         >
-          {deciding && chosen === 'paid' ? 'Confirming…' : 'Confirm'}
+          {issuing ? 'Issuing receipt…' : deciding && chosen === 'paid' ? 'Confirming…' : 'Confirm'}
         </button>
         <button
           type="button"
           onClick={() => handle('rejected')}
-          disabled={deciding}
+          disabled={busy}
           className={`${BUTTON} border-2 border-urgent-text bg-white text-urgent-text hover:bg-urgent-bg`}
           data-cy="hero-payment-reject"
         >

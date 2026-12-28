@@ -10,6 +10,7 @@ import { splitDonations } from '../utils/myDonations'
 //   Logged in:     from their account. The id saved on this device is ignored
 //                  (it may belong to someone else), unless the account can't be loaded.
 //   Not logged in: from the id saved on this device, if any.
+// state: 'active', 'pending', 'inactive' (ex-hero) or 'none'.
 // Returns { loading, loggedIn, state, hero, monthlyAmount, earned } (see heroState).
 export function useMyHeroState() {
   const session = useSession() // undefined = not known yet

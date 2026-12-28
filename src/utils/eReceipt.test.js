@@ -1,11 +1,24 @@
 import { describe, expect, it } from 'vitest'
-import { actionResultMessage, approvalMessage, canHaveReceipt, receiptErrorMessage, sentTimesText } from './eReceipt'
+import {
+  actionResultMessage,
+  approvalMessage,
+  canHaveReceipt,
+  giftReceiptNote,
+  receiptErrorMessage,
+  sentTimesText,
+} from './eReceipt'
 
 describe('canHaveReceipt', () => {
   it('allows confirmed and redirected pledges, and active subscriptions', () => {
     expect(canHaveReceipt('pledge', 'confirmed')).toBe(true)
     expect(canHaveReceipt('pledge', 'redirected')).toBe(true)
     expect(canHaveReceipt('subscription', 'active')).toBe(true)
+  })
+
+  it('allows only paid monthly gifts', () => {
+    expect(canHaveReceipt('hero_payment', 'paid')).toBe(true)
+    expect(canHaveReceipt('hero_payment', 'pending')).toBe(false)
+    expect(canHaveReceipt('hero_payment', 'rejected')).toBe(false)
   })
 
   it('hides it for pending, rejected and failed donations', () => {
@@ -65,6 +78,20 @@ describe('approvalMessage', () => {
     expect(approvalMessage({ error: 'x', status: 500 })).toBe(text)
     expect(approvalMessage({ error: 'x', status: null })).toBe(text)
     expect(approvalMessage(undefined)).toBe(text)
+  })
+})
+
+describe('giftReceiptNote', () => {
+  it('says what happened to the e-receipt', () => {
+    expect(giftReceiptNote({ data: { receipt_no: 'CL-2027-000001', email_status: 'sent' } })).toBe(
+      'Receipt CL-2027-000001 emailed to the donor.'
+    )
+    expect(giftReceiptNote({ data: { receipt_no: 'CL-2027-000001', email_status: 'failed' } })).toMatch(/press Resend/)
+  })
+
+  it('says how to try again when there is no receipt', () => {
+    expect(giftReceiptNote({ error: 'x', status: 500 })).toMatch(/press Issue receipt/)
+    expect(giftReceiptNote(undefined)).toMatch(/press Issue receipt/)
   })
 })
 

@@ -5,6 +5,8 @@ import { formatDate } from '../utils/format'
 import { formatHeroAmount } from '../utils/heroAmount'
 import { heroState } from '../utils/heroState'
 
+const BUTTON =
+  'mt-4 flex min-h-12 w-full items-center justify-center rounded-full bg-highlight px-4 text-center font-display font-semibold text-ink transition-opacity hover:opacity-90 focus-visible:outline-white md:w-auto md:max-w-[320px]'
 const TITLE = 'font-display text-xl font-bold tracking-[-0.02em]'
 
 // The navy Kids Hero box on My donations (phone and tablet).
@@ -53,12 +55,25 @@ export default function HeroSummary({ heroes }) {
         </div>
       )}
 
+      {state === 'inactive' && (
+        <>
+          <h2 className={TITLE}>Your badges are waiting</h2>
+          <p className="mt-1 text-line">They come back once your next gift is confirmed.</p>
+          <div className="mt-4">
+            <BadgeRow earned={earned} />
+          </div>
+          <Link to={`/hero/${hero.id}`} className={BUTTON} data-cy="hero-summary-give-again">
+            Give again
+          </Link>
+        </>
+      )}
+
       {state === 'none' && (
         <>
           <p>Give monthly and earn Kids Hero badges.</p>
           <Link
             to="/kids-heroes"
-            className="mt-4 flex min-h-12 w-full items-center justify-center rounded-full bg-highlight px-4 text-center font-display font-semibold text-ink transition-opacity hover:opacity-90 focus-visible:outline-white md:w-auto md:max-w-[320px]"
+            className={BUTTON}
             data-cy="hero-summary-join"
           >
             Become a Kids Hero

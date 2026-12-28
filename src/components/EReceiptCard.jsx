@@ -18,9 +18,9 @@ function Spinner() {
   return <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
 }
 
-// Admin: the official e-receipt of a confirmed / redirected pledge or an
-// active Kids Hero. Only render it for those statuses (see canHaveReceipt).
-// sourceType: 'pledge' | 'subscription'. id: the row id.
+// Admin: the official e-receipt of a confirmed / redirected pledge, an
+// active Kids Hero or a paid monthly gift. Only render it for those statuses (see canHaveReceipt).
+// sourceType: 'pledge' | 'subscription' | 'hero_payment'. id: the row id.
 // donorEmail: shown in the "Resend?" question if the receipt row has none.
 export default function EReceiptCard({ sourceType, id, donorEmail }) {
   const { receipt, loading, error, reload, running, actionError, actionNote, issue, resend, viewPdf } = useEReceipt(

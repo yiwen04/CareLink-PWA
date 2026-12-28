@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { getReceipt, issueReceipt, openReceiptPdf } from '../lib/receipts'
 import { actionResultMessage } from '../utils/eReceipt'
 
-// Admin: the official e-receipt of ONE confirmed pledge or active Kids Hero.
-// sourceType: 'pledge' | 'subscription'. id: the donation's row id.
+// Admin: the official e-receipt of ONE confirmed pledge, active Kids Hero or paid monthly gift.
+// sourceType: 'pledge' | 'subscription' | 'hero_payment'. id: the donation's row id.
 // - issue(): create + email it (no receipt yet, or a retry)
 // - resend(): email the same receipt again
 // - viewPdf(): open the stored PDF in a new tab

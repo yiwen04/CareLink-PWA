@@ -6,9 +6,10 @@
 const ELIGIBLE = {
   pledge: ['confirmed', 'redirected'],
   subscription: ['active'],
+  hero_payment: ['paid'], // a monthly gift (US10); the sign-up month uses 'subscription'
 }
 
-// true if a pledge / subscription with this status should show a receipt section
+// true if a donation with this status should show a receipt section
 export function canHaveReceipt(sourceType, status) {
   return ELIGIBLE[sourceType]?.includes(status) ?? false
 }
@@ -41,6 +42,15 @@ export function approvalMessage(result) {
     return 'Approved. Receipt not issued: amount unknown – set the slip amount, then press Issue receipt.'
   }
   return 'Approved. Receipt not issued – press Issue receipt to try again.'
+}
+
+// Added after "Confirmed …" / "Marked … as paid" on the admin Kids Heroes page (US10).
+// result: what issueReceipt() returned. The gift is saved whatever happened here.
+export function giftReceiptNote(result) {
+  if (!result?.data) return "The e-receipt wasn't issued. Open this gift and press Issue receipt."
+  const { receipt_no: no, email_status: status } = result.data
+  if (status === 'sent') return `Receipt ${no} emailed to the donor.`
+  return `Receipt ${no} was made, but the email failed. Open this gift and press Resend.`
 }
 
 // The message shown in the receipt section after Issue receipt / Resend worked.

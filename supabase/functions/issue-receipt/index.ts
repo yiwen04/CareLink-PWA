@@ -2,7 +2,8 @@
 // stores the PDF in the private 'e-receipts' bucket and emails it to the
 // donor through Brevo.
 //
-// POST { source_type: 'pledge' | 'subscription', id: '<uuid>', resend?: boolean }
+// POST { source_type: 'pledge' | 'subscription' | 'hero_payment', id: '<uuid>', resend?: boolean }
+//   hero_payment = one paid monthly Kids Heroes gift (US10), never the sign-up month.
 //   Admins only (logged in, in the admins table). 401 without a valid login,
 //   403 for a logged-in non-admin.
 //   - One receipt per donation: calling again reuses the same receipt number
@@ -30,9 +31,10 @@ import { encodeBase64 } from 'jsr:@std/encoding@1/base64'
 import { buildReceiptPdf } from './pdf.ts'
 import {
   donationHistoryUrl,
-  ELIGIBLE,
   escapeHtml,
   formatRM,
+  heroPaymentDescription,
+  isEligible,
   notEligibleMessage,
   parseInput,
   parseReceiptNo,
@@ -73,6 +75,7 @@ type ReceiptRow = {
 
 type Donation = {
   status: string
+  paymentSource?: string // monthly gifts only: 'signup', 'donor' or 'admin'
   donorName: string
   donorEmail: string
   slipReference: string | null
@@ -128,6 +131,13 @@ async function checkCaller(req: Request): Promise<'admin' | 'no_login' | 'not_ad
   return isAdmin === true ? 'admin' : 'not_admin'
 }
 
+// The donation_receipts column that points at each kind of donation
+const ID_COLUMN: Record<SourceType, string> = {
+  pledge: 'pledge_id',
+  subscription: 'subscription_id',
+  hero_payment: 'hero_payment_id',
+}
+
 // ---------- Load the donation ----------
 async function loadDonation(db: SupabaseClient, type: SourceType, id: string) {
   if (type === 'pledge') {
@@ -148,6 +158,29 @@ async function loadDonation(db: SupabaseClient, type: SourceType, id: string) {
       slipReference: data.slip_reference,
       amount: pledgeAmount({ qty: data.qty, slip_amount: data.slip_amount, unit_price: item?.unit_price }),
       description: pledgeDescription(data.status, data.qty, item?.name ?? ''),
+    } satisfies Donation
+  }
+
+  if (type === 'hero_payment') {
+    const { data, error } = await db
+      .from('hero_payments')
+      .select('status, source, period, amount, subscriptions(donor_name, donor_email)')
+      .eq('id', id)
+      .maybeSingle()
+    if (error) throw new Error('load_failed')
+    if (!data) return null
+    const hero = (Array.isArray(data.subscriptions) ? data.subscriptions[0] : data.subscriptions) as
+      | { donor_name: string; donor_email: string }
+      | null
+    if (!hero) throw new Error('load_failed')
+    return {
+      status: data.status,
+      paymentSource: data.source,
+      donorName: hero.donor_name,
+      donorEmail: hero.donor_email,
+      slipReference: null, // monthly receipts are checked by eye, so no reference is read
+      amount: subscriptionAmount(data.amount),
+      description: heroPaymentDescription(data.period),
     } satisfies Donation
   }
 
@@ -175,7 +208,7 @@ async function findReceipt(db: SupabaseClient, type: SourceType, id: string): Pr
   const { data, error } = await db
     .from('donation_receipts')
     .select(RECEIPT_COLUMNS)
-    .eq(type === 'pledge' ? 'pledge_id' : 'subscription_id', id)
+    .eq(ID_COLUMN[type], id)
     .maybeSingle()
   if (error) throw new Error('receipt_load_failed')
   return data as ReceiptRow | null
@@ -200,8 +233,7 @@ async function createReceipt(
       receipt_year: parsed.year,
       receipt_seq: parsed.seq,
       source_type: type,
-      pledge_id: type === 'pledge' ? id : null,
-      subscription_id: type === 'subscription' ? id : null,
+      [ID_COLUMN[type]]: id, // the other two stay null
       donor_name: donation.donorName,
       donor_email: donation.donorEmail,
       amount: donation.amount,
@@ -343,7 +375,7 @@ Deno.serve(async (req) => {
     // 3. Load the donation and check it may get a receipt
     const donation = await loadDonation(db, type, id)
     if (!donation) return json(req, 404, { error: 'not_found' })
-    if (!ELIGIBLE[type].includes(donation.status)) {
+    if (!isEligible(type, donation.status, donation.paymentSource)) {
       return json(req, 409, { error: 'not_eligible', message: notEligibleMessage(type, donation.status) })
     }
 

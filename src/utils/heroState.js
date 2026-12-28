@@ -8,22 +8,33 @@ function startMs(sub) {
   return Number.isNaN(ms) ? Infinity : ms
 }
 
-// subs: the donor's subscriptions, newest first ({ id, status, amount, started_at }).
+// The one that started first always has the highest badge
+function firstStarted(subs) {
+  return subs.reduce((best, s) => (startMs(s) < startMs(best) ? s : best))
+}
+
+// subs: the donor's subscriptions, newest first ({ id, status, amount, started_at, is_inactive }).
 // Returns { state, hero, monthlyAmount, earned }:
-//   state          'active' (beats pending), 'pending' or 'none' (failed counts as none)
+//   state          'active', else 'pending', else 'inactive' (an ex-hero: missed the last
+//                  2 finished months, see hero_is_inactive in the database), else 'none'
+//                  (failed counts as none)
 //   hero           the subscription to show and link to, or null
 //   monthlyAmount  total of the active ones (0 when none is active)
 //   earned         badge slugs to show in colour
 export function heroState(subs, now = new Date()) {
-  const active = (subs ?? []).filter((s) => s.status === 'active')
+  const confirmed = (subs ?? []).filter((s) => s.status === 'active')
+  const active = confirmed.filter((s) => s.is_inactive !== true)
   if (active.length > 0) {
-    // The one that started first always has the highest badge
-    const hero = active.reduce((best, s) => (startMs(s) < startMs(best) ? s : best))
+    const hero = firstStarted(active)
     // Add up in cents, so 12.10 + 12.20 doesn't become 24.299999
     const cents = active.reduce((sum, s) => sum + Math.round(Number(s.amount) * 100), 0)
     return { state: 'active', hero, monthlyAmount: cents / 100, earned: getEarnedBadges(hero, now) }
   }
 
   const pending = (subs ?? []).find((s) => s.status === 'pending')
-  return { state: pending ? 'pending' : 'none', hero: pending ?? null, monthlyAmount: 0, earned: [] }
+  if (pending) return { state: 'pending', hero: pending, monthlyAmount: 0, earned: [] }
+
+  // Only inactive ones left (or nothing)
+  if (confirmed.length > 0) return { state: 'inactive', hero: firstStarted(confirmed), monthlyAmount: 0, earned: [] }
+  return { state: 'none', hero: null, monthlyAmount: 0, earned: [] }
 }

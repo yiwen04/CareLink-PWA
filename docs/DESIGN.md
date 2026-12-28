@@ -154,19 +154,21 @@ or a tap outside, keeps Tab inside, and returns the focus. Don't build new modal
 ### Kids Hero state
 
 [`heroState.js`](../src/utils/heroState.js) decides if a donor is `none`,
-`pending` or `active`. Use it wherever a page changes with that state.
+`pending`, `active` or `inactive`. Use it wherever a page changes with that state.
 
 - **None:** "Badges you can earn", all in colour, and the amounts.
 - **Pending:** the same badges, and "We're checking your transfer." No amounts.
 - **Active:** "Your badges", **every** badge earned so far in colour, the rest
   grey. A thank-you with the monthly amount. No amounts to choose.
+- **Inactive** (missed the last 2 finished months): "Your badges are waiting", all
+  four grey, and "Give again", which opens their own Kids Hero page. No amounts.
 - While loading, keep the space and show neither version.
 
 ### My donations
 
 - **Phone and tablet:** a profile. Navy Kids Hero box, latest pledge, then one row
   that opens the history page.
-- **Computer:** badge box, then two columns with the latest 3 each and "See all".
+- **Computer:** badge box with one button to the Kids Hero page, then two columns with the latest 3 each and "See all".
 - **History page:** two underlined tabs. The tab is in the address (`?tab=`).
 
 ### Detail pages (admin)

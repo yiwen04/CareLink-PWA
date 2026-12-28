@@ -13,6 +13,14 @@ import { saveHeroId } from '../utils/heroStorage'
 // The badges a Kids Hero can earn, in order
 const PREVIEW_BADGES = ['kids-hero', 'bronze', 'silver', 'gold']
 
+// The words above the badges, for each state (see heroState)
+const BADGE_TEXT = {
+  none: { title: 'Badges you can earn', note: 'The longer you give, the higher you go.' },
+  pending: { title: 'Badges you can earn', note: 'Unlocked once your transfer is confirmed.' },
+  active: { title: 'Your badges', note: "Badges in colour are the ones you've earned." },
+  inactive: { title: 'Your badges are waiting', note: 'They come back once your next gift is confirmed.' },
+}
+
 // Kids Heroes: monthly giving (US02, Figma "4 Kids Heroes").
 // 1. Pick a tier → 2. (Custom only) choose an amount → 3. checkout sheet.
 export default function KidsHeroes() {
@@ -26,14 +34,12 @@ export default function KidsHeroes() {
 
   const tier = tiers.find((t) => t.id === tierId)
 
-  // none: choose an amount. pending / active: no amounts, so nobody signs up twice.
+  // none: choose an amount. Everyone else: no amounts, so nobody signs up twice
+  // (an ex-hero gives again on the Kids Hero page they already have).
   const { loading: heroLoading, loggedIn, state, hero, monthlyAmount, earned } = useMyHeroState()
   const isHero = state === 'active'
-  const badgeNote = isHero
-    ? "Badges in colour are the ones you've earned."
-    : state === 'pending'
-      ? 'Unlocked once your transfer is confirmed.'
-      : 'The longer you give, the higher you go.'
+  const isEx = state === 'inactive'
+  const { title: badgeTitle, note: badgeNote } = BADGE_TEXT[state]
 
   // "Become a Kids Hero": custom → ask for the amount first; fixed → straight to checkout
   function handleStart() {
@@ -86,14 +92,14 @@ export default function KidsHeroes() {
           {/* Hidden (but keeping its space) until we know which version is right */}
           <div className={`lg:flex lg:items-baseline lg:justify-between lg:gap-4 ${heroLoading ? 'invisible' : ''}`}>
             <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-brand lg:text-4xl lg:tracking-[-0.03em] lg:text-white" data-cy="hero-badges-title">
-              {isHero ? 'Your badges' : 'Badges you can earn'}
+              {badgeTitle}
             </h2>
             <p className="mt-0.5 text-[15px] text-muted lg:mt-0 lg:text-[17px] lg:text-line">{badgeNote}</p>
           </div>
           <div className={`mt-3 grid grid-cols-4 gap-2 md:gap-6 lg:mt-10 ${heroLoading ? 'invisible' : ''}`} data-cy="hero-preview-badges">
             {PREVIEW_BADGES.map((slug) => (
               <div key={slug} className="flex flex-col items-center text-center">
-                <HeroBadge slug={slug} size="lg" locked={isHero && !earned.includes(slug)} showLabel={false} />
+                <HeroBadge slug={slug} size="lg" locked={(isHero || isEx) && !earned.includes(slug)} showLabel={false} />
                 <p className="mt-4 hidden text-[19px] font-semibold lg:block">{BADGES[slug].name}</p>
                 <p className="mt-1 text-sm leading-tight text-muted lg:text-base lg:text-line">{BADGES[slug].caption}</p>
               </div>
@@ -107,18 +113,20 @@ export default function KidsHeroes() {
           data-cy="hero-amount-box"
           className="glass rounded-[22px] p-4 outline-2 -outline-offset-1 outline-highlight md:p-6 lg:col-start-2 lg:row-start-1 lg:rounded-[32px] lg:p-10"
         >
-          {/* Pending or active: a message and one button instead of the amounts */}
+          {/* Pending, active or ex-hero: a message and one button instead of the amounts */}
           {!heroLoading && state !== 'none' && (
             <div data-cy={`hero-amount-${state}`}>
               <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-brand lg:text-[26px]">
-                {isHero ? `Thank you! You're giving ${formatHeroAmount(monthlyAmount)} a month.` : "We're checking your transfer."}
+                {isHero && `Thank you! You're giving ${formatHeroAmount(monthlyAmount)} a month.`}
+                {isEx && 'Welcome back'}
+                {state === 'pending' && "We're checking your transfer."}
               </h2>
               <Link
-                to={loggedIn ? '/my-donations' : `/hero/${hero.id}`}
+                to={loggedIn && !isEx ? '/my-donations' : `/hero/${hero.id}`}
                 className="mt-4 flex min-h-12 w-full items-center justify-center rounded-full bg-primary px-6 text-center font-display font-semibold text-white transition-colors hover:bg-brand lg:mt-7 lg:min-h-14 lg:text-[17px]"
                 data-cy="hero-amount-link"
               >
-                {loggedIn ? 'My donations' : 'Open my Kids Hero page'}
+                {isEx ? 'Give again' : loggedIn ? 'My donations' : 'Open my Kids Hero page'}
               </Link>
             </div>
           )}

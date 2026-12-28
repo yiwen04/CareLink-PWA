@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import { useMarkHeroPaid } from '../hooks/useMarkHeroPaid'
+import { issueReceipt } from '../lib/receipts'
+import { giftReceiptNote } from '../utils/eReceipt'
 import { formatRM } from '../utils/format'
 import DecisionSheet from './DecisionSheet'
 import DetailRow from './DetailRow'
@@ -7,17 +10,23 @@ import DetailRow from './DetailRow'
 // row: from get_hero_month. period: "2027-01-01". month: "January 2027".
 export default function HeroMarkPaidSheet({ row, period, month, onDone, onClose }) {
   const { markPaid, saving, error } = useMarkHeroPaid(row.subscription_id, period)
+  const [issuing, setIssuing] = useState(false) // saved; now making the e-receipt
 
   async function handleConfirm() {
-    if (await markPaid()) onDone(`Marked ${row.donor_name}'s ${month} gift as paid.`)
+    const paymentId = await markPaid()
+    if (!paymentId) return // the error shows in the pop-up, which stays open
+    // Already paid in the database: an e-receipt problem never undoes that
+    setIssuing(true)
+    const result = await issueReceipt('hero_payment', paymentId)
+    onDone(`Marked ${row.donor_name}'s ${month} gift as paid. ${giftReceiptNote(result)}`)
   }
 
   return (
     <DecisionSheet
       title="Mark this month as paid?"
       actionLabel="Mark as paid"
-      busyLabel="Saving…"
-      busy={saving}
+      busyLabel={issuing ? 'Issuing receipt…' : 'Saving…'}
+      busy={saving || issuing}
       error={error}
       onCancel={onClose}
       onConfirm={handleConfirm}

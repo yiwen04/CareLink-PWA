@@ -114,8 +114,8 @@ export default function HeroStatus() {
   const inactive = isActive && hero.is_inactive === true
   const text = inactive ? statusText.inactive : (statusText[hero.status] ?? statusText.pending)
   // Inactive: no badge in the navy panel, and all four small ones grey
-  const badges = inactive ? [] : getHeroBadges(hero) // navy panel: Kids Hero + the highest one
-  const earned = inactive ? [] : getEarnedBadges(hero) // the row of four: every one so far
+  const badges = getHeroBadges(hero) // navy panel: Kids Hero + the highest one
+  const earned = getEarnedBadges(hero) // the row of four: every one so far
 
   return (
     <div data-cy={`hero-status-${hero.status}`} data-inactive={inactive}>
