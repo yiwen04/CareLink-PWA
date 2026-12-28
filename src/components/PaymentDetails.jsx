@@ -48,7 +48,7 @@ export default function PaymentDetails({ title = 'Transfer to:', reference }) {
       <a
         href={duitNowQr}
         download={duitNowQrFileName}
-        className="mx-auto mt-2 block w-fit rounded-full border border-primary px-4 py-2 font-display text-sm font-semibold uppercase tracking-widest text-primary"
+        className="mx-auto mt-2 flex min-h-11 w-fit items-center rounded-full border border-primary px-5 font-display text-[15px] font-semibold text-primary transition-colors hover:bg-white"
         data-cy="payment-save-qr"
       >
         Save QR
@@ -70,7 +70,7 @@ export default function PaymentDetails({ title = 'Transfer to:', reference }) {
             <button
               type="button"
               onClick={copyAccountNumber}
-              className="rounded-full bg-primary px-4 py-2 font-display text-sm font-semibold uppercase tracking-widest text-white"
+              className="min-h-11 rounded-full bg-primary px-5 font-display text-[15px] font-semibold text-white transition-colors hover:bg-brand"
               data-cy="payment-copy"
             >
               Copy

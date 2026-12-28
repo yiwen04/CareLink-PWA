@@ -4,7 +4,9 @@ import { usePendingHeroes } from '../hooks/usePendingHeroes'
 import { useFlashMessage } from '../hooks/useFlashMessage'
 import PendingList from '../components/PendingList'
 import PledgeRow from '../components/PledgeRow'
+import PledgeTable from '../components/PledgeTable'
 import HeroRow from '../components/HeroRow'
+import HeroTable from '../components/HeroTable'
 import GeneralFundCard from '../components/GeneralFundCard'
 import RecentDonations from '../components/RecentDonations'
 
@@ -35,29 +37,36 @@ export default function AdminDonations() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-ink">Donations waiting</h1>
-      <p className="mt-2 text-muted">Match each donation against your bank statement, then confirm it.</p>
+      <h1 className="font-display text-[34px] font-extrabold leading-[1.1] tracking-[-0.03em] text-brand lg:text-[40px]">
+        Donations waiting
+      </h1>
+      <p className="mt-2 text-muted lg:text-[17px]">Match each donation against your bank statement, then confirm it.</p>
 
-      {/* Tabs */}
-      <div role="tablist" aria-label="Type of donation" className="mt-4 grid grid-cols-3 gap-1 rounded-full glass p-1">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.id}
-            onClick={() => showTab(t.id)}
-            className={`flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold ${
-              tab === t.id ? 'bg-white/80 text-brand' : 'text-muted'
-            }`}
-            data-cy={`donations-tab-${t.id}`}
-          >
-            {t.label}
-            {t.count > 0 && (
-              <span className="min-w-5 rounded-full bg-needed-bg px-1.5 text-xs text-needed-text">{t.count}</span>
-            )}
-          </button>
-        ))}
+      <div className="mt-3 lg:mt-6 lg:flex lg:items-center lg:justify-between lg:gap-6">
+        {/* Tabs: an underline marks the open one */}
+        <div role="tablist" aria-label="Type of donation" className="flex shrink-0 gap-5 lg:gap-7">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.id}
+              onClick={() => showTab(t.id)}
+              className={`min-h-12 whitespace-nowrap border-b-[3px] ${
+                tab === t.id ? 'border-primary font-semibold text-brand' : 'border-transparent text-muted hover:border-primary/30'
+              }`}
+              data-cy={`donations-tab-${t.id}`}
+            >
+              {t.label}
+              {t.count > 0 && ` (${t.count})`}
+            </button>
+          ))}
+        </div>
+        {tab === 'pledges' && (
+          <div className="mt-3 lg:mt-0">
+            <GeneralFundCard />
+          </div>
+        )}
       </div>
 
       {flash && (
@@ -67,7 +76,6 @@ export default function AdminDonations() {
       )}
 
       <div role="tabpanel">
-        {tab === 'pledges' && <GeneralFundCard />}
         {tab === 'recent' && <RecentDonations />}
         {tab === 'pledges' && (
           <PendingList
@@ -80,6 +88,7 @@ export default function AdminDonations() {
             renderItem={(pledge) => (
               <PledgeRow pledge={pledge} availability={pledges.availability.get(pledge.wishlist_item_id)} />
             )}
+            table={<PledgeTable pledges={pledges.pledges} availability={pledges.availability} />}
             cy="donations"
           />
         )}
@@ -92,6 +101,7 @@ export default function AdminDonations() {
             emptyTitle="No Kids Heroes waiting"
             emptyText="New Kids Hero sign-ups will appear here."
             renderItem={(hero) => <HeroRow hero={hero} />}
+            table={<HeroTable heroes={heroes.heroes} />}
             cy="heroes"
           />
         )}

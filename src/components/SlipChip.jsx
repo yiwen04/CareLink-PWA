@@ -1,10 +1,10 @@
 import { slipChip } from '../utils/slip'
 
 const CHIPS = {
-  match: { label: '✅ Match', className: 'bg-green-100 text-green-800' },
-  mismatch: { label: '⚠️ Mismatch', className: 'bg-needed-bg text-needed-text' },
-  read: { label: '📄 Read', className: 'bg-accent text-brand' }, // read, but no price to compare with
-  unread: { label: '❔ Not read', className: 'bg-white/70 text-muted' },
+  match: { label: '✓ Match', className: 'bg-green-100 text-green-800' },
+  mismatch: { label: '! Mismatch', className: 'bg-urgent-bg text-urgent-text' },
+  read: { label: 'Read', className: 'bg-accent text-brand' }, // read, but no price to compare with
+  unread: { label: 'Not read', className: 'bg-needed-bg text-needed-text' },
 }
 
 // Small slip status chip for a card on "Donations waiting".
@@ -13,7 +13,7 @@ export default function SlipChip({ row, expected }) {
   const kind = slipChip(row, expected)
   const chip = CHIPS[kind]
   return (
-    <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${chip.className}`} data-cy={`slip-chip-${kind}`}>
+    <span className={`whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold ${chip.className}`} data-cy={`slip-chip-${kind}`}>
       {chip.label}
     </span>
   )

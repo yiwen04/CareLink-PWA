@@ -9,17 +9,21 @@ export default function RequireAdmin() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center font-sans text-muted">
-        Checking access…
+      <div className="flex min-h-screen items-center justify-center p-5 font-sans text-muted">
+        <p className="w-full max-w-[480px] rounded-[22px] bg-white p-5 text-center">Checking access…</p>
       </div>
     )
   }
 
   if (error) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center font-sans">
-        <p className="text-urgent-text">{error}</p>
-        <Link to="/admin/login" className="font-semibold text-primary">Go to admin log in</Link>
+      <div className="flex min-h-screen items-center justify-center p-5 text-center font-sans">
+        <div className="w-full max-w-[480px] rounded-[22px] bg-white p-5" role="alert">
+          <p className="text-urgent-text">{error}</p>
+          <Link to="/admin/login" className="mt-1 inline-flex min-h-11 items-center font-semibold text-primary hover:underline">
+            Go to admin log in
+          </Link>
+        </div>
       </div>
     )
   }

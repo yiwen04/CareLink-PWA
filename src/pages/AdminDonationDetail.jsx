@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { usePledge } from '../hooks/usePledge'
 import { usePledgeDecision } from '../hooks/usePledgeDecision'
 import DetailRow from '../components/DetailRow'
+import ReceiptColumns from '../components/ReceiptColumns'
 import ReceiptPreview from '../components/ReceiptPreview'
 import SlipDetailsCard from '../components/SlipDetailsCard'
 import ConfirmPledgeSheet from '../components/ConfirmPledgeSheet'
@@ -64,7 +65,7 @@ export default function AdminDonationDetail() {
   }
 
   const backLink = (
-    <Link to={backTo} className="text-sm font-semibold text-primary">
+    <Link to={backTo} className="-mt-3 inline-flex min-h-11 items-center font-semibold text-primary hover:underline">
       ← Back to donations
     </Link>
   )
@@ -73,7 +74,7 @@ export default function AdminDonationDetail() {
     return (
       <div>
         {backLink}
-        <p className="mt-6 text-muted">Loading donation…</p>
+        <p className="mt-3 max-w-[640px] rounded-[22px] bg-white p-5 text-muted">Loading donation…</p>
       </div>
     )
   }
@@ -82,7 +83,7 @@ export default function AdminDonationDetail() {
     return (
       <div>
         {backLink}
-        <p role="alert" className="mt-6 rounded-2xl bg-urgent-bg p-4 text-sm text-urgent-text" data-cy="donation-load-error">
+        <p role="alert" className="mt-3 max-w-[640px] rounded-[22px] bg-urgent-bg p-5 text-urgent-text" data-cy="donation-load-error">
           {loadError}
         </p>
       </div>
@@ -100,98 +101,99 @@ export default function AdminDonationDetail() {
   return (
     <div>
       {backLink}
-      <h1 className="mt-4 text-2xl font-bold text-ink">Check donation</h1>
+      <h1 className="mt-1 font-display text-[34px] font-extrabold leading-[1.1] tracking-[-0.03em] text-brand lg:text-[40px]">Check donation</h1>
 
       {/* Already handled (e.g. by another admin): no buttons */}
       {!isPending && (
-        <p className="mt-4 rounded-xl bg-accent px-4 py-3 text-sm text-brand" data-cy="donation-done">
+        <p className="mt-4 rounded-xl bg-accent px-4 py-3 text-brand" data-cy="donation-done">
           {doneText[pledge.status] ?? 'This donation is no longer waiting.'}
         </p>
       )}
 
-      {/* Details */}
-      <dl className="mt-4 glass rounded-[22px] px-4" data-cy="donation-details">
-        <DetailRow label="Pledge">
-          {item?.name ?? 'Unknown item'} × {pledge.qty}
-        </DetailRow>
-        {amount !== null && <DetailRow label="Amount">{formatRM(amount)}</DetailRow>}
-        {check.known && (
-          <DetailRow label="Item totals">
-            <span data-cy="donation-needed-confirmed">
-              Needed {check.needed} / Confirmed {check.confirmed}
-            </span>
-          </DetailRow>
+      <ReceiptColumns
+        details={
+          <dl className="rounded-[22px] bg-white shadow-[0_8px_24px_rgba(27,35,80,0.07)] px-5 py-1" data-cy="donation-details">
+            <DetailRow label="Pledge">
+              {item?.name ?? 'Unknown item'} × {pledge.qty}
+            </DetailRow>
+            {amount !== null && <DetailRow label="Amount">{formatRM(amount)}</DetailRow>}
+            {check.known && (
+              <DetailRow label="Item totals">
+                <span data-cy="donation-needed-confirmed">
+                  Needed {check.needed} / Confirmed {check.confirmed}
+                </span>
+              </DetailRow>
+            )}
+            <DetailRow label="Submitted">{formatDate(pledge.created_at)}</DetailRow>
+            <DetailRow label="Donor">{pledge.donor_name}</DetailRow>
+            <DetailRow label="Email">
+              <a href={`mailto:${pledge.donor_email}`} className="text-primary underline">
+                {pledge.donor_email}
+              </a>
+            </DetailRow>
+            <DetailRow label="Phone">
+              {pledge.donor_phone ? (
+                <a href={`tel:${pledge.donor_phone.replace(/\s/g, '')}`} className="text-primary underline">
+                  {pledge.donor_phone}
+                </a>
+              ) : (
+                <span className="font-normal text-muted">Not given</span>
+              )}
+            </DetailRow>
+          </dl>
+        }
+        receipt={<ReceiptPreview path={pledge.receipt_path} url={receiptUrl} error={receiptError} />}
+      >
+        <SlipDetailsCard type="pledge" id={pledge.id} expected={amount} hasReceipt={!!pledge.receipt_path} />
+
+        {/* Official e-receipt: only once confirmed or redirected */}
+        {canHaveReceipt('pledge', pledge.status) && (
+          <EReceiptCard sourceType="pledge" id={pledge.id} donorEmail={pledge.donor_email} />
         )}
-        <DetailRow label="Submitted">{formatDate(pledge.created_at)}</DetailRow>
-        <DetailRow label="Donor">{pledge.donor_name}</DetailRow>
-        <DetailRow label="Email">
-          <a href={`mailto:${pledge.donor_email}`} className="text-primary underline">
-            {pledge.donor_email}
-          </a>
-        </DetailRow>
-        <DetailRow label="Phone">
-          {pledge.donor_phone ? (
-            <a href={`tel:${pledge.donor_phone.replace(/\s/g, '')}`} className="text-primary underline">
-              {pledge.donor_phone}
-            </a>
-          ) : (
-            <span className="font-normal text-muted">Not given</span>
-          )}
-        </DetailRow>
-      </dl>
 
-      {/* Receipt */}
-      <h2 className="mt-6 mb-2 font-semibold text-ink">Transfer receipt</h2>
-      <ReceiptPreview path={pledge.receipt_path} url={receiptUrl} error={receiptError} />
-      <SlipDetailsCard type="pledge" id={pledge.id} expected={amount} hasReceipt={!!pledge.receipt_path} />
+        {/* Over the amount needed: Confirm is off. Decline, or redirect if the donor allowed it. */}
+        {isPending && check.exceeds && (
+          <p role="alert" className="rounded-xl bg-urgent-bg px-4 py-3 text-urgent-text" data-cy="donation-exceeds">
+            This would exceed the amount needed.{' '}
+            {canRedirect
+              ? 'The donor allowed the General Fund, so you can redirect it.'
+              : 'You can only decline it.'}
+          </p>
+        )}
 
-      {/* Official e-receipt: only once confirmed or redirected */}
-      {canHaveReceipt('pledge', pledge.status) && (
-        <EReceiptCard sourceType="pledge" id={pledge.id} donorEmail={pledge.donor_email} />
-      )}
-
-      {/* Over the amount needed: Confirm is off. Decline, or redirect if the donor allowed it. */}
-      {isPending && check.exceeds && (
-        <p role="alert" className="mt-6 rounded-xl bg-urgent-bg px-4 py-3 text-sm text-urgent-text" data-cy="donation-exceeds">
-          This would exceed the amount needed.{' '}
-          {canRedirect
-            ? 'The donor allowed the General Fund, so you can redirect it.'
-            : 'You can only decline it.'}
-        </p>
-      )}
-
-      {/* Actions (Figma: Confirm filled, Decline red outline) */}
-      {isPending && (
-        <div className="mt-6 grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => openSheet('confirm')}
-            disabled={check.exceeds}
-            className="rounded-full bg-primary py-3 font-semibold text-white disabled:opacity-40"
-            data-cy="donation-confirm"
-          >
-            Confirm
-          </button>
-          <button
-            type="button"
-            onClick={() => openSheet('decline')}
-            className="rounded-full border-2 border-urgent-text bg-white py-3 font-semibold text-urgent-text"
-            data-cy="donation-decline"
-          >
-            Decline
-          </button>
-          {canRedirect && (
+        {/* Actions (Figma: Confirm filled, Decline red outline) */}
+        {isPending && (
+          <div className="grid grid-cols-2 gap-3 pt-2">
             <button
               type="button"
-              onClick={() => openSheet('redirect')}
-              className="col-span-2 rounded-full border-2 border-primary bg-white py-3 font-semibold text-primary"
-              data-cy="donation-redirect"
+              onClick={() => openSheet('confirm')}
+              disabled={check.exceeds}
+              className="min-h-12 rounded-full px-3 font-display font-semibold bg-primary text-white transition-colors hover:bg-brand disabled:opacity-40 disabled:hover:bg-primary"
+              data-cy="donation-confirm"
             >
-              Redirect to General Fund
+              Confirm
             </button>
-          )}
-        </div>
-      )}
+            <button
+              type="button"
+              onClick={() => openSheet('decline')}
+              className="min-h-12 rounded-full px-3 font-display font-semibold border-2 border-urgent-text bg-white text-urgent-text transition-colors hover:bg-urgent-bg"
+              data-cy="donation-decline"
+            >
+              Decline
+            </button>
+            {canRedirect && (
+              <button
+                type="button"
+                onClick={() => openSheet('redirect')}
+                className="col-span-2 min-h-12 rounded-full px-3 font-display font-semibold border-2 border-primary bg-white text-primary transition-colors hover:bg-accent"
+                data-cy="donation-redirect"
+              >
+                Redirect to General Fund
+              </button>
+            )}
+          </div>
+        )}
+      </ReceiptColumns>
 
       {sheet === 'confirm' && (
         <ConfirmPledgeSheet

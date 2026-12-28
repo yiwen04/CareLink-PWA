@@ -2,7 +2,7 @@ import { useState } from 'react'
 import FormField from './FormField'
 import { SLIP_TEXT_MAX, todayInKL, validateSlipEdit } from '../utils/slip'
 
-const inputClass = 'w-full glass-input border border-line px-4 py-3 text-ink outline-none focus:border-primary'
+const inputClass = 'h-[52px] w-full rounded-2xl border border-muted/70 bg-white px-4 text-ink outline-none focus:border-primary focus:ring-1 focus:ring-primary'
 
 // The admin types the slip details themselves (when the AI got them wrong).
 // slip: the current values (to start from). onSave(row) → Promise<boolean>.
@@ -87,7 +87,7 @@ export default function SlipEditForm({ slip, saving, onSave, onCancel }) {
         <button
           type="submit"
           disabled={saving}
-          className="rounded-full bg-primary py-3 font-semibold text-white disabled:opacity-40"
+          className="min-h-12 rounded-full px-3 font-display font-semibold bg-primary text-white transition-colors hover:bg-brand disabled:opacity-40"
           data-cy="slip-edit-save"
         >
           {saving ? 'Saving…' : 'Save'}
@@ -96,7 +96,7 @@ export default function SlipEditForm({ slip, saving, onSave, onCancel }) {
           type="button"
           onClick={onCancel}
           disabled={saving}
-          className="rounded-full border-2 border-primary bg-white py-3 font-semibold text-primary disabled:opacity-40"
+          className="min-h-12 rounded-full px-3 font-display font-semibold border-2 border-primary bg-white text-primary transition-colors hover:bg-accent disabled:opacity-40"
           data-cy="slip-edit-cancel"
         >
           Cancel

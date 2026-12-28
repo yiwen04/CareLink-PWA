@@ -1,6 +1,7 @@
 // Loading / error / empty / list states for a "waiting" list.
 // Used by every tab on Donations (Pledges, Kids Heroes, Recent).
 // renderItem(item) draws one card. emptyTitle/emptyText: the empty message.
+// table: optional, the same items as a table. Then a computer shows the table and hides the cards.
 // getKey(item): React key, default item.id (Recent mixes two tables, so it passes its own).
 export default function PendingList({
   items,
@@ -11,11 +12,12 @@ export default function PendingList({
   emptyText,
   renderItem,
   getKey = (item) => item.id,
+  table,
   cy,
 }) {
   if (loading) {
     return (
-      <p className="mt-6 text-muted" data-cy={`${cy}-loading`}>
+      <p className="mt-5 max-w-[640px] rounded-[22px] bg-white p-5 text-muted" data-cy={`${cy}-loading`}>
         Loading…
       </p>
     )
@@ -23,11 +25,11 @@ export default function PendingList({
 
   if (error) {
     return (
-      <div className="mt-6 rounded-2xl bg-urgent-bg p-4" role="alert" data-cy={`${cy}-error`}>
-        <p className="text-sm text-urgent-text">{error}</p>
+      <div className="mt-5 max-w-[640px] rounded-[22px] bg-urgent-bg p-5" role="alert" data-cy={`${cy}-error`}>
+        <p className="text-urgent-text">{error}</p>
         <button
           onClick={reload}
-          className="mt-3 rounded-full border border-urgent-text px-3 py-2 text-sm font-semibold text-urgent-text"
+          className="mt-3 min-h-11 rounded-full border border-urgent-text px-4 font-display text-sm font-semibold text-urgent-text"
         >
           Try again
         </button>
@@ -37,7 +39,7 @@ export default function PendingList({
 
   if (items.length === 0) {
     return (
-      <div className="mt-6 glass rounded-[22px] p-6 text-center" data-cy={`${cy}-empty`}>
+      <div className="mt-5 max-w-[640px] rounded-[22px] bg-white p-5 md:p-6" data-cy={`${cy}-empty`}>
         <p className="font-semibold text-ink">{emptyTitle}</p>
         <p className="mt-1 text-sm text-muted">{emptyText}</p>
       </div>
@@ -45,10 +47,13 @@ export default function PendingList({
   }
 
   return (
-    <ul className="mt-4 space-y-4" data-cy={`${cy}-list`}>
-      {items.map((item) => (
-        <li key={getKey(item)}>{renderItem(item)}</li>
-      ))}
-    </ul>
+    <>
+      {table && <div className="mt-5 hidden lg:block">{table}</div>}
+      <ul className={`mt-4 space-y-3 ${table ? 'lg:hidden' : ''}`} data-cy={`${cy}-list`}>
+        {items.map((item) => (
+          <li key={getKey(item)}>{renderItem(item)}</li>
+        ))}
+      </ul>
+    </>
   )
 }

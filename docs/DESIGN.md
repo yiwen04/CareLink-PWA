@@ -1,166 +1,178 @@
 # CareLink design guide
 
-The style for the **public (donor) side** of CareLink: a clean, quiet, "luxury
-brand" look (think Saint Laurent / Gucci headers). Follow this for every new
-page or fix so the app stays consistent.
+The style for the whole app since US15 (Sprint 3): large left-aligned titles,
+solid navy and white panels, and one soft lavender-to-cream gradient behind
+everything. Follow this for every new page or fix so the app stays consistent.
 
-Surfaces use an iOS-style **"Liquid Glass"** look: frosted glass cards over one
-fixed lavender-to-cream gradient. The **admin side** (`AdminLayout` and admin
-pages) shares the gradient and glass surfaces, but keeps its own navy top bar.
+**Same style, different layout.** Phone and computer share colours, type and
+parts, but the computer version is not a stretched phone page.
+
+| Size | From | Header and menus |
+|---|---|---|
+| Phone | 0 | Phone |
+| Tablet | `md` (768px) | Phone, with wider content |
+| Computer | `lg` (1024px) | Computer. `xl` (1280px) only adds room |
 
 ---
 
 ## 1. Colours
 
 All colours are tokens in [`src/index.css`](../src/index.css) (`@theme`). Use the
-token classes (`text-brand`, `bg-page`…). **Don't add new colours and don't use
+token classes (`text-brand`, `bg-accent`…). **Don't add new colours and don't use
 hex values in components.**
 
 | Token | Hex | Use for |
 |---|---|---|
-| `brand` | `#2A2A6E` | Navy. Headings, wordmark "Care", header icons, active dot |
-| `primary` | `#36368C` | Filled buttons, progress bar fill, links, selected states |
-| `ink` | `#1B1B33` | Body text, card titles |
-| `muted` | `#54546E` | Descriptions, helper text, secondary labels (grey-navy, not full navy) |
-| `page` | `#F3F0FB` | Old page background. Now only used for small fills (category chip); pages show the gradient instead |
-| `accent` | `#E8E4F6` | Soft lavender fills (active drawer link, info boxes) |
-| `line` | `#DDD8EE` | Card borders, dividers, empty progress bar |
-| `highlight` | `#FACC15` | Yellow accent: Kids Heroes box border, selected tier. **Never as text on white** (only 1.53:1 contrast) |
-| `highlight-dark` | `#AA8B0E` | Darker version of the same yellow (3.28:1). **Only** for "Link" in the wordmark |
-| `urgent-bg` / `urgent-text` | | URGENT pill, error boxes |
-| `needed-bg` / `needed-text` | | NEEDED pill |
+| `brand` | `#2A2A6E` | Navy. Titles, navy panels, admin menus, button hover |
+| `primary` | `#36368C` | Filled buttons, progress bars on white, links, selected states |
+| `ink` | `#1B1B33` | Body text |
+| `muted` | `#54546E` | Helper text, labels |
+| `accent` | `#E8E4F6` | Soft lavender boxes, quiet pills, light text on navy |
+| `line` | `#DDD8EE` | Dividers, empty progress bar, light text on navy |
+| `page` | `#F3F0FB` | Old page background. Avoid in new work |
+| `highlight` | `#FACC15` | Yellow on navy: progress bars, the banner button, key numbers. Also the outline of the Kids Heroes amount box. **Never as text on white** |
+| `highlight-dark` | `#AA8B0E` | **Only** for "Link" in the wordmark |
+| `urgent-bg` / `urgent-text` | | Urgent, mismatch, failed, errors, "can't be undone" buttons |
+| `needed-bg` / `needed-text` | | Needed, pending, not read, waiting count |
 
-Contrast rule: text must be at least 3:1 on its background (4.5:1 for small
-body text). Check before using a colour for text.
+Good news (confirmed, match, sent) uses `bg-green-100 text-green-800`.
+Text must be at least 4.5:1 on its background (3:1 for large text).
 
-## 2. Fonts
+## 2. Type
 
-Loaded from Google Fonts in [`index.html`](../index.html).
+| Tailwind class | Font | Use for |
+|---|---|---|
+| `font-display` | Plus Jakarta Sans (600, 700, 800) | Titles, section titles, buttons, large amounts |
+| `font-sans` (default) | Inter (400, 500, 600) | Everything else |
 
-| Tailwind class | Font | Weights | Use for |
+- **Nothing smaller than 14px** (`text-sm`). No `text-xs`.
+- **Normal case.** No spaced capitals in titles or buttons.
+
+| Text | Phone | Computer | How |
 |---|---|---|---|
-| `font-display` | Plus Jakarta Sans | 600, 700, 800 | Wordmark, page titles, section titles, buttons |
-| `font-sans` (default) | Inter | 400, 500, 600 | Everything else: body, descriptions, cards, forms |
+| Page title | 52px | 88px | `<PageTitle title description />` |
+| Title that is a sentence ("Thank you, …!") | 38px | 64px | `<PageTitle sentence title description />` |
+| Admin page title | 34px | 40px | `font-display text-[34px] font-extrabold leading-[1.1] tracking-[-0.03em] text-brand lg:text-[40px]` |
+| Section title | 20px | 20–36px | `font-display text-xl font-bold tracking-[-0.02em] text-brand` |
 
-If you need a new weight, add it to the Google Fonts link first.
+Titles are left-aligned. On a computer, the `PageTitle` description sits to the
+right of the title. With `sentence` it stays below.
 
 ## 3. Logo and wordmark
 
-- Logo image: `/logo-mark.png`, **40px** (`h-10 w-10 object-contain`), `alt=""`
-  because the wordmark next to it already says the name.
-- Wordmark: always use the [`<Wordmark />`](../src/components/Wordmark.jsx)
-  component, never type "CareLink" by hand in a heading.
-  - "Care" is `text-brand`, "Link" is `text-highlight-dark`
-  - `font-display text-2xl font-extrabold tracking-tight`
-- Logo and wordmark sit side by side with `gap-2`, and tapping them goes to `/`.
+- Image: `/logo-mark.png`, 40px, `alt=""` (the name is next to it).
+- Always use [`<Wordmark />`](../src/components/Wordmark.jsx) on light backgrounds.
+- On navy (admin): the logo on a white rounded tile, "CareLink" in white.
 
-## 4. Layout
+## 4. Donor frame
 
-- Mobile-first. Page content sits in `mx-auto max-w-md px-4 py-6`, set once in
-  [`Layout.jsx`](../src/components/Layout.jsx), so pages don't add their own side padding.
-- Background: one fixed gradient behind every page, donor and admin
-  (`linear-gradient(160deg, #D6D0F7 0%, #ECE8FA 45%, #FFF3CF 100%)`). It is the
-  `app-background` div in [`App.jsx`](../src/App.jsx), not a page class: it's a
-  `position: fixed` layer because `background-attachment: fixed` is buggy on iOS Safari.
-  **Don't put `bg-page`, `bg-white` or any solid background on page wrappers**, or
-  the gradient gets covered.
+Set once in [`Layout.jsx`](../src/components/Layout.jsx), so pages don't add
+their own side padding.
 
-### Glass surfaces
+- **Width:** 448px on a phone, 768px on a tablet, 1280px on a computer. Side
+  padding 20px, or 40px at `lg`.
+- **Background:** the `app-background` layer in [`App.jsx`](../src/App.jsx).
+  Don't put a solid background on a page wrapper, or the gradient gets covered.
+- **Header, phone and tablet:** logo, then crown, cart and menu icons in 44px
+  tap areas. A small navy dot marks the current page.
+- **Header, computer:** logo, text links (underline on the current page), and
+  the filled "Become a Kids Hero" button. "My pledge" and "My badge" appear when
+  saved on this device.
+- The header has no box, blur or shadow, and scrolls away with the page.
+- **Drawer** (phone and tablet): slides in from the right, `glass-strong`.
+  Admin is at the bottom, after a divider.
+- **Footer** (computer only): one small row with the Admin link.
 
-Defined once in [`src/index.css`](../src/index.css) as Tailwind `@utility` classes.
+## 5. Admin frame
 
-| Class | Use for |
+Set once in [`AdminLayout.jsx`](../src/components/AdminLayout.jsx).
+
+- **Computer:** a navy sidebar with the menu, the waiting count and Log out.
+- **Phone and tablet:** a navy top bar with Log out, and a floating navy pill at
+  the bottom. The current tab is white.
+- Both menus read the same `tabs` array. **A new admin page needs one new entry
+  there**, with a `shortLabel` if the name is long.
+
+## 6. Surfaces
+
+| Surface | Classes | Use for |
+|---|---|---|
+| **White card** | `rounded-[28px] bg-white p-5 shadow-[0_16px_40px_rgba(27,35,80,0.12)] md:p-8` | One main box per page: forms, thank you, status |
+| **Small white card** | `rounded-[22px] bg-white px-5 py-4 shadow-[0_8px_24px_rgba(27,35,80,0.07)]` | Rows in a list, admin details |
+| **Navy panel** | `bg-brand text-white` | The item on the pledge page, the badge on Hero status, the banner |
+| **Two panels** | One rounded box, `lg:grid lg:grid-cols-[45fr_55fr]`, navy then white | Pledge, Hero status. Stacked below `lg` |
+| **Glass** | `glass`, `glass-strong`, `glass-input` in `src/index.css` | **Only** the wishlist tiles, the Kids Heroes boxes, the drawer and pop-ups |
+
+- **Widest sizes:** status pages and messages 640px, login 480px, item form 720px.
+- Selected or warning cards use an outline:
+  `outline-2 -outline-offset-1 outline-primary` (or `outline-urgent-text`).
+- Glass becomes solid white by itself when the browser can't blur, or with
+  "Reduce transparency" on.
+
+## 7. Parts
+
+| Part | How |
 |---|---|
-| `glass` | Cards, wishlist items, tier options, admin rows, admin bottom nav |
-| `glass-strong` | Bottom sheets, side drawer, forms (whiter, so text stays readable) |
-| `glass-input` | Text inputs inside sheets and forms (16px corners). Add `border border-line` |
+| **Main button** | `min-h-12` (or `min-h-14` when it is the page's one main action) `rounded-full bg-primary px-4 font-display font-semibold text-white transition-colors hover:bg-brand disabled:opacity-60` |
+| **Second button** | Same shape, `border-2 border-primary text-primary hover:bg-accent` |
+| **Danger button** | Same shape, `bg-urgent-text text-white`. To open the question first: `border-2 border-urgent-text text-urgent-text` |
+| **Button on navy** | `bg-highlight text-ink`. Add `focus-visible:outline-white` |
+| **Pill** | `rounded-full px-3 py-1 text-sm font-semibold` plus the pill colours. Use words, with ✓ or ! in front, never colour alone |
+| **Progress bar** | Track `h-2 rounded-full bg-line`, fill `bg-primary`. On navy: `bg-white/15` and `bg-highlight` |
+| **Input** | At least 52px high, `rounded-2xl border border-muted/70 bg-white px-4 focus:border-primary focus:ring-1 focus:ring-primary`. Red border on error. Wrap it in `<FormField />` |
+| **Item drawing** | `<ItemArt type />`, or `variant="small"` in tiles. No emoji for item types on donor pages |
+| **Badge** | `<HeroBadge slug />`. Add `onDark` on navy |
 
-- Corners: cards `rounded-[22px]`, sheets/drawer/form panels `rounded-[32px]`.
-- Fallbacks are built in: without `backdrop-filter` support, or with
-  "Reduce transparency" turned on, glass becomes solid white (92%).
-- Selected or warning states use an **outline**, not a border or ring (glass
-  already sets the border and shadow):
-  `outline-2 -outline-offset-1 outline-primary` (or `outline-highlight`, `outline-urgent-text`).
-- **Buttons are never glass.** Status pills keep their own colours.
-- The header is never glass (see below).
-- Must fit at **375px** wide with nothing wrapping or scrolling sideways.
-- Tap targets are at least **44×44px** (`h-11 w-11`).
+### Tables (admin)
 
-### Header (public)
+- From `lg`, lists are a real `<table>` made with
+  [`<AdminTable />`](../src/components/AdminTable.jsx). Below `lg` they are cards.
+- The first cell is `<th scope="row">`. Amounts are right-aligned with
+  `tabular-nums`. The last cell is one text link ("Check", "Open", "Edit") with
+  an `aria-label` that names the row.
+- The table and the cards show the same data. One is hidden with `hidden lg:block`
+  or `lg:hidden`, so nobody can focus both.
 
-One row: `[logo + wordmark] ........ [Crown] [Cart] [Menu]`
+### Pop-ups
 
-- `flex justify-between px-4 py-2`, sitting straight on the gradient:
-  **no background, no border, no blur, no shadow.**
-- **Not sticky.** It scrolls away with the page.
-- Icons from `lucide-react`: `size={22} strokeWidth={1.75}`, `text-brand`.
-  **No border, no box, no background.** Each is in a 44×44 tap area, `gap-1` between them.
-- The current page's icon gets a small navy dot underneath
-  (`absolute bottom-1.5 h-1 w-1 rounded-full bg-brand`).
-- Every icon-only button needs an `aria-label`.
+Use [`<BottomSheet />`](../src/components/BottomSheet.jsx). Phone: slides up from
+the bottom. From `md`: a centred window up to 512px. It closes with Close, Escape
+or a tap outside, keeps Tab inside, and returns the focus. Don't build new modals.
 
-### Drawer menu
+### Wishlist banner
 
-- Slides in **from the right** (`right-0 animate-slide-in-right`),
-  `glass-strong w-64 rounded-l-[32px] p-4`, with a `bg-black/30` backdrop.
-  Tapping the backdrop closes it.
-- Heading is `<Wordmark />`, not "Menu".
-- Order: Wishlist · Kids Heroes · (My latest pledge / My Kids Hero badge, if
-  saved on this device) · My donations · divider (`border-t border-line`) · Admin.
-- Active link: `bg-accent font-semibold text-primary`; others `text-muted`.
+[`<NeedBanner />`](../src/components/NeedBanner.jsx), with its timing in
+[`useAutoSwap.js`](../src/hooks/useAutoSwap.js).
 
-### Bottom sheets
+- Up to 3 items that can still be pledged, swapping every 6 seconds.
+- Holds while the mouse or keyboard focus is on it, or the tab is hidden. Starts
+  paused with "Reduce motion".
+- About 226px tall on a phone. Every slide has the same height, so the page
+  below never moves.
 
-Use [`<BottomSheet />`](../src/components/BottomSheet.jsx) for pop-up steps
-(confirm, checkout, custom amount). Don't build new modals. It is
-`glass-strong` with `rounded-t-[32px]` and a small grab handle at the top.
+### Detail pages (admin)
 
-### Admin bottom nav
+[`<ReceiptColumns />`](../src/components/ReceiptColumns.jsx): the receipt large on
+the left, details and buttons on the right. On a phone: details, receipt, rest.
 
-A floating `glass` pill (`rounded-full`), inset `inset-x-4` from the sides and
-lifted above `env(safe-area-inset-bottom)`. The active tab gets `bg-white/70`.
-Donor pages have **no** bottom nav.
+## 8. Loading, error and empty
 
-## 5. Page titles
+Always design all three. Use a small white card, or `bg-urgent-bg` with a
+"Try again" button for errors, up to 640px wide. Never stretch them across a
+computer screen.
 
-Every public page starts with
-[`<PageTitle title="…" description="…" />`](../src/components/PageTitle.jsx).
-No coloured banners.
+## 9. Wording
 
-- Title: `font-display text-2xl font-semibold uppercase tracking-[0.3em] text-brand`, centred.
-  Write the title in normal case in code ("Kids Heroes"); the class makes it uppercase.
-- Description: `text-sm text-muted`, centred, `max-w-xs mx-auto mt-2`. One short sentence.
-- Spacing: `pt-1 pb-6`. Keep the top small, because the page already has `py-6`
-  (we tried `pt-8` and the gap under the header was too big).
-
-## 6. Components
-
-| Thing | Classes |
-|---|---|
-| **Card** | `glass rounded-[22px] p-4` |
-| **Section title in a card** | `font-display text-sm font-semibold uppercase tracking-widest text-brand` |
-| **Primary button** | `w-full rounded-full bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white disabled:opacity-50` (solid, never glass) |
-| **Secondary button** | same, but `border-2 border-primary text-primary` (no fill) |
-| **Status pill** (URGENT / NEEDED) | `rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide` + the pill colours |
-| **Category chip on a card** | `<ItemTypeChip />` |
-| **Progress bar** | track `h-2.5 rounded-full bg-line`, fill `bg-primary`, text below `text-sm text-muted` |
-| **Form field** | `<FormField />`; label `font-semibold text-ink`, errors `text-urgent-text`; input `glass-input border border-line px-4 py-3` |
-
-Button text: write it in normal case in code ("Become a Kids Hero"); the
-classes make it uppercase.
-
-## 7. Wording
-
-- Short and warm. One sentence for page descriptions.
-- Progress: `3 / 5 pledged · 2 left`; leave out "· N left" when fully pledged
-  (`progressLabel()` in `src/utils/pledgeLimits.js`).
-- Page titles: one or two words (WISHLIST, KIDS HEROES).
+- Short and warm. One sentence for a page description.
+- Donor progress: `3 / 5 pledged` and `2 left`. Leave out "left" when it is 0.
+- Buttons say what happens: "Continue to payment", not "Next".
 - No real children's names or photos (see CLAUDE.md).
 
-## 8. Rules of thumb
+## 10. Before every PR
 
-- Tailwind classes only. New animations go in `@theme` in `src/index.css`.
-- Reuse the existing components (`PageTitle`, `Wordmark`, `BottomSheet`,
-  `FormField`, `ItemTypeChip`) before making new ones.
-- Always design the loading, error and empty states too.
-- Check at 375px in DevTools before every PR.
+- Check 375, 768, 1024, 1440 and 1920px. Nothing scrolls sideways.
+- Keep phone pages compact.
+- Tap targets are at least 44px high.
+- Press Tab through the page: the focus is always visible. The outline is set
+  once in `src/index.css`; use `focus-visible:outline-white` on navy.
+- Tailwind classes only. New animations go in `@theme`, with `motion-reduce:`.

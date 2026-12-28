@@ -37,7 +37,7 @@ export default function DecisionSheet({
           type="button"
           onClick={close}
           disabled={busy}
-          className="rounded-full border-2 border-primary py-3 font-semibold text-primary disabled:opacity-60"
+          className="min-h-12 rounded-full px-3 font-display font-semibold border-2 border-primary text-primary transition-colors hover:bg-white disabled:opacity-60"
           data-cy={`${cy}-cancel`}
         >
           Cancel
@@ -46,7 +46,7 @@ export default function DecisionSheet({
           type="button"
           onClick={onConfirm}
           disabled={busy}
-          className={`rounded-xl py-3 font-semibold text-white disabled:opacity-60 ${actionClass}`}
+          className={`min-h-12 rounded-full px-3 font-display font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60 ${actionClass}`}
           data-cy={`${cy}-submit`}
         >
           {busy ? busyLabel : actionLabel}

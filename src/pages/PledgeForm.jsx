@@ -180,7 +180,6 @@ export default function PledgeForm() {
         qty,
         amount,
         reference: pledgeId.slice(0, 8).toUpperCase(),
-        pledgeId,
         hasReceipt: !!path,
       },
     })
@@ -253,7 +252,6 @@ export default function PledgeForm() {
                 </p>
               )}
             </div>
-            <p className="mt-3 text-sm text-muted" data-cy="pledge-max-note">Only {remaining} still needed</p>
           </div>
 
           {/* Donor details */}
@@ -328,7 +326,7 @@ export default function PledgeForm() {
             data-cy="pledge-confirm"
             onClick={confirmPledge}
             disabled={submitting || !!receiptError}
-            className="mt-6 w-full rounded-full bg-primary py-3 font-display text-sm font-semibold uppercase tracking-widest text-white disabled:opacity-60"
+            className="mt-6 min-h-14 w-full rounded-full bg-primary px-6 font-display text-[17px] font-semibold text-white transition-colors hover:bg-brand disabled:opacity-60 disabled:hover:bg-primary"
           >
             {submitting ? 'Uploading…' : 'Confirm pledge'}
           </button>

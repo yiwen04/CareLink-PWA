@@ -33,3 +33,18 @@ export function mergeRecent(pledges, heroes, limit = 30) {
   rows.sort((a, b) => new Date(recentDate(b)) - new Date(recentDate(a)))
   return rows.slice(0, limit)
 }
+
+const STATUS_LABELS = { confirmed: 'Confirmed', redirected: 'General Fund', active: 'Active' }
+
+// The words shown for an approved row's status. Unknown → shown as it is.
+export function recentStatusLabel(status) {
+  return STATUS_LABELS[status] ?? status
+}
+
+// Link props for a row's detail page. state.back: where its "Back" link returns to.
+export function recentLink(row) {
+  return {
+    to: row.kind === 'hero' ? `/admin/heroes/${row.id}` : `/admin/donations/${row.id}`,
+    state: { back: '/admin/donations?tab=recent' },
+  }
+}

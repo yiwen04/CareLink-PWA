@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useHero } from '../hooks/useHero'
 import { usePendingDecision } from '../hooks/usePendingDecision'
 import DetailRow from '../components/DetailRow'
+import ReceiptColumns from '../components/ReceiptColumns'
 import ReceiptPreview from '../components/ReceiptPreview'
 import SlipDetailsCard from '../components/SlipDetailsCard'
 import DecisionSheet from '../components/DecisionSheet'
@@ -54,7 +55,7 @@ export default function AdminHeroDetail() {
   }
 
   const backLink = (
-    <Link to={backTo} className="text-sm font-semibold text-primary">
+    <Link to={backTo} className="-mt-3 inline-flex min-h-11 items-center font-semibold text-primary hover:underline">
       {backTo === LIST ? '← Back to Kids Heroes' : '← Back to donations'}
     </Link>
   )
@@ -63,7 +64,7 @@ export default function AdminHeroDetail() {
     return (
       <div>
         {backLink}
-        <p className="mt-6 text-muted">Loading Kids Hero…</p>
+        <p className="mt-3 max-w-[640px] rounded-[22px] bg-white p-5 text-muted">Loading Kids Hero…</p>
       </div>
     )
   }
@@ -72,7 +73,7 @@ export default function AdminHeroDetail() {
     return (
       <div>
         {backLink}
-        <p role="alert" className="mt-6 rounded-2xl bg-urgent-bg p-4 text-sm text-urgent-text" data-cy="hero-load-error">
+        <p role="alert" className="mt-3 max-w-[640px] rounded-[22px] bg-urgent-bg p-5 text-urgent-text" data-cy="hero-load-error">
           {loadError}
         </p>
       </div>
@@ -85,68 +86,69 @@ export default function AdminHeroDetail() {
   return (
     <div>
       {backLink}
-      <h1 className="mt-4 text-2xl font-bold text-ink">Check Kids Hero</h1>
+      <h1 className="mt-1 font-display text-[34px] font-extrabold leading-[1.1] tracking-[-0.03em] text-brand lg:text-[40px]">Check Kids Hero</h1>
 
       {!isPending && (
-        <p className="mt-4 rounded-xl bg-accent px-4 py-3 text-sm text-brand" data-cy="hero-done">
+        <p className="mt-4 rounded-xl bg-accent px-4 py-3 text-brand" data-cy="hero-done">
           {doneText[hero.status] ?? 'This Kids Hero is no longer waiting.'}
           {hero.status === 'active' && hero.started_at && ` Since ${formatDate(hero.started_at)}.`}
         </p>
       )}
 
-      {/* Details */}
-      <dl className="mt-4 glass rounded-[22px] px-4" data-cy="hero-details">
-        <DetailRow label="Plan">{hero.subscription_tiers?.name ?? 'Kids Hero'}</DetailRow>
-        <DetailRow label="Amount">{monthly}</DetailRow>
-        <DetailRow label="Submitted">{formatDate(hero.created_at)}</DetailRow>
-        <DetailRow label="Donor">{hero.donor_name}</DetailRow>
-        <DetailRow label="Email">
-          <a href={`mailto:${hero.donor_email}`} className="text-primary underline">
-            {hero.donor_email}
-          </a>
-        </DetailRow>
-        <DetailRow label="Phone">
-          {hero.donor_phone ? (
-            <a href={`tel:${hero.donor_phone.replace(/\s/g, '')}`} className="text-primary underline">
-              {hero.donor_phone}
-            </a>
-          ) : (
-            <span className="font-normal text-muted">Not given</span>
-          )}
-        </DetailRow>
-      </dl>
+      <ReceiptColumns
+        details={
+          <dl className="rounded-[22px] bg-white shadow-[0_8px_24px_rgba(27,35,80,0.07)] px-5 py-1" data-cy="hero-details">
+            <DetailRow label="Plan">{hero.subscription_tiers?.name ?? 'Kids Hero'}</DetailRow>
+            <DetailRow label="Amount">{monthly}</DetailRow>
+            <DetailRow label="Submitted">{formatDate(hero.created_at)}</DetailRow>
+            <DetailRow label="Donor">{hero.donor_name}</DetailRow>
+            <DetailRow label="Email">
+              <a href={`mailto:${hero.donor_email}`} className="text-primary underline">
+                {hero.donor_email}
+              </a>
+            </DetailRow>
+            <DetailRow label="Phone">
+              {hero.donor_phone ? (
+                <a href={`tel:${hero.donor_phone.replace(/\s/g, '')}`} className="text-primary underline">
+                  {hero.donor_phone}
+                </a>
+              ) : (
+                <span className="font-normal text-muted">Not given</span>
+              )}
+            </DetailRow>
+          </dl>
+        }
+        receipt={<ReceiptPreview path={hero.receipt_path} url={receiptUrl} error={receiptError} />}
+      >
+        {/* Expected = the monthly amount (the database makes it equal the tier amount) */}
+        <SlipDetailsCard type="subscription" id={hero.id} expected={hero.amount} hasReceipt={!!hero.receipt_path} />
 
-      {/* Receipt (10-minute signed link) */}
-      <h2 className="mb-2 mt-6 font-semibold text-ink">Transfer receipt</h2>
-      <ReceiptPreview path={hero.receipt_path} url={receiptUrl} error={receiptError} />
-      {/* Expected = the monthly amount (the database makes it equal the tier amount) */}
-      <SlipDetailsCard type="subscription" id={hero.id} expected={hero.amount} hasReceipt={!!hero.receipt_path} />
+        {/* Official e-receipt: only once active */}
+        {canHaveReceipt('subscription', hero.status) && (
+          <EReceiptCard sourceType="subscription" id={hero.id} donorEmail={hero.donor_email} />
+        )}
 
-      {/* Official e-receipt: only once active */}
-      {canHaveReceipt('subscription', hero.status) && (
-        <EReceiptCard sourceType="subscription" id={hero.id} donorEmail={hero.donor_email} />
-      )}
-
-      {isPending && (
-        <div className="mt-6 grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => openSheet('activate')}
-            className="rounded-full bg-primary py-3 font-semibold text-white"
-            data-cy="hero-activate"
-          >
-            Activate
-          </button>
-          <button
-            type="button"
-            onClick={() => openSheet('fail')}
-            className="rounded-full border-2 border-urgent-text bg-white py-3 font-semibold text-urgent-text"
-            data-cy="hero-fail"
-          >
-            Mark failed
-          </button>
-        </div>
-      )}
+        {isPending && (
+          <div className="grid grid-cols-2 gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => openSheet('activate')}
+              className="min-h-12 rounded-full px-3 font-display font-semibold bg-primary text-white transition-colors hover:bg-brand"
+              data-cy="hero-activate"
+            >
+              Activate
+            </button>
+            <button
+              type="button"
+              onClick={() => openSheet('fail')}
+              className="min-h-12 rounded-full px-3 font-display font-semibold border-2 border-urgent-text bg-white text-urgent-text transition-colors hover:bg-urgent-bg"
+              data-cy="hero-fail"
+            >
+              Mark failed
+            </button>
+          </div>
+        )}
+      </ReceiptColumns>
 
       {sheet === 'activate' && (
         <DecisionSheet

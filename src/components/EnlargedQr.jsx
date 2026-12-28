@@ -20,7 +20,7 @@ export default function EnlargedQr({ src, alt, onClose }) {
       <img src={src} alt={alt} className="max-h-[75vh] w-full max-w-sm rounded-xl bg-white object-contain p-3" />
       <button
         type="button"
-        className="rounded-full bg-white px-5 py-2 font-display text-sm font-semibold uppercase tracking-widest text-primary focus-visible:outline-white"
+        className="rounded-full bg-white min-h-11 px-6 font-display font-semibold text-primary focus-visible:outline-white"
       >
         Close
       </button>
