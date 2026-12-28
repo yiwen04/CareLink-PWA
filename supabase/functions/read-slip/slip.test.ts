@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { parseSlip, slipMimeType, toBase64 } from './slip'
+import {
+  isBusyError,
+  modelForAttempt,
+  parseSlip,
+  pickFallbackModel,
+  slipMimeType,
+  toBase64,
+} from './slip'
 
 describe('parseSlip', () => {
   it('keeps clean values', () => {
@@ -57,5 +64,25 @@ describe('slipMimeType', () => {
 describe('toBase64', () => {
   it('encodes bytes', () => {
     expect(toBase64(new TextEncoder().encode('hello'))).toBe('aGVsbG8=')
+  })
+})
+
+describe('Gemini backup model', () => {
+  it('uses the configured backup, else a default that differs from the main model', () => {
+    expect(pickFallbackModel('main', ' backup ')).toBe('backup')
+    expect(pickFallbackModel('main', undefined)).toBe('gemini-3.5-flash-lite')
+    expect(pickFallbackModel('main', 'main')).toBe('gemini-3.5-flash-lite')
+    expect(pickFallbackModel('gemini-3.5-flash-lite', '')).toBe('gemini-3.6-flash')
+  })
+
+  it('switches to the backup from the second try', () => {
+    expect([1, 2, 3].map((n) => modelForAttempt(n, 'main', 'backup'))).toEqual(['main', 'backup', 'backup'])
+  })
+
+  it('only tries again later when Gemini was busy', () => {
+    expect(isBusyError('gemini_http_503')).toBe(true)
+    expect(isBusyError('gemini_timeout')).toBe(true)
+    expect(isBusyError('gemini_http_400')).toBe(false)
+    expect(isBusyError('not_a_transfer_slip')).toBe(false)
   })
 })
