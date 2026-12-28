@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { isPdfReceipt } from '../utils/receipt'
 
-// Shows the donor's transfer receipt.
+// Shows a receipt: a donor's transfer receipt, or an expense receipt (alt says which).
 // Photo → shown on the page (tap to open full size).
 // PDF → an "Open receipt" button (opens in a new tab).
 // url is a short-lived signed link from usePledge.
-export default function ReceiptPreview({ path, url, error }) {
+export default function ReceiptPreview({ path, url, error, alt = "Donor's transfer receipt" }) {
   const [imageFailed, setImageFailed] = useState(false)
 
   if (!path) {
@@ -44,7 +44,7 @@ export default function ReceiptPreview({ path, url, error }) {
     <a href={url} target="_blank" rel="noopener noreferrer" className="block" data-cy="receipt-image">
       <img
         src={url}
-        alt="Donor's transfer receipt"
+        alt={alt}
         onError={() => setImageFailed(true)}
         className="max-h-96 w-full rounded-[22px] bg-white object-contain p-2 lg:max-h-[80vh]"
       />

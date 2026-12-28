@@ -2,7 +2,7 @@
 // Colours come from docs/DESIGN.md.
 
 import { PDFDocument, type PDFFont, type PDFPage, rgb, StandardFonts } from 'npm:pdf-lib@1.17.1'
-import { NGO } from '../_shared/ngo.ts'
+import { NGO, ngoLines } from '../_shared/ngo.ts'
 import { formatReceiptDate, formatRM, toWinAnsi, wrapText } from './receipt.ts'
 
 export type ReceiptPdfData = {
@@ -68,10 +68,7 @@ export async function buildReceiptPdf(data: ReceiptPdfData): Promise<Uint8Array>
   y -= 8
   write(page, NGO.NGO_NAME, { x: MARGIN, size: 10, font: bold, color: INK, maxWidth: contentWidth })
   const small = { x: MARGIN, size: 8.5, font: regular, color: MUTED, maxWidth: contentWidth, gap: 2.5 }
-  write(page, `Registration no.: ${NGO.REG_NO}`, small)
-  write(page, NGO.ADDRESS, small)
-  write(page, `Tel: ${NGO.PHONE}   Email: ${NGO.EMAIL}`, small)
-  write(page, NGO.WEBSITE, small)
+  for (const line of ngoLines()) write(page, line, small)
 
   y -= 10
   page.drawLine({ start: { x: MARGIN, y }, end: { x: width - MARGIN, y }, thickness: 1, color: LINE })

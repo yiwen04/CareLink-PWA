@@ -6,7 +6,7 @@
 import { KL_OFFSET_MS } from './heroDates'
 
 // The first month in the admin month picker
-const FIRST_MONTH = '2026-11-01'
+export const FIRST_MONTH = '2026-11-01'
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -27,13 +27,14 @@ export function monthName(period) {
   return name ? `${name} ${match[1]}` : ''
 }
 
-// Months for the admin month picker: this month first, back to November 2026.
+// Months for the admin month pickers: this month first, back to November 2026.
+// firstMonth: start earlier (the Expenses and Reports pages, see expense.js).
 // Never a future month (the database refuses those too, code CL010).
-export function pickerMonths(now = new Date()) {
+export function pickerMonths(now = new Date(), firstMonth = FIRST_MONTH) {
   const months = []
   let period = currentMonth(now)
   // "YYYY-MM-01" texts sort like dates, so they can be compared directly
-  while (period >= FIRST_MONTH) {
+  while (period >= firstMonth) {
     months.push(period)
     const [year, month] = period.split('-').map(Number)
     period = month === 1 ? `${year - 1}-12-01` : `${year}-${String(month - 1).padStart(2, '0')}-01`

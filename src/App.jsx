@@ -14,6 +14,9 @@ import AdminDonations from './pages/AdminDonations'
 import AdminDonationDetail from './pages/AdminDonationDetail'
 import AdminHeroDetail from './pages/AdminHeroDetail'
 import AdminHeroes from './pages/AdminHeroes'
+import AdminExpenses from './pages/AdminExpenses'
+import AdminExpenseForm from './pages/AdminExpenseForm'
+import AdminReports from './pages/AdminReports'
 import RequireAdmin from './components/RequireAdmin'
 import AdminLayout from './components/AdminLayout'
 
@@ -54,6 +57,11 @@ export default function App() {
             {/* Monthly gifts of the active heroes; ":id" is one hero's sign-up */}
             <Route path="/admin/heroes" element={<AdminHeroes />} />
             <Route path="/admin/heroes/:id" element={<AdminHeroDetail />} />
+            {/* Expense receipts read by AI (US05) */}
+            <Route path="/admin/expenses" element={<AdminExpenses />} />
+            <Route path="/admin/expenses/new" element={<AdminExpenseForm />} />
+            <Route path="/admin/expenses/:id" element={<AdminExpenseForm />} />
+            <Route path="/admin/reports" element={<AdminReports />} />
           </Route>
         </Route>
       </Routes>

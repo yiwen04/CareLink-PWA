@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { usePendingCount } from '../hooks/usePendingCount'
 
@@ -7,6 +7,7 @@ import { usePendingCount } from '../hooks/usePendingCount'
 // new page only needs one new line here.
 // shortLabel: for the bottom bar. count: which number from usePendingCount it shows.
 // end: only this exact address counts as open, not the pages under it.
+// also: another address that belongs to this tab.
 const tabs = [
   { to: '/admin/wishlist', label: 'Wishlist', cy: 'admin-tab-wishlist', sideCy: 'admin-side-wishlist' },
   {
@@ -26,6 +27,14 @@ const tabs = [
     count: 'monthly',
     end: true, // /admin/heroes/:id is a sign-up, opened from "Donations waiting"
   },
+  // The monthly report opens from this page, so the phone bar stays at four tabs
+  {
+    to: '/admin/expenses',
+    label: 'Expenses',
+    cy: 'admin-tab-expenses',
+    sideCy: 'admin-side-expenses',
+    also: '/admin/reports',
+  },
 ]
 
 // Logo and name, on navy. The white tile keeps the colourful logo readable.
@@ -44,6 +53,10 @@ const brand = (
     </span>
   </>
 )
+
+// Is this tab's page open, or a page under it?
+const isOpen = (tab, pathname) =>
+  pathname === tab.to || pathname === tab.also || (!tab.end && pathname.startsWith(`${tab.to}/`))
 
 const countText = (n) => (n > 99 ? '99+' : n)
 
@@ -95,16 +108,14 @@ export default function AdminLayout() {
         <div className="flex items-center gap-2.5 px-2">{brand}</div>
         <nav aria-label="Admin" className="flex flex-col gap-1">
           {tabs.map((tab) => (
-            <NavLink
+            <Link
               key={tab.to}
               to={tab.to}
-              end={tab.end}
+              aria-current={isOpen(tab, pathname) ? 'page' : undefined}
               data-cy={tab.sideCy}
-              className={({ isActive }) =>
-                `flex min-h-12 items-center justify-between gap-1 rounded-[14px] px-2.5 transition-colors focus-visible:outline-white xl:px-4 ${
-                  isActive ? 'bg-white font-semibold text-brand' : 'text-accent hover:bg-white/10'
-                }`
-              }
+              className={`flex min-h-12 items-center justify-between gap-1 rounded-[14px] px-2.5 transition-colors focus-visible:outline-white xl:px-4 ${
+                isOpen(tab, pathname) ? 'bg-white font-semibold text-brand' : 'text-accent hover:bg-white/10'
+              }`}
             >
               {tab.label}
               {counts[tab.count] > 0 && (
@@ -113,7 +124,7 @@ export default function AdminLayout() {
                   <span className="sr-only"> waiting</span>
                 </span>
               )}
-            </NavLink>
+            </Link>
           ))}
         </nav>
         <button
@@ -148,16 +159,14 @@ export default function AdminLayout() {
       >
         <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-full bg-brand p-1.5 shadow-[0_8px_24px_rgba(27,35,80,0.25)]">
           {tabs.map((tab) => (
-            <NavLink
+            <Link
               key={tab.to}
               to={tab.to}
-              end={tab.end}
+              aria-current={isOpen(tab, pathname) ? 'page' : undefined}
               data-cy={tab.cy}
-              className={({ isActive }) =>
-                `flex min-h-12 items-center justify-center gap-1 rounded-full px-1 text-[15px] focus-visible:outline-white ${
-                  isActive ? 'bg-white font-semibold text-brand' : 'text-accent'
-                }`
-              }
+              className={`flex min-h-12 items-center justify-center gap-1 rounded-full px-1 text-[15px] focus-visible:outline-white ${
+                isOpen(tab, pathname) ? 'bg-white font-semibold text-brand' : 'text-accent'
+              }`}
             >
               {tab.shortLabel ?? tab.label}
               {/* Hidden when 0. Screen readers hear "Donations 3 waiting" */}
@@ -170,7 +179,7 @@ export default function AdminLayout() {
                   <span className="sr-only"> waiting</span>
                 </span>
               )}
-            </NavLink>
+            </Link>
           ))}
         </div>
       </nav>
