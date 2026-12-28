@@ -48,6 +48,14 @@ export function getHeroBadges({ status, started_at }, now = new Date()) {
   return badges
 }
 
+// Every badge earned so far, for the row of four (earned in colour, the rest grey).
+// Unlike getHeroBadges, a Gold hero also keeps Bronze and Silver here.
+export function getEarnedBadges({ status, started_at }, now = new Date()) {
+  if (status !== 'active') return []
+  const months = started_at ? monthsSince(started_at, now) : 0
+  return ['kids-hero', ...SEASON_SLUGS.filter((slug) => months >= BADGES[slug].minMonths)]
+}
+
 // Image path. size: 256 or 512
 export function badgeSrc(slug, size = 256) {
   return `/badges/carelink-badge-${slug}-${size}.png`

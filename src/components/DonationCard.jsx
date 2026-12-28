@@ -1,7 +1,7 @@
 import { formatDate, formatRM } from '../utils/format'
 import { donationTitle, receiptState, statusChip } from '../utils/myDonations'
 
-// Chip colours, the same pills as PledgeStatus / HeroStatus
+// Chip colours, the same pills as HeroStatus
 const TONES = {
   pending: 'bg-needed-bg text-needed-text',
   good: 'bg-green-100 text-green-800',

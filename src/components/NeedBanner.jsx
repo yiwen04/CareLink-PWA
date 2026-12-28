@@ -50,19 +50,19 @@ export default function NeedBanner({ items }) {
                 item.id === currentId ? '' : 'invisible opacity-0'
               }`}
             >
-              <div className="absolute right-4 top-4 flex h-[76px] w-[76px] items-center justify-center rounded-2xl bg-primary md:static md:h-auto md:min-h-[320px] md:w-[40%] md:rounded-none lg:min-h-[400px] lg:w-[44.5%]">
-                <ItemArt type={item.item_type} className="h-[68px] w-[68px] md:h-[200px] md:w-[200px] lg:h-[300px] lg:w-[300px]" />
+              <div className="absolute right-4 top-4 flex h-[76px] w-[76px] items-center justify-center rounded-2xl bg-primary md:static md:h-auto md:min-h-[320px] md:w-[40%] md:rounded-none lg:min-h-[320px] lg:w-[44.5%]">
+                <ItemArt type={item.item_type} className="h-[68px] w-[68px] md:h-[200px] md:w-[200px] lg:h-[240px] lg:w-[240px]" />
               </div>
 
-              <div className="flex min-w-0 flex-1 flex-col items-start p-4 md:p-8 lg:p-14">
+              <div className="flex min-w-0 flex-1 flex-col items-start p-4 md:p-8 lg:px-12 lg:py-8">
                 <p className={`rounded-full px-3 py-1 text-sm font-semibold leading-tight ${badge.style}`}>{badge.label}</p>
-                <h2 className="mt-2.5 line-clamp-2 min-h-[2.3em] max-w-full pr-[92px] font-display text-2xl font-bold leading-[1.15] tracking-[-0.03em] break-words md:mt-4 md:leading-[1.05] md:line-clamp-none md:min-h-0 md:pr-0 md:text-4xl lg:mt-6 lg:text-[44px] xl:text-[56px]">
+                <h2 className="mt-2.5 line-clamp-2 min-h-[2.3em] max-w-full pr-[92px] font-display text-2xl font-bold leading-[1.15] tracking-[-0.03em] break-words md:-mb-1 md:mt-4 md:pb-1 md:leading-[1.05] md:min-h-0 md:pr-0 md:text-4xl lg:mt-3 lg:text-[40px]">
                   {item.name}
                 </h2>
-                <p className="sr-only md:not-sr-only md:mt-2 md:leading-normal md:text-line lg:mt-3 lg:text-lg">{item.item_type}</p>
+                <p className="sr-only md:not-sr-only md:mt-2 md:leading-normal md:text-line lg:mt-1 lg:text-lg">{item.item_type}</p>
 
                 {/* mt-auto: the bar and button line up on every slide, however long the name is */}
-                <div className="mt-auto w-full max-w-[440px] pt-3 md:pt-6 lg:pt-10">
+                <div className="mt-auto w-full max-w-[440px] pt-3 md:pt-6 lg:pt-4">
                   <div className="h-2 rounded-full bg-white/15 md:h-3">
                     <div
                       className="h-full rounded-full bg-highlight transition-[width] duration-500 motion-reduce:transition-none"
@@ -78,7 +78,7 @@ export default function NeedBanner({ items }) {
                 <Link
                   to={`/pledge/${item.id}`}
                   data-cy="need-pledge"
-                  className="mt-3 rounded-full bg-highlight px-5 py-3 text-[15px] md:text-base text-center font-display font-bold leading-tight text-ink transition-opacity hover:opacity-90 focus-visible:outline-white md:mt-6 md:px-8 md:py-4 lg:mt-9"
+                  className="mt-3 rounded-full bg-highlight px-5 py-3 text-[15px] md:text-base text-center font-display font-bold leading-tight text-ink transition-opacity hover:opacity-90 focus-visible:outline-white md:mt-6 md:px-8 md:py-4 lg:mt-5 lg:py-3"
                 >
                   Pledge this item
                 </Link>

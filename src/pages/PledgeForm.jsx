@@ -8,7 +8,6 @@ import ReceiptUpload from '../components/ReceiptUpload'
 import { receiptPath, validateReceipt, validateRequiredReceipt } from '../utils/receipt'
 import { useAvailability } from '../hooks/useAvailability'
 import { overPledgedMessage, readOverPledgedError, remainingQty, reservedPercent, reservedQty } from '../utils/pledgeLimits'
-import { savePledgeId } from '../utils/pledgeStorage'
 import { requestSlipRead } from '../lib/readSlip'
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -165,7 +164,6 @@ export default function PledgeForm() {
       return
     }
 
-    savePledgeId(pledgeId) // so the donor can find the status page again
     requestSlipRead('pledge', pledgeId) // background, never blocks
 
     // Go to the thank-you page. "replace" swaps this form out of the history,

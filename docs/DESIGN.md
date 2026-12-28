@@ -50,7 +50,7 @@ Text must be at least 4.5:1 on its background (3:1 for large text).
 
 | Text | Phone | Computer | How |
 |---|---|---|---|
-| Page title | 52px | 88px | `<PageTitle title description />` |
+| Page title | 52px | 64px | `<PageTitle title description />`. Kids Heroes keeps its own two-line 88px title |
 | Title that is a sentence ("Thank you, …!") | 38px | 64px | `<PageTitle sentence title description />` |
 | Admin page title | 34px | 40px | `font-display text-[34px] font-extrabold leading-[1.1] tracking-[-0.03em] text-brand lg:text-[40px]` |
 | Section title | 20px | 20–36px | `font-display text-xl font-bold tracking-[-0.02em] text-brand` |
@@ -76,8 +76,8 @@ their own side padding.
 - **Header, phone and tablet:** logo, then crown, cart and menu icons in 44px
   tap areas. A small navy dot marks the current page.
 - **Header, computer:** logo, text links (underline on the current page), and
-  the filled "Become a Kids Hero" button. "My pledge" and "My badge" appear when
-  saved on this device.
+  the filled "Become a Kids Hero" button. The links are the same for everyone:
+  Wishlist, Kids Heroes and My donations.
 - The header has no box, blur or shadow, and scrolls away with the page.
 - **Drawer** (phone and tablet): slides in from the right, `glass-strong`.
   Admin is at the bottom, after a divider.
@@ -147,8 +147,27 @@ or a tap outside, keeps Tab inside, and returns the focus. Don't build new modal
 - Up to 3 items that can still be pledged, swapping every 6 seconds.
 - Holds while the mouse or keyboard focus is on it, or the tab is hidden. Starts
   paused with "Reduce motion".
-- About 226px tall on a phone. Every slide has the same height, so the page
-  below never moves.
+- About 226px tall on a phone and 346px on a computer, where the whole banner must
+  fit the first screen of a 1366 x 768 laptop. Names are cut after 2 lines.
+- Every slide has the same height, so the page below never moves.
+
+### Kids Hero state
+
+[`heroState.js`](../src/utils/heroState.js) decides if a donor is `none`,
+`pending` or `active`. Use it wherever a page changes with that state.
+
+- **None:** "Badges you can earn", all in colour, and the amounts.
+- **Pending:** the same badges, and "We're checking your transfer." No amounts.
+- **Active:** "Your badges", **every** badge earned so far in colour, the rest
+  grey. A thank-you with the monthly amount. No amounts to choose.
+- While loading, keep the space and show neither version.
+
+### My donations
+
+- **Phone and tablet:** a profile. Navy Kids Hero box, latest pledge, then one row
+  that opens the history page.
+- **Computer:** badge box, then two columns with the latest 3 each and "See all".
+- **History page:** two underlined tabs. The tab is in the address (`?tab=`).
 
 ### Detail pages (admin)
 

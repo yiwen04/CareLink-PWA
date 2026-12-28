@@ -14,8 +14,8 @@ export default function PageTitle({ title, description, sentence = false }) {
   }
 
   return (
-    <header className="pb-5 lg:flex lg:items-end lg:justify-between lg:gap-6 lg:pb-12">
-      <h1 className="font-display text-[52px] font-extrabold leading-none tracking-[-0.04em] text-brand lg:text-[88px] lg:leading-[0.95]">
+    <header className="pb-5 lg:flex lg:items-end lg:justify-between lg:gap-6 lg:pb-7">
+      <h1 className="font-display text-[52px] font-extrabold leading-none tracking-[-0.04em] text-brand lg:text-[64px]">
         {title}
       </h1>
       {description && (

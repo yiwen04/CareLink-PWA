@@ -2,16 +2,14 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet, matchPath, useLocation } from 'react-router-dom'
 import { Crown, Menu, ShoppingCart } from 'lucide-react'
 import Wordmark from './Wordmark'
-import { getHeroId } from '../utils/heroStorage'
-import { getPledgeId } from '../utils/pledgeStorage'
 
-const baseLinks = [
+// The donor menu: the same links in the computer header and the drawer
+const links = [
   { to: '/', label: 'Wishlist', topCy: 'top-wishlist' },
   { to: '/kids-heroes', label: 'Kids Heroes', topCy: 'top-kids-heroes' },
+  // Pledges, Kids Hero status and history, with an email-code login (US07)
+  { to: '/my-donations', label: 'My donations', cy: 'nav-my-donations', topCy: 'top-my-donations' },
 ]
-
-// Always shown: the donor's full history, with an email-code login (US07)
-const historyLink = { to: '/my-donations', label: 'My donations', cy: 'nav-my-donations', topCy: 'top-my-donations' }
 
 // Header icons that link to a page (the menu icon is a button, added separately)
 const headerIcons = [
@@ -28,24 +26,14 @@ const topLink = 'border-b-2 py-3 text-base text-brand transition-colors'
 
 export default function Layout() {
   const [open, setOpen] = useState(false)
-
-  // Re-render on every page change, so the saved links below are up to date
-  // in the computer header too (it has no menu to open).
   const { pathname } = useLocation()
 
-  // Pledging starts from the wish list, so Wishlist stays marked on /pledge/:id
-  // (this does not match /pledge/status/:id, which has one more part).
-  const isCurrent = (to, isActive) => isActive || (to === '/' && !!matchPath('/pledge/:id', pathname))
-
-  // Read on every render, so the link appears as soon as a donor pledges or subscribes.
-  const heroId = getHeroId()
-  const pledgeId = getPledgeId()
-  const links = [
-    ...baseLinks,
-    ...(pledgeId ? [{ to: `/pledge/status/${pledgeId}`, label: 'My latest pledge', shortLabel: 'My pledge', cy: 'drawer-pledge-status', topCy: 'top-pledge-status' }] : []),
-    ...(heroId ? [{ to: `/hero/${heroId}`, label: 'My Kids Hero badge', shortLabel: 'My badge', cy: 'drawer-hero-badge', topCy: 'top-hero-badge' }] : []),
-    historyLink,
-  ]
+  // Some pages belong to a menu link: pledging starts from the wish list,
+  // and the full history is part of My donations.
+  const isCurrent = (to, isActive) =>
+    isActive ||
+    (to === '/' && !!matchPath('/pledge/:id', pathname)) ||
+    (to === '/my-donations' && pathname === '/my-donations/history')
 
   return (
     <div className="flex min-h-screen flex-col font-sans text-ink">
@@ -95,8 +83,7 @@ export default function Layout() {
           </button>
         </div>
 
-        {/* Computer: the same links as the drawer, always visible. The two saved
-            links use a shorter name below 1280px, so the row always fits. */}
+        {/* Computer: the same links as the drawer, always visible */}
         <nav aria-label="Main" className="hidden items-center gap-6 whitespace-nowrap lg:flex xl:gap-9" data-cy="top-nav">
           {links.map((link) => (
             <NavLink
@@ -108,14 +95,7 @@ export default function Layout() {
                 `${topLink} ${isCurrent(link.to, isActive) ? 'border-brand font-semibold' : 'border-transparent hover:border-brand/40'}`
               }
             >
-              {link.shortLabel ? (
-                <>
-                  <span className="xl:hidden">{link.shortLabel}</span>
-                  <span className="hidden xl:inline">{link.label}</span>
-                </>
-              ) : (
-                link.label
-              )}
+              {link.label}
             </NavLink>
           ))}
         </nav>
@@ -147,7 +127,7 @@ export default function Layout() {
                 data-cy={link.cy}
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
-                  `mb-1 block rounded-xl px-3 py-2 hover:bg-accent ${isActive ? 'bg-accent font-semibold text-primary' : 'text-muted'}`
+                  `mb-1 block rounded-xl px-3 py-2 hover:bg-accent ${isCurrent(link.to, isActive) ? 'bg-accent font-semibold text-primary' : 'text-muted'}`
                 }
               >
                 {link.label}
@@ -171,7 +151,7 @@ export default function Layout() {
 
       {/* Page content goes here. Phone: one narrow column; tablet and computer: wider.
           flex-1 pushes the footer to the bottom of a short page. */}
-      <main className="mx-auto w-full max-w-md flex-1 px-5 pb-10 pt-5 md:max-w-3xl lg:max-w-7xl lg:px-10 lg:pb-16 lg:pt-14">
+      <main className="mx-auto w-full max-w-md flex-1 px-5 pb-10 pt-5 md:max-w-3xl lg:max-w-7xl lg:px-10 lg:pb-16 lg:pt-6">
         <Outlet />
       </main>
 

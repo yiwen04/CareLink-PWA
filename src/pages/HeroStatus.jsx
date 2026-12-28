@@ -8,7 +8,7 @@ import PaymentDetails from '../components/PaymentDetails'
 import { formatDate } from '../utils/format'
 import { formatHeroAmount } from '../utils/heroAmount'
 import { nextTransferDate } from '../utils/heroDates'
-import { BADGES, getHeroBadges } from '../utils/heroBadges'
+import { BADGES, getEarnedBadges, getHeroBadges } from '../utils/heroBadges'
 import { forgetHeroId, getHeroId } from '../utils/heroStorage'
 
 const MESSAGE_CARD = 'rounded-[28px] bg-white p-5 shadow-[0_16px_40px_rgba(27,35,80,0.12)] md:p-8'
@@ -50,7 +50,7 @@ export default function HeroStatus() {
   const [showTransfer, setShowTransfer] = useState(false)
   const [checking, setChecking] = useState(false)
 
-  // If the saved id no longer exists, stop showing "My Kids Hero badge" in the menu
+  // If the saved id no longer exists, forget it, so Kids Heroes shows the amounts again
   useEffect(() => {
     if (notFound && getHeroId() === id) forgetHeroId()
   }, [notFound, id])
@@ -108,7 +108,8 @@ export default function HeroStatus() {
   const monthly = formatHeroAmount(hero.amount)
   const isActive = hero.status === 'active'
   const next = isActive && hero.started_at ? nextTransferDate(hero.started_at) : null
-  const badges = getHeroBadges(hero)
+  const badges = getHeroBadges(hero) // navy panel: Kids Hero + the highest one
+  const earned = getEarnedBadges(hero) // the row of four: every one so far
 
   return (
     <div data-cy={`hero-status-${hero.status}`}>
@@ -170,7 +171,7 @@ export default function HeroStatus() {
               <div className="mt-3 grid grid-cols-4 gap-2 md:gap-4">
                 {EARNABLE.map((slug) => (
                   <div key={slug} className="flex flex-col items-center text-center">
-                    <HeroBadge slug={slug} locked={isActive && !badges.includes(slug)} showLabel={false} />
+                    <HeroBadge slug={slug} locked={isActive && !earned.includes(slug)} showLabel={false} />
                     <p className="mt-1 text-sm leading-tight text-muted">{BADGES[slug].caption}</p>
                   </div>
                 ))}
