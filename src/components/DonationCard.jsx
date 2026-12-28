@@ -9,13 +9,15 @@ const TONES = {
   info: 'bg-accent text-brand',
 }
 
-// One pledge or Kids Heroes subscription on "My donations".
+// The words before the date, for each kind of donation
+const DATE_WORDS = { pledge: 'Pledged', subscription: 'Signed up', hero_payment: 'Recorded' }
+
+// One pledge, Kids Heroes subscription or monthly gift on "My donations".
 // row: from get_my_donations(). downloading: true while its PDF is opening.
 // downloadError: message if opening the PDF failed. onDownload(row): open the PDF.
 export default function DonationCard({ row, downloading, downloadError, onDownload }) {
   const chip = statusChip(row.kind, row.status)
   const receipt = receiptState(row)
-  const isHero = row.kind === 'subscription'
   const hasAmount = row.amount !== null && row.amount !== undefined
 
   return (
@@ -33,11 +35,11 @@ export default function DonationCard({ row, downloading, downloadError, onDownlo
       {hasAmount && (
         <p className="mt-1 text-xl font-bold text-brand">
           {formatRM(row.amount)}
-          {isHero && <span className="text-sm font-semibold text-muted"> / month</span>}
+          {row.kind === 'subscription' && <span className="text-sm font-semibold text-muted"> / month</span>}
         </p>
       )}
       <p className="mt-1 text-sm text-muted">
-        {isHero ? 'Signed up' : 'Pledged'} on {formatDate(row.created_at)}
+        {DATE_WORDS[row.kind]} on {formatDate(row.created_at)}
       </p>
 
       {receipt === 'download' && (

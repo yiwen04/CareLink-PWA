@@ -3,11 +3,10 @@ import { Link, useParams } from 'react-router-dom'
 import { useHeroStatus } from '../hooks/useHeroStatus'
 import PageTitle from '../components/PageTitle'
 import HeroBadge from '../components/HeroBadge'
-import BottomSheet from '../components/BottomSheet'
-import PaymentDetails from '../components/PaymentDetails'
+import HeroMonthCard from '../components/HeroMonthCard'
+import HeroReminderSwitch from '../components/HeroReminderSwitch'
 import { formatDate } from '../utils/format'
 import { formatHeroAmount } from '../utils/heroAmount'
-import { nextTransferDate } from '../utils/heroDates'
 import { BADGES, getEarnedBadges, getHeroBadges } from '../utils/heroBadges'
 import { forgetHeroId, getHeroId } from '../utils/heroStorage'
 
@@ -34,6 +33,13 @@ const statusText = {
     pill: 'Confirmed',
     pillClass: 'bg-green-100 text-green-800',
   },
+  // Still 'active' in the database, but the last months were missed (is_inactive)
+  inactive: {
+    title: (name) => `Welcome back, ${name}!`,
+    intro: "We haven't recorded a gift from you lately, and that's completely fine. Your badges come back once your next gift is confirmed.",
+    pill: 'Inactive',
+    pillClass: 'bg-accent text-brand',
+  },
   failed: {
     title: () => "We couldn't confirm your transfer",
     intro: 'The home could not match your transfer to this subscription. You can sign up again any time.',
@@ -47,7 +53,6 @@ const statusText = {
 export default function HeroStatus() {
   const { id } = useParams()
   const { hero, loading, error, notFound, reload } = useHeroStatus(id)
-  const [showTransfer, setShowTransfer] = useState(false)
   const [checking, setChecking] = useState(false)
 
   // If the saved id no longer exists, forget it, so Kids Heroes shows the amounts again
@@ -104,15 +109,16 @@ export default function HeroStatus() {
     )
   }
 
-  const text = statusText[hero.status] ?? statusText.pending
   const monthly = formatHeroAmount(hero.amount)
   const isActive = hero.status === 'active'
-  const next = isActive && hero.started_at ? nextTransferDate(hero.started_at) : null
+  const inactive = isActive && hero.is_inactive === true
+  const text = inactive ? statusText.inactive : (statusText[hero.status] ?? statusText.pending)
+  // Inactive: no badge in the navy panel, and all four small ones grey
   const badges = getHeroBadges(hero) // navy panel: Kids Hero + the highest one
   const earned = getEarnedBadges(hero) // the row of four: every one so far
 
   return (
-    <div data-cy={`hero-status-${hero.status}`}>
+    <div data-cy={`hero-status-${hero.status}`} data-inactive={inactive}>
       {/* One box, two panels. Phone and tablet: stacked. Computer: side by side. */}
       <div className="overflow-hidden rounded-[28px] bg-white shadow-[0_16px_40px_rgba(27,35,80,0.12)] lg:grid lg:grid-cols-[45fr_55fr] lg:rounded-[32px]">
         {/* Title and badge: pending → Status Pending; active → Kids Hero + season badge; failed → none */}
@@ -145,28 +151,14 @@ export default function HeroStatus() {
             <p className="mt-1 text-sm text-muted">Kids Hero since {formatDate(hero.started_at)}</p>
           )}
 
-          {/* Active: monthly gift + next transfer */}
-          {isActive && (
-            <div className="mt-5 grid grid-cols-2 gap-3 border-t border-line pt-5">
-              <div>
-                <p className="text-sm text-muted">Monthly gift</p>
-                <p className="mt-0.5 text-xl font-bold">{monthly}</p>
-              </div>
-              <div>
-                <p className="text-sm text-muted">Next transfer</p>
-                <p className="mt-0.5 text-xl font-bold" data-cy="hero-next-transfer">
-                  {next ? formatDate(next.toISOString()) : '—'}
-                </p>
-              </div>
-            </div>
-          )}
+          {isActive && <HeroMonthCard key={id} heroId={id} hero={hero} onReload={reload} />}
 
           {/* Same rule as the Kids Heroes page. Confirmed: "Your badges", earned ones in
               colour, the rest grey. Pending: "Badges you can earn", all in colour. */}
           {hero.status !== 'failed' && (
             <div className="mt-5 border-t border-line pt-5" data-cy="hero-earnable">
               <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-brand">
-                {isActive ? 'Your badges' : 'Badges you can earn'}
+                {inactive ? 'Your badges are waiting' : isActive ? 'Your badges' : 'Badges you can earn'}
               </h2>
               <div className="mt-3 grid grid-cols-4 gap-2 md:gap-4">
                 {EARNABLE.map((slug) => (
@@ -189,18 +181,13 @@ export default function HeroStatus() {
             </div>
           )}
 
+          {isActive && <HeroReminderSwitch key={id} heroId={id} initial={hero.reminders_enabled} />}
+
           <div className="mt-5 grid gap-3 md:grid-cols-2">
             {/* Pending: let them look again without reloading the whole app */}
             {hero.status === 'pending' && (
               <button onClick={checkAgain} disabled={checking} className={`${PRIMARY} md:col-span-2`} data-cy="hero-check-again">
                 {checking ? 'Checking…' : 'Check again'}
-              </button>
-            )}
-
-            {/* Active: monthly transfer reminder (Figma 6b) */}
-            {isActive && (
-              <button onClick={() => setShowTransfer(true)} className={`${PRIMARY} md:col-span-2`} data-cy="hero-show-transfer">
-                See transfer details
               </button>
             )}
 
@@ -212,12 +199,6 @@ export default function HeroStatus() {
           </div>
         </section>
       </div>
-
-      {showTransfer && (
-        <BottomSheet title="Transfer details" onClose={() => setShowTransfer(false)}>
-          <PaymentDetails title={`Transfer ${monthly} every month to:`} reference={id.slice(0, 8).toUpperCase()} />
-        </BottomSheet>
-      )}
     </div>
   )
 }

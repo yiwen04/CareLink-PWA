@@ -57,6 +57,12 @@ describe('getHeroBadges', () => {
     expect(getHeroBadges(active, at('2026-01-15T02:00:00Z'))).toEqual(['kids-hero'])
   })
 
+  it('inactive → no badges, and they return with the same season badge', () => {
+    const now = at('2026-10-15T02:00:00Z')
+    expect(getHeroBadges({ ...active, is_inactive: true }, now)).toEqual([])
+    expect(getHeroBadges({ ...active, is_inactive: false }, now)).toEqual(['kids-hero', 'silver'])
+  })
+
   it('active without a start date → Kids Hero only', () => {
     expect(getHeroBadges({ status: 'active', started_at: null })).toEqual(['kids-hero'])
   })
@@ -98,6 +104,10 @@ describe('getEarnedBadges', () => {
     ['12 months', '2027-01-15T02:00:00Z', ['kids-hero', 'bronze', 'silver', 'gold']],
   ])('keeps the lower badges at %s', (_label, now, expected) => {
     expect(getEarnedBadges(active, at(now))).toEqual(expected)
+  })
+
+  it('is empty while inactive', () => {
+    expect(getEarnedBadges({ ...active, is_inactive: true }, at('2027-01-15T02:00:00Z'))).toEqual([])
   })
 
   it('is empty unless active, and Kids Hero only without a start date', () => {

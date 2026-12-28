@@ -3,7 +3,9 @@ import { supabase } from '../lib/supabase'
 
 // Ask the database for ONE Kids Hero subscription's public status.
 // get_hero_status (migration 20261116132700_kids_heroes.sql) is a safe function:
-// it returns only first_name, tier_name, amount, status and started_at,
+// it returns only first_name, tier_name, amount, status, started_at and, since US10
+// (20261228140000_hero_payments.sql), month_status, is_inactive, reminders_enabled
+// and tracking_from,
 // never the email or phone, and works without logging in.
 function fetchHeroStatus(id) {
   return supabase.rpc('get_hero_status', { sub_id: id })

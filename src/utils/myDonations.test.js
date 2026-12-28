@@ -15,6 +15,12 @@ describe('statusChip', () => {
     expect(statusChip('subscription', 'failed')).toEqual({ label: 'Not received', tone: 'bad' })
   })
 
+  it('labels monthly gift statuses', () => {
+    expect(statusChip('hero_payment', 'pending').label).toBe('Waiting for verification')
+    expect(statusChip('hero_payment', 'paid')).toEqual({ label: 'Paid', tone: 'good' })
+    expect(statusChip('hero_payment', 'rejected')).toEqual({ label: 'Not matched', tone: 'bad' })
+  })
+
   it('falls back to pending for anything unknown', () => {
     expect(statusChip('pledge', 'weird').tone).toBe('pending')
     expect(statusChip('other', 'active').tone).toBe('pending')
@@ -25,6 +31,9 @@ describe('donationTitle', () => {
   it('shows qty × item for pledges and the tier for Kids Heroes', () => {
     expect(donationTitle({ kind: 'pledge', qty: 2, title: 'Rice 10kg' })).toBe('2 × Rice 10kg')
     expect(donationTitle({ kind: 'subscription', qty: null, title: 'Gold tier' })).toBe('Gold tier')
+    expect(donationTitle({ kind: 'hero_payment', qty: null, title: 'Kids Heroes – January 2027' })).toBe(
+      'Kids Heroes – January 2027'
+    )
   })
 })
 
@@ -34,9 +43,10 @@ describe('receiptState', () => {
     expect(receiptState({ status: 'redirected', receipt_pdf_path: '2026/x.pdf' })).toBe('download')
   })
 
-  it('says "coming soon" for confirmed / active without a PDF', () => {
+  it('says "coming soon" for confirmed / active / paid without a PDF', () => {
     expect(receiptState({ status: 'confirmed', receipt_pdf_path: null })).toBe('soon')
     expect(receiptState({ status: 'active', receipt_pdf_path: null })).toBe('soon')
+    expect(receiptState({ status: 'paid', receipt_pdf_path: null })).toBe('soon')
   })
 
   it('shows nothing otherwise', () => {
@@ -58,8 +68,20 @@ describe('splitDonations', () => {
     expect(heroes.map((r) => r.id)).toEqual(['s1'])
   })
 
+  it('keeps monthly gifts out of the subscriptions', () => {
+    const { pledges, heroes, heroGifts } = splitDonations([
+      { kind: 'hero_payment', id: 'h1' },
+      { kind: 'pledge', id: 'p1' },
+      { kind: 'subscription', id: 's1' },
+      { kind: 'something new', id: 'x' },
+    ])
+    expect(pledges.map((r) => r.id)).toEqual(['p1'])
+    expect(heroes.map((r) => r.id)).toEqual(['s1'])
+    expect(heroGifts.map((r) => r.id)).toEqual(['h1', 's1'])
+  })
+
   it('copes with no rows', () => {
-    expect(splitDonations(null)).toEqual({ pledges: [], heroes: [] })
+    expect(splitDonations(null)).toEqual({ pledges: [], heroes: [], heroGifts: [] })
   })
 })
 
@@ -84,6 +106,14 @@ describe('bestHeroBadges', () => {
     expect(bestHeroBadges([{ kind: 'subscription', status: 'active', started_at: '2026-12-01T00:00:00Z' }], now)).toEqual([
       'kids-hero',
     ])
+  })
+
+  it('skips an inactive subscription', () => {
+    const old = { kind: 'subscription', status: 'active', started_at: '2026-02-01T00:00:00Z', is_inactive: true }
+    expect(bestHeroBadges([old], now)).toEqual([])
+    expect(
+      bestHeroBadges([old, { kind: 'subscription', status: 'active', started_at: '2026-12-01T00:00:00Z' }], now)
+    ).toEqual(['kids-hero'])
   })
 
   it('picks the subscription with the highest badge', () => {

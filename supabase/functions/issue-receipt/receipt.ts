@@ -1,7 +1,8 @@
 // Pure helpers for issue-receipt (no Deno, network or pdf-lib code),
 // so Vitest can test them.
 
-export type SourceType = 'pledge' | 'subscription'
+// 'hero_payment' = one monthly Kids Heroes gift after the sign-up month (US10)
+export type SourceType = 'pledge' | 'subscription' | 'hero_payment'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const RECEIPT_NO_RE = /^CL-(\d{4})-(\d{6,})$/
@@ -13,7 +14,7 @@ export type ReceiptInput = { source_type: SourceType; id: string; resend: boolea
 export function parseInput(body: unknown): ReceiptInput | null {
   if (!body || typeof body !== 'object') return null
   const { source_type, id, resend } = body as Record<string, unknown>
-  if (source_type !== 'pledge' && source_type !== 'subscription') return null
+  if (source_type !== 'pledge' && source_type !== 'subscription' && source_type !== 'hero_payment') return null
   if (typeof id !== 'string' || !UUID_RE.test(id)) return null
   if (resend !== undefined && typeof resend !== 'boolean') return null
   return { source_type, id, resend: resend === true }
@@ -39,9 +40,22 @@ export function receiptPdfPath(year: number, receiptNo: string): string {
 export const ELIGIBLE: Record<SourceType, readonly string[]> = {
   pledge: ['confirmed', 'redirected'],
   subscription: ['active'],
+  hero_payment: ['paid'],
+}
+
+// paymentSource: hero_payments.source, only for a monthly gift. The sign-up
+// month already has the e-receipt made at activation, so it never gets a second.
+export function isEligible(type: SourceType, status: string, paymentSource?: string): boolean {
+  if (type === 'hero_payment' && paymentSource === 'signup') return false
+  return ELIGIBLE[type].includes(status)
 }
 
 export function notEligibleMessage(type: SourceType, status: string): string {
+  if (type === 'hero_payment') {
+    return status === 'paid'
+      ? 'The sign-up month already has the receipt made when this Kids Hero was activated.'
+      : `Receipts are only issued for paid monthly gifts (this one is ${status}).`
+  }
   return type === 'pledge'
     ? `Receipts are only issued for confirmed or redirected pledges (this pledge is ${status}).`
     : `Receipts are only issued for active Kids Heroes subscriptions (this one is ${status}).`
@@ -86,6 +100,20 @@ export function pledgeDescription(status: string, qty: number, itemName: string)
 export function subscriptionDescription(tierName: string | null | undefined): string {
   const tier = tierName?.trim()
   return clip(tier ? `Kids Heroes monthly – ${tier}` : 'Kids Heroes monthly')
+}
+
+const LONG_MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+]
+
+// period: hero_payments.period, "2027-01-01". Read from the text, never through
+// a Date, so the time zone cannot change the month.
+export function heroPaymentDescription(period: string): string {
+  const match = /^(\d{4})-(\d{2})-01$/.exec(period)
+  const month = match && LONG_MONTHS[Number(match[2]) - 1]
+  if (!month) throw new Error('bad_period') // never issue a receipt without its month
+  return `Kids Heroes monthly gift, ${month} ${match[1]}`
 }
 
 // ---------- Formatting ----------

@@ -13,8 +13,11 @@ const PDF_LINK_SECONDS = 60 // short on purpose: the bucket is private
 const COLUMNS =
   'receipt_no, donor_email, email_status, email_error, sent_count, last_sent_at, pdf_path, issued_at'
 
+// The column that points at each kind of donation
+const ID_COLUMN = { pledge: 'pledge_id', subscription: 'subscription_id', hero_payment: 'hero_payment_id' }
+
 // Create (or reuse) the receipt for one donation and email it.
-// sourceType: 'pledge' | 'subscription'. resend: email it again even if it was sent.
+// sourceType: 'pledge' | 'subscription' | 'hero_payment' (a monthly gift). resend: email it again even if it was sent.
 // Returns { data: { receipt_no, email_status, email_error, pdf_path } }
 //      or { error: '<friendly message>', status: <HTTP status or null> }.
 export async function issueReceipt(sourceType, id, { resend = false } = {}) {
@@ -46,7 +49,7 @@ export async function getReceipt(sourceType, id) {
   const { data, error } = await supabase
     .from('donation_receipts')
     .select(COLUMNS)
-    .eq(sourceType === 'pledge' ? 'pledge_id' : 'subscription_id', id)
+    .eq(ID_COLUMN[sourceType], id)
     .maybeSingle()
   if (error) return { error: "Couldn't load the receipt. Check your connection and try again." }
   return { data }

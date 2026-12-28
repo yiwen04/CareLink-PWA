@@ -1,6 +1,6 @@
 // Pure helpers for the donor's "My donations" page (US07).
 // The rows come from the get_my_donations() database function:
-// { kind: 'pledge' | 'subscription', id, title, qty, amount, status,
+// { kind: 'pledge' | 'subscription' | 'hero_payment', id, title, qty, amount, status,
 //   created_at, started_at, receipt_no, receipt_pdf_path }
 import { getHeroBadges } from './heroBadges'
 
@@ -18,6 +18,12 @@ const CHIPS = {
     active: { label: 'Active', tone: 'good' },
     failed: { label: 'Not received', tone: 'bad' },
   },
+  // One monthly gift (US10)
+  hero_payment: {
+    pending: { label: 'Waiting for verification', tone: 'pending' },
+    paid: { label: 'Paid', tone: 'good' },
+    rejected: { label: 'Not matched', tone: 'bad' },
+  },
 }
 
 // { label, tone } for a row's status chip. Unknown status → show it as pending.
@@ -25,7 +31,7 @@ export function statusChip(kind, status) {
   return CHIPS[kind]?.[status] ?? CHIPS.pledge.pending
 }
 
-// "2 × Rice 10kg" for pledges, the tier name for Kids Heroes
+// "2 × Rice 10kg" for pledges, the tier name or "Kids Heroes – January 2027" for Kids Heroes
 export function donationTitle(row) {
   if (row.kind === 'pledge') return `${row.qty ?? 1} × ${row.title}`
   return row.title
@@ -33,24 +39,29 @@ export function donationTitle(row) {
 
 // What to show about the e-receipt:
 //   'download' → a receipt PDF exists
-//   'soon'     → confirmed / active, but the receipt isn't made yet
+//   'soon'     → confirmed / active / paid, but the receipt isn't made yet
 //   'none'     → nothing (pending, rejected, failed…)
 // Redirected pledges also get a receipt (US04) once it exists, but no "soon" text.
 export function receiptState(row) {
   if (row.receipt_pdf_path) return 'download'
-  if (row.status === 'confirmed' || row.status === 'active') return 'soon'
+  if (['confirmed', 'active', 'paid'].includes(row.status)) return 'soon'
   return 'none'
 }
 
-// Split the list into the two page sections, keeping the order (newest first).
+// Split the list into the page sections, keeping the order (newest first).
+//   pledges    wishlist pledges
+//   heroes     Kids Heroes subscriptions only (for heroState and the badges)
+//   heroGifts  subscriptions AND their monthly gifts (for the Kids Heroes lists)
 export function splitDonations(rows) {
   const pledges = []
   const heroes = []
+  const heroGifts = []
   for (const row of rows ?? []) {
     if (row.kind === 'pledge') pledges.push(row)
-    else if (row.kind === 'subscription') heroes.push(row)
+    if (row.kind === 'subscription') heroes.push(row)
+    if (row.kind === 'subscription' || row.kind === 'hero_payment') heroGifts.push(row)
   }
-  return { pledges, heroes }
+  return { pledges, heroes, heroGifts }
 }
 
 // Badge order, lowest to highest

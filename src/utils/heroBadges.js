@@ -14,7 +14,7 @@ export const BADGES = {
 const SEASON_SLUGS = ['bronze', 'silver', 'gold']
 
 // Whole months completed since startedAtIso, counted in Malaysia time.
-// Same rule as the "next transfer" date: if the start day doesn't exist in a
+// If the start day doesn't exist in a
 // month (e.g. the 31st), that month completes on its last day.
 // Before the start (or an unreadable date) → 0.
 export function monthsSince(startedAtIso, now = new Date()) {
@@ -31,13 +31,16 @@ export function monthsSince(startedAtIso, now = new Date()) {
   return months
 }
 
-// Badges to show for a subscription row ({ status, started_at }), best last:
+// is_inactive (from the database): missed the last 2 finished months, so the
+// badges are hidden until the next gift is confirmed. started_at is kept.
+
+// Badges to show for a subscription row ({ status, started_at, is_inactive }), best last:
 //   pending → ['pending']
 //   active  → ['kids-hero'] + the highest of bronze / silver / gold earned
-//   failed or anything else → []
-export function getHeroBadges({ status, started_at }, now = new Date()) {
+//   inactive, failed or anything else → []
+export function getHeroBadges({ status, started_at, is_inactive }, now = new Date()) {
   if (status === 'pending') return ['pending']
-  if (status !== 'active') return []
+  if (status !== 'active' || is_inactive === true) return []
 
   const badges = ['kids-hero']
   if (started_at) {
@@ -50,8 +53,8 @@ export function getHeroBadges({ status, started_at }, now = new Date()) {
 
 // Every badge earned so far, for the row of four (earned in colour, the rest grey).
 // Unlike getHeroBadges, a Gold hero also keeps Bronze and Silver here.
-export function getEarnedBadges({ status, started_at }, now = new Date()) {
-  if (status !== 'active') return []
+export function getEarnedBadges({ status, started_at, is_inactive }, now = new Date()) {
+  if (status !== 'active' || is_inactive === true) return []
   const months = started_at ? monthsSince(started_at, now) : 0
   return ['kids-hero', ...SEASON_SLUGS.filter((slug) => months >= BADGES[slug].minMonths)]
 }

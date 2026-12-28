@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
+import BadgeRow from './BadgeRow'
 import DonationList from './DonationList'
 import DonationsNotice from './DonationsNotice'
 import HeroBadge from './HeroBadge'
 import HeroSummary from './HeroSummary'
 import { useMyDonations } from '../hooks/useMyDonations'
+import { heroState } from '../utils/heroState'
 import { bestHeroBadges, splitDonations } from '../utils/myDonations'
 
 const SECTION_TITLE = 'font-display text-xl font-bold tracking-[-0.02em] text-brand lg:text-[26px]'
@@ -43,9 +45,11 @@ export default function DonationHistory({ userId }) {
     )
   }
 
-  const { pledges, heroes } = splitDonations(rows) // newest first
-  const both = pledges.length > 0 && heroes.length > 0
+  const { pledges, heroes, heroGifts } = splitDonations(rows) // newest first
+  const both = pledges.length > 0 && heroGifts.length > 0
   const badges = bestHeroBadges(rows)
+  const { state, hero } = heroState(heroes)
+  const isEx = state === 'inactive' // the badge box stays, with grey badges and "Give again"
 
   // One computer column: the latest few, and "See all" if there are more
   const column = (title, items, tab, cy) => (
@@ -102,24 +106,41 @@ export default function DonationHistory({ userId }) {
 
       {/* Computer */}
       <div className="hidden space-y-10 lg:block">
-        {badges.length > 0 && (
+        {(badges.length > 0 || isEx) && (
           <section
             className="flex items-center justify-between gap-8 rounded-[32px] bg-brand p-8 text-white"
             data-cy="my-donations-badges"
+            data-state={state}
           >
-            <h2 className="font-display text-4xl font-bold tracking-[-0.02em]">Your Kids Hero badge</h2>
-            <div className="flex flex-wrap items-start justify-center gap-8">
-              {badges.map((slug) => (
-                <HeroBadge key={slug} slug={slug} onDark />
-              ))}
+            <div>
+              <h2 className="font-display text-4xl font-bold tracking-[-0.02em]">
+                {isEx ? 'Your badges are waiting' : 'Your Kids Hero badge'}
+              </h2>
+              {isEx && <p className="mt-2 text-[17px] text-line">They come back once your next gift is confirmed.</p>}
+              <Link
+                to={`/hero/${hero.id}`}
+                className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-highlight px-6 text-center font-display font-semibold text-ink transition-opacity hover:opacity-90 focus-visible:outline-white"
+                data-cy="my-donations-hero-link"
+              >
+                {isEx ? 'Give again' : 'Open my Kids Hero page'}
+              </Link>
             </div>
+            {isEx ? (
+              <BadgeRow earned={[]} />
+            ) : (
+              <div className="flex flex-wrap items-start justify-center gap-8">
+                {badges.map((slug) => (
+                  <HeroBadge key={slug} slug={slug} onDark />
+                ))}
+              </div>
+            )}
           </section>
         )}
 
         {/* Side by side when there are both kinds, otherwise one normal-width column */}
         <div className={both ? 'grid grid-cols-2 items-start gap-8' : 'max-w-[640px]'}>
           {pledges.length > 0 && column('Wish list pledges', pledges, 'pledges', 'my-donations-pledges')}
-          {heroes.length > 0 && column('Kids Heroes', heroes, 'heroes', 'my-donations-heroes')}
+          {heroGifts.length > 0 && column('Kids Heroes', heroGifts, 'heroes', 'my-donations-heroes')}
         </div>
       </div>
     </>

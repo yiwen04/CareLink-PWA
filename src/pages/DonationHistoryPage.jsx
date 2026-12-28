@@ -25,13 +25,13 @@ export default function DonationHistoryPage() {
   if (!session) return <Navigate to="/my-donations" replace />
 
   const { rows, loading, error, retry } = donations
-  const { pledges, heroes } = splitDonations(rows) // newest first
+  const { pledges, heroGifts } = splitDonations(rows) // newest first
   const tab = searchParams.get('tab') === 'heroes' ? 'heroes' : 'pledges'
   const ready = !loading && !error
 
   const tabs = [
     { id: 'pledges', label: 'Pledges', items: pledges, empty: 'No pledges yet', to: '/', link: 'See the Wishlist' },
-    { id: 'heroes', label: 'Kids Heroes', items: heroes, empty: 'No Kids Heroes gifts yet', to: '/kids-heroes', link: 'See Kids Heroes' },
+    { id: 'heroes', label: 'Kids Heroes', items: heroGifts, empty: 'No Kids Heroes gifts yet', to: '/kids-heroes', link: 'See Kids Heroes' },
   ]
   const current = tabs.find((t) => t.id === tab)
 

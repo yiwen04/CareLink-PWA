@@ -4,6 +4,9 @@ import {
   escapeHtml,
   formatReceiptDate,
   formatRM,
+  heroPaymentDescription,
+  isEligible,
+  notEligibleMessage,
   parseInput,
   parseReceiptNo,
   pledgeAmount,
@@ -24,6 +27,14 @@ describe('parseInput', () => {
       source_type: 'subscription',
       id: ID,
       resend: true,
+    })
+  })
+
+  it('accepts a monthly Kids Heroes gift', () => {
+    expect(parseInput({ source_type: 'hero_payment', id: ID })).toEqual({
+      source_type: 'hero_payment',
+      id: ID,
+      resend: false,
     })
   })
 
@@ -74,6 +85,42 @@ describe('subscriptionAmount', () => {
   it('returns a positive amount or null', () => {
     expect(subscriptionAmount(30)).toBe(30)
     expect(subscriptionAmount(null)).toBeNull()
+  })
+})
+
+describe('isEligible', () => {
+  it('keeps the rules for pledges and sign-ups', () => {
+    expect(isEligible('pledge', 'confirmed')).toBe(true)
+    expect(isEligible('pledge', 'redirected')).toBe(true)
+    expect(isEligible('pledge', 'pending')).toBe(false)
+    expect(isEligible('subscription', 'active')).toBe(true)
+    expect(isEligible('subscription', 'failed')).toBe(false)
+  })
+
+  it('allows only paid monthly gifts', () => {
+    expect(isEligible('hero_payment', 'paid', 'donor')).toBe(true)
+    expect(isEligible('hero_payment', 'paid', 'admin')).toBe(true)
+    expect(isEligible('hero_payment', 'pending', 'donor')).toBe(false)
+    expect(isEligible('hero_payment', 'rejected', 'donor')).toBe(false)
+  })
+
+  it('never gives the sign-up month a second receipt', () => {
+    expect(isEligible('hero_payment', 'paid', 'signup')).toBe(false)
+    expect(notEligibleMessage('hero_payment', 'paid')).toMatch(/already has the receipt/)
+    expect(notEligibleMessage('hero_payment', 'pending')).toMatch(/this one is pending/)
+  })
+})
+
+describe('heroPaymentDescription', () => {
+  it('names the month', () => {
+    expect(heroPaymentDescription('2027-01-01')).toBe('Kids Heroes monthly gift, January 2027')
+    expect(heroPaymentDescription('2026-12-01')).toBe('Kids Heroes monthly gift, December 2026')
+  })
+
+  it('refuses a month it cannot read', () => {
+    for (const bad of ['', '2027-13-01', '2027-00-01', '2027-01-15']) {
+      expect(() => heroPaymentDescription(bad)).toThrow('bad_period')
+    }
   })
 })
 
