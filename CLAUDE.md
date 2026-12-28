@@ -107,5 +107,11 @@ Shell: Windows PowerShell — give PowerShell commands, not bash.
 - `/build-story USxx` builds a spec step by step. `/wrap-up USxx` closes it.
 - Do not change the scope here. If the spec is wrong or unclear, stop and ask.
 - Do not commit, push or merge. Suggest the message and commands instead.
+- **When a user story is done, the product backlog and sprint plan must be
+  updated.** Done means: PR merged, manual tests recorded and passed, and live
+  on Vercel. Both files live in the CareLink project on claude.ai, not in this
+  repo, so do not make copies here. Give me a short message to paste there:
+  story ID, done date, PR number, what changed from the spec, known issues.
+  Do not start the next story until I say they are updated.
 - Manual test scripts replace Cypress (team decision, 17 Nov 2026). Where this
   file mentions Cypress, use the "Manual tests" table in the spec instead.
