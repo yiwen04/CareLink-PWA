@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { usePendingCount } from '../hooks/usePendingCount'
 
 // The admin menu. Used by the sidebar (computer) and the bottom bar (phone), so a
 // new page only needs one new line here.
-// shortLabel: for the bottom bar. showCount: gets the "how many are waiting" number.
+// shortLabel: for the bottom bar. count: which number from usePendingCount it shows.
+// end: only this exact address counts as open, not the pages under it.
 const tabs = [
   { to: '/admin/wishlist', label: 'Wishlist', cy: 'admin-tab-wishlist', sideCy: 'admin-side-wishlist' },
   {
@@ -14,7 +15,16 @@ const tabs = [
     shortLabel: 'Donations',
     cy: 'admin-tab-donations',
     sideCy: 'admin-side-donations',
-    showCount: true,
+    count: 'total',
+  },
+  {
+    to: '/admin/heroes',
+    label: 'Kids Heroes',
+    shortLabel: 'Heroes',
+    cy: 'admin-tab-heroes',
+    sideCy: 'admin-side-heroes',
+    count: 'monthly',
+    end: true, // /admin/heroes/:id is a sign-up, opened from "Donations waiting"
   },
 ]
 
@@ -35,15 +45,20 @@ const brand = (
   </>
 )
 
+const countText = (n) => (n > 99 ? '99+' : n)
+
 // Frame around every admin page. Phone and tablet: top bar and a bottom bar.
 // Computer: a navy sidebar on the left. Only one menu ever shows.
 export default function AdminLayout() {
   const [loggingOut, setLoggingOut] = useState(false)
   const [logoutError, setLogoutError] = useState(null)
 
-  // Count pending pledges + Kids Heroes again every time the admin changes page
+  // Count what is waiting again every time the admin changes page, or when a page
+  // calls refreshCounts() after handling something without leaving
   const { pathname } = useLocation()
-  const pendingCount = usePendingCount(pathname).total
+  const [handled, setHandled] = useState(0)
+  const refreshCounts = useCallback(() => setHandled((n) => n + 1), [])
+  const counts = usePendingCount(`${pathname}#${handled}`)
 
   async function handleLogout() {
     setLoggingOut(true)
@@ -57,7 +72,6 @@ export default function AdminLayout() {
     }
   }
 
-  const count = pendingCount > 99 ? '99+' : pendingCount
   const logoutLabel = loggingOut ? 'Logging out…' : 'Log out'
 
   return (
@@ -84,6 +98,7 @@ export default function AdminLayout() {
             <NavLink
               key={tab.to}
               to={tab.to}
+              end={tab.end}
               data-cy={tab.sideCy}
               className={({ isActive }) =>
                 `flex min-h-12 items-center justify-between gap-1 rounded-[14px] px-2.5 transition-colors focus-visible:outline-white xl:px-4 ${
@@ -92,9 +107,9 @@ export default function AdminLayout() {
               }
             >
               {tab.label}
-              {tab.showCount && pendingCount > 0 && (
+              {counts[tab.count] > 0 && (
                 <span className="rounded-full bg-needed-bg px-2 text-sm font-semibold text-needed-text">
-                  {count}
+                  {countText(counts[tab.count])}
                   <span className="sr-only"> waiting</span>
                 </span>
               )}
@@ -120,7 +135,7 @@ export default function AdminLayout() {
               {logoutError}
             </p>
           )}
-          <Outlet />
+          <Outlet context={{ refreshCounts }} />
         </div>
       </main>
 
@@ -136,21 +151,22 @@ export default function AdminLayout() {
             <NavLink
               key={tab.to}
               to={tab.to}
+              end={tab.end}
               data-cy={tab.cy}
               className={({ isActive }) =>
-                `flex min-h-12 items-center justify-center gap-1.5 rounded-full px-2 text-[15px] focus-visible:outline-white ${
+                `flex min-h-12 items-center justify-center gap-1 rounded-full px-1 text-[15px] focus-visible:outline-white ${
                   isActive ? 'bg-white font-semibold text-brand' : 'text-accent'
                 }`
               }
             >
               {tab.shortLabel ?? tab.label}
               {/* Hidden when 0. Screen readers hear "Donations 3 waiting" */}
-              {tab.showCount && pendingCount > 0 && (
+              {counts[tab.count] > 0 && (
                 <span
                   className="rounded-full bg-needed-bg px-1.5 text-sm font-semibold text-needed-text"
-                  data-cy="admin-pending-count"
+                  data-cy={tab.count === 'total' ? 'admin-pending-count' : 'admin-pending-count-heroes'}
                 >
-                  {count}
+                  {countText(counts[tab.count])}
                   <span className="sr-only"> waiting</span>
                 </span>
               )}

@@ -1,29 +1,24 @@
 import { describe, it, expect } from 'vitest'
-import { nextTransferDate } from './heroDates'
-import { formatDate } from './format'
+import { addMonths } from './heroDates'
 
-// Helper: run nextTransferDate and show the result the way the page does
-const next = (start, now) => formatDate(nextTransferDate(start, new Date(now)).toISOString())
+// Helper: a date whose UTC fields hold the Malaysia clock, plus n months
+const add = (date, n, day) => addMonths(new Date(`${date}T02:00:00Z`), n, day).toISOString().slice(0, 10)
 
-describe('nextTransferDate', () => {
-  it('is one month after the start when started recently', () => {
-    expect(next('2026-11-15T02:00:00Z', '2026-11-20T00:00:00Z')).toBe('15 Dec 2026')
+describe('addMonths', () => {
+  it('keeps the same day', () => {
+    expect(add('2026-11-15', 1, 15)).toBe('2026-12-15')
   })
 
-  it('skips months that have already passed', () => {
-    expect(next('2026-11-15T02:00:00Z', '2027-02-20T00:00:00Z')).toBe('15 Mar 2027')
+  it('goes across a new year', () => {
+    expect(add('2026-12-15', 1, 15)).toBe('2027-01-15')
   })
 
   it('uses the last day when the month is shorter', () => {
-    expect(next('2027-01-31T02:00:00Z', '2027-02-01T00:00:00Z')).toBe('28 Feb 2027')
+    expect(add('2027-01-31', 1, 31)).toBe('2027-02-28')
+    expect(add('2028-01-31', 1, 31)).toBe('2028-02-29')
   })
 
   it('goes back to the original day after a short month', () => {
-    expect(next('2027-01-31T02:00:00Z', '2027-03-01T00:00:00Z')).toBe('31 Mar 2027')
-  })
-
-  it('uses the Malaysia day, not the UTC day', () => {
-    // 20:00 UTC on 14 Nov = 04:00 on 15 Nov in KL
-    expect(next('2026-11-14T20:00:00Z', '2026-11-20T00:00:00Z')).toBe('15 Dec 2026')
+    expect(add('2027-01-31', 2, 31)).toBe('2027-03-31')
   })
 })

@@ -13,6 +13,7 @@ import AdminItemForm from './pages/AdminItemForm'
 import AdminDonations from './pages/AdminDonations'
 import AdminDonationDetail from './pages/AdminDonationDetail'
 import AdminHeroDetail from './pages/AdminHeroDetail'
+import AdminHeroes from './pages/AdminHeroes'
 import RequireAdmin from './components/RequireAdmin'
 import AdminLayout from './components/AdminLayout'
 
@@ -50,6 +51,8 @@ export default function App() {
             <Route path="/admin/wishlist/:id" element={<AdminItemForm />} />
             <Route path="/admin/donations" element={<AdminDonations />} />
             <Route path="/admin/donations/:id" element={<AdminDonationDetail />} />
+            {/* Monthly gifts of the active heroes; ":id" is one hero's sign-up */}
+            <Route path="/admin/heroes" element={<AdminHeroes />} />
             <Route path="/admin/heroes/:id" element={<AdminHeroDetail />} />
           </Route>
         </Route>

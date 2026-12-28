@@ -14,7 +14,7 @@ export const BADGES = {
 const SEASON_SLUGS = ['bronze', 'silver', 'gold']
 
 // Whole months completed since startedAtIso, counted in Malaysia time.
-// Same rule as the "next transfer" date: if the start day doesn't exist in a
+// If the start day doesn't exist in a
 // month (e.g. the 31st), that month completes on its last day.
 // Before the start (or an unreadable date) → 0.
 export function monthsSince(startedAtIso, now = new Date()) {
