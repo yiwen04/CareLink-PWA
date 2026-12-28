@@ -78,9 +78,11 @@ export async function buildReportPdf(report: MonthlyReport, madeAt: string): Pro
   }
 
   y -= 16
-  write('Donations received by type', { size: 13, font: bold, color: BRAND }, 0)
+  write('Donations received through CareLink', { size: 13, font: bold, color: BRAND }, 0)
   for (const [key, label] of DONATION_LABELS) row(label, formatRM(report.donations[key]), null)
-  row('Total donations received', formatRM(report.donations_total), null, true)
+  row('Total received through CareLink', formatRM(report.donations_total), null, true)
+  y -= 6
+  write('Donations the home received outside CareLink are not included.', { size: 9, font: regular, color: MUTED })
 
   y -= 26
   write('Expenses by category', { size: 13, font: bold, color: BRAND }, 0)
@@ -100,7 +102,7 @@ export async function buildReportPdf(report: MonthlyReport, madeAt: string): Pro
   y -= 24
   const boxHeight = 54
   page.drawRectangle({ x: MARGIN, y: y - boxHeight, width: contentWidth, height: boxHeight, color: ACCENT })
-  page.drawText('Difference (donations received minus expenses)', {
+  page.drawText('Difference (CareLink donations minus expenses)', {
     x: MARGIN + 14, y: y - 20, size: 9.5, font: regular, color: MUTED,
   })
   page.drawText(formatSigned(report.difference), { x: MARGIN + 14, y: y - 42, size: 18, font: bold, color: BRAND })

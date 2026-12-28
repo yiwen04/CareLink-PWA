@@ -4,9 +4,9 @@ import { formatDifference } from '../utils/report'
 // The three main numbers of a month
 export default function ReportTotals({ report }) {
   const totals = [
-    { label: 'Donations received', value: formatRM(report.donations_total), cy: 'report-donations' },
+    { label: 'Donations received through CareLink', value: formatRM(report.donations_total), cy: 'report-donations' },
     { label: 'Expenses', value: formatRM(report.expenses_total), cy: 'report-expenses' },
-    { label: 'Difference', value: formatDifference(report.difference), cy: 'report-difference' },
+    { label: 'CareLink donations minus expenses', value: formatDifference(report.difference), cy: 'report-difference' },
   ]
 
   return (

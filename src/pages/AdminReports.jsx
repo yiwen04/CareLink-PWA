@@ -37,7 +37,7 @@ export default function AdminReports() {
       <h1 className="mt-1 font-display text-[34px] font-extrabold leading-[1.1] tracking-[-0.03em] text-brand lg:text-[40px]">
         Monthly report
       </h1>
-      <p className="mt-2 text-muted lg:text-[17px]">Donations received compared with confirmed expenses.</p>
+      <p className="mt-2 text-muted lg:text-[17px]">Donations received through CareLink compared with confirmed expenses.</p>
 
       <div className="mt-4 flex flex-col gap-4 md:flex-row md:items-end md:justify-between lg:mt-6">
         <ExpenseMonthPicker period={period} onChange={showMonth} />
@@ -84,6 +84,9 @@ export default function AdminReports() {
           </h2>
 
           <ReportTotals report={report} />
+          <p className="text-muted" data-cy="report-scope">
+            Donations the home received outside CareLink are not included.
+          </p>
 
           {reportWarnings(report).map(({ id, text }) => (
             <p key={id} className="rounded-xl bg-needed-bg px-4 py-3 text-needed-text" data-cy={`report-warning-${id}`}>
@@ -93,7 +96,7 @@ export default function AdminReports() {
 
           <div className="grid items-start gap-5 lg:grid-cols-2">
             <section className={CARD}>
-              <h3 className={SECTION_TITLE}>Donations by type</h3>
+              <h3 className={SECTION_TITLE}>CareLink donations by type</h3>
               <dl className="mt-2">
                 {DONATION_TYPES.map(({ id, label }) => (
                   <DetailRow key={id} label={label}>
