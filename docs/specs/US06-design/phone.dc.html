@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Main page, phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#36368C}a:hover{color:#2A2A6E}
+</style>
+</helmet>
+<div style="box-sizing: border-box; width: 390px; min-height: 1800px; font-family: Inter, sans-serif; color: #1B1B33; background: linear-gradient(160deg, #D6D0F7 0%, #ECE8FA 45%, #FFF3CF 100%)">
+
+<header style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px 8px 20px">
+<a href="#" style="display: flex; align-items: center; gap: 8px; text-decoration: none; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 24px; letter-spacing: -0.03em"><img src="/_blob/7c80b5d8fb6247c1fdeef0f5cf2ab80a" alt="" style="width: 40px; height: 40px; object-fit: contain"><span style="color: #2A2A6E">Care<span style="color: #AA8B0E">Link</span></span></a>
+<div style="display: flex">
+<a href="#" aria-label="Kids Heroes" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A2A6E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l4 6 5-8 5 8 4-6-2 12H5L3 6ZM5 21h14"/></svg></a>
+<a href="#" aria-label="Wishlist" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A2A6E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 3h2.5l2.7 12.4a2 2 0 0 0 2 1.6h9.6a2 2 0 0 0 2-1.6L22 7H5.4"/></svg></a>
+<button type="button" aria-label="Menu" style="width: 44px; height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2A2A6E" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+</div>
+</header>
+
+<main style="padding: 12px 20px 40px">
+<a href="#" aria-label="Announcement: Open day on Saturday, 16 January. Read more" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 8px 24px rgba(27,35,80,0.07); text-decoration: none; color: #1B1B33">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#36368C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 11l15-6v14L3 13v-2Z"/><path d="M7 14.5V18a2 2 0 0 0 4 0v-2"/><path d="M21.5 10.5v3"/></svg>
+<span style="flex: 1; font-size: 15px; line-height: 1.4"><strong style="display: block; font-weight: 600; color: #2A2A6E">Open day on Sat, 16 January</strong>Visit the home from 10 am.</span>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#36368C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M9 5l7 7-7 7"/></svg>
+</a>
+
+<h1 style="margin: 28px 0 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 42px; line-height: 1.02; letter-spacing: -0.04em; color: #2A2A6E">Help the home</h1>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.5">Give an item, give monthly, and see how every gift is used.</p>
+
+<section aria-label="Ways to help" style="position: relative; margin-top: 24px; border-radius: 26px; overflow: hidden; box-shadow: 0 8px 24px rgba(27,35,80,0.10); background: {{ look.bg }}">
+<sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}"><a href="#" style="position: relative; box-sizing: border-box; height: 292px; display: flex; flex-direction: column; align-items: stretch; padding: 20px; text-decoration: none; color: #FFFFFF">
+<span style="position: absolute; right: 18px; top: 18px; width: 100px; height: 100px; border-radius: 20px; background: #36368C; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="84" height="84" viewBox="0 0 300 300" fill="none"><path d="M112 64c0-34 76-34 76 0" stroke="#FACC15" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><rect x="52" y="64" width="196" height="186" rx="22" fill="#E8E4F6"/><path d="M52 100h196" stroke="#36368C" stroke-width="3"/><path d="M92 140h116c0 14-10 24-24 26-4 30-20 46-34 46s-30-16-34-46c-14-2-24-12-24-26Z" fill="#FFFFFF" stroke="#2A2A6E" stroke-width="4" stroke-linejoin="round"/><path d="M92 140v14M208 140v14" stroke="#FACC15" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span style="align-self: flex-start; padding: 5px 13px; border-radius: 999px; background: #FEE2E2; color: #991B1B; font-size: 14px; font-weight: 600">Wishlist: urgent</span>
+<span style="margin: 12px 112px 0 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 25px; line-height: 1.12; letter-spacing: -0.03em">Adult diapers</span>
+<span style="margin: 6px 112px 0 0; font-size: 15px; color: #DDD8EE">Daily Essentials</span>
+<span style="display: block; margin-top: auto"><span style="display: block; height: 9px; border-radius: 999px; background: #4A4A92"><span style="display: block; width: 30%; height: 9px; border-radius: 999px; background: #FACC15"></span></span><span style="margin-top: 8px; display: flex; justify-content: space-between; font-size: 15px"><span>12 / 40 pledged</span><span style="font-weight: 600; color: #FACC15">28 left</span></span></span>
+<span style="align-self: flex-start; margin-top: 16px; padding: 14px 24px; border-radius: 999px; background: #FACC15; color: #1B1B33; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 16px; line-height: 20px">See wishlist</span>
+</a></sc-if>
+<sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}"><a href="#" style="position: relative; box-sizing: border-box; height: 292px; display: flex; flex-direction: column; align-items: stretch; padding: 20px; text-decoration: none; color: #1B1B33">
+<span style="position: absolute; right: 18px; top: 18px; width: 100px; height: 100px; border-radius: 20px; background: #2A2A6E; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="84" height="84" viewBox="0 0 300 300" fill="none"><path d="M150 50a72 72 0 0 0-42 130c10 8 14 16 14 28h56c0-12 4-20 14-28A72 72 0 0 0 150 50Z" fill="#E8E4F6"/><path d="M130 206v-52l20 14 20-14v52" stroke="#36368C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M126 226h48M134 246h32" stroke="#FACC15" stroke-width="10" stroke-linecap="round"/></svg></span>
+<span style="align-self: flex-start; padding: 5px 13px; border-radius: 999px; background: #E8E4F6; color: #2A2A6E; font-size: 14px; font-weight: 600">Bill</span>
+<span style="margin: 12px 112px 0 0; font-family: 'Plus Jakarta Sans', sans-serif; color: #2A2A6E; font-weight: 700; font-size: 25px; line-height: 1.12; letter-spacing: -0.03em">Help pay the electricity bill</span>
+<span style="margin: 6px 112px 0 0; font-size: 15px; color: #54546E">Due 20 Jan 2027</span>
+<span style="display: block; margin-top: auto"><span style="display: block; height: 9px; border-radius: 999px; background: #DDD8EE"><span style="display: block; width: 40%; height: 9px; border-radius: 999px; background: #2A2A6E"></span></span><span style="margin-top: 8px; display: flex; justify-content: space-between; font-size: 15px"><span>RM 392 of RM 980</span><span style="font-weight: 600; color: #2A2A6E">RM 588 left</span></span></span>
+<span style="align-self: flex-start; margin-top: 16px; padding: 14px 24px; border-radius: 999px; background: #2A2A6E; color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 16px; line-height: 20px">Help pay</span>
+</a></sc-if>
+<sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}"><a href="#" style="position: relative; box-sizing: border-box; height: 292px; display: flex; flex-direction: column; align-items: stretch; padding: 20px; text-decoration: none; color: #1B1B33">
+<span style="position: absolute; right: 18px; top: 18px; width: 100px; height: 100px; border-radius: 20px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><img src="/_blob/c9573c03a020b941a52423f91302dd1c" alt="" style="width: 88px; height: 88px; object-fit: contain"></span>
+<span style="align-self: flex-start; padding: 5px 13px; border-radius: 999px; background: #FFFFFF; color: #2A2A6E; font-size: 14px; font-weight: 600">Kids Heroes</span>
+<span style="margin: 12px 112px 0 0; font-family: 'Plus Jakarta Sans', sans-serif; color: #2A2A6E; font-weight: 700; font-size: 25px; line-height: 1.12; letter-spacing: -0.03em">Give every month</span>
+<span style="margin: 6px 112px 0 0; font-size: 15px; color: #1B1B33">From RM30 a month</span>
+<span style="display: block; margin-top: auto"><span style="display: block; font-size: 15px; line-height: 1.45">Your monthly gift helps cover rent, salaries and utility bills.</span></span>
+<span style="align-self: flex-start; margin-top: 16px; padding: 14px 24px; border-radius: 999px; background: #2A2A6E; color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 16px; line-height: 20px">Give monthly</span>
+</a></sc-if>
+<div style="position: absolute; right: 8px; bottom: 22px; display: flex; align-items: center">
+<sc-for list="{{ dots }}" as="dot" hint-placeholder-count="3"><button type="button" onClick="{{ dot.go }}" aria-label="{{ dot.label }}" aria-current="{{ dot.on }}" style="width: 28px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer"><span style="display: block; margin: 0 auto; width: {{ dot.w }}; height: 8px; border-radius: 999px; background: {{ dot.bg }}"></span></button></sc-for>
+<button type="button" onClick="{{ toggle }}" aria-label="{{ toggleLabel }}" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: {{ look.on }}; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor" style="display: block; margin: 0 auto"><path d="{{ toggleIcon }}"/></svg></button>
+</div>
+</section>
+
+<section style="margin-top: 36px">
+<h2 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.02em; color: #2A2A6E">Activities at the home</h2>
+<article style="margin-top: 12px">
+<div data-picture-slot style="width: 100%; height: 220px; border-radius: 24px; background: #CFC8EE; color: #2A2A6E; display: flex; align-items: center; justify-content: center; font-size: 15px">Activity photo</div>
+<p style="margin: 10px 0 0; font-size: 17px; font-weight: 600; line-height: 1.4">Painting morning in the activity room</p>
+<p style="margin: 2px 0 0; font-size: 14px; color: #54546E">28 Dec 2026</p>
+</article>
+<div style="margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<article>
+<div data-picture-slot style="width: 100%; height: 150px; border-radius: 20px; background: #DAD4F2; color: #2A2A6E; display: flex; align-items: center; justify-content: center; font-size: 15px">Activity photo</div>
+<p style="margin: 8px 0 0; font-size: 15px; font-weight: 600; line-height: 1.35">Donated rice arrived</p>
+<p style="margin: 2px 0 0; font-size: 14px; color: #54546E">26 Dec 2026</p>
+</article>
+<article>
+<div data-picture-slot style="width: 100%; height: 150px; border-radius: 20px; background: #F6E7B4; color: #2A2A6E; display: flex; align-items: center; justify-content: center; font-size: 15px">Activity photo</div>
+<p style="margin: 8px 0 0; font-size: 15px; font-weight: 600; line-height: 1.35">Weekly physiotherapy</p>
+<p style="margin: 2px 0 0; font-size: 14px; color: #54546E">23 Dec 2026</p>
+</article>
+</div>
+<a href="#" style="display: inline-block; padding: 14px 0; font-weight: 600; font-size: 16px; text-decoration: none">See all updates</a>
+</section>
+
+<section style="margin-top: 20px; padding: 22px 20px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 16px 40px rgba(27,35,80,0.10)">
+<h2 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -0.02em; color: #2A2A6E">Where the money went</h2>
+<p style="margin: 4px 0 0; font-size: 15px; color: #54546E">December 2026, posted by the home</p>
+<svg role="img" aria-label="Donut chart of expenses, total RM 8,420. The list below gives every amount." width="200" height="200" viewBox="0 0 200 200" style="display: block; margin: 18px auto 0"><g transform="rotate(-90 100 100)" fill="none" stroke-width="24"><circle cx="100" cy="100" r="86" pathLength="100" stroke="#36368C" stroke-dasharray="49.3 100"/><circle cx="100" cy="100" r="86" pathLength="100" stroke="#FACC15" stroke-dasharray="21.5 100" stroke-dashoffset="-49.9"/><circle cx="100" cy="100" r="86" pathLength="100" stroke="#8B7FD6" stroke-dasharray="11 100" stroke-dashoffset="-72"/><circle cx="100" cy="100" r="86" pathLength="100" stroke="#2F9C95" stroke-dasharray="8.4 100" stroke-dashoffset="-83.6"/><circle cx="100" cy="100" r="86" pathLength="100" stroke="#E08A4F" stroke-dasharray="3.4 100" stroke-dashoffset="-92.6"/><circle cx="100" cy="100" r="86" pathLength="100" stroke="#C96A9B" stroke-dasharray="1.6 100" stroke-dashoffset="-96.6"/><circle cx="100" cy="100" r="86" pathLength="100" stroke="#8A8AA3" stroke-dasharray="0.7 100" stroke-dashoffset="-98.8"/></g><text x="100" y="90" text-anchor="middle" font-size="14" fill="#54546E">Total</text><text x="100" y="112" text-anchor="middle" font-size="20" font-weight="800" fill="#2A2A6E" font-family="'Plus Jakarta Sans', sans-serif">RM 8,420</text></svg>
+<ul style="margin: 20px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+<sc-for list="{{ costs }}" as="c" hint-placeholder-count="7"><li style="display: flex; align-items: center; gap: 10px"><span style="flex: none; width: 14px; height: 14px; border-radius: 4px; background: {{ c.color }}"></span><span style="flex: 1">{{ c.name }}</span><span style="font-weight: 600">{{ c.amount }}</span><span style="width: 40px; text-align: right; color: #54546E">{{ c.share }}</span></li></sc-for>
+</ul>
+</section>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1800}}'>
+class Component extends DCLogic {
+state = { i: 0, paused: false };
+componentDidMount() {
+this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+if (this.mq.matches) this.setState({ paused: true });
+this.onMq = () => { if (this.mq.matches) this.setState({ paused: true }); };
+this.mq.addEventListener('change', this.onMq);
+this.timer = setInterval(() => { if (!this.state.paused) this.setState((s) => ({ i: (s.i + 1) % 3 })); }, 6000);
+}
+componentWillUnmount() { clearInterval(this.timer); this.mq.removeEventListener('change', this.onMq); }
+renderVals() {
+const slides = [{ name: 'the wishlist' }, { name: 'the electricity bill' }, { name: 'Kids Heroes' }];
+const { i, paused } = this.state;
+const look = [
+{ bg: '#2A2A6E', on: '#FACC15', off: '#DDD8EE' },
+{ bg: '#FFFFFF', on: '#2A2A6E', off: '#8A86AE' },
+{ bg: '#FACC15', on: '#2A2A6E', off: '#7A6A2C' }
+][i];
+return { look, s0: i === 0, s1: i === 1, s2: i === 2,
+dots: slides.map((s, n) => ({ label: 'Show ' + s.name, on: n === i ? 'true' : 'false', w: n === i ? '20px' : '8px', bg: n === i ? look.on : look.off, go: () => this.setState({ i: n }) })),
+toggle: () => this.setState({ paused: !paused }),
+toggleLabel: paused ? 'Play the banner' : 'Pause the banner',
+toggleIcon: paused ? 'M5 3l10 6-10 6V3Z' : 'M4 3h3.5v12H4zM10.500 3H14v12h-3.500z',
+costs: [
+{ name: 'Rent & Salaries', amount: 'RM 4,200', share: '50%', color: '#36368C' },
+{ name: 'Groceries', amount: 'RM 1,860', share: '22%', color: '#FACC15' },
+{ name: 'Utilities', amount: 'RM 980', share: '12%', color: '#8B7FD6' },
+{ name: 'Therapy & Medical', amount: 'RM 760', share: '9%', color: '#2F9C95' },
+{ name: 'Maintenance', amount: 'RM 340', share: '4%', color: '#E08A4F' },
+{ name: 'Education', amount: 'RM 180', share: '2%', color: '#C96A9B' },
+{ name: 'Others', amount: 'RM 100', share: '1%', color: '#8A8AA3' }
+] };
+}
+}
+</script>
+</body>
+</html>

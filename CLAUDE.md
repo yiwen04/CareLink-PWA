@@ -95,7 +95,7 @@ Shell: Windows PowerShell — give PowerShell commands, not bash.
 
 ## Working style
 
-- Explain new concepts in beginner-friendly terms, one step at a time.
+- Explain new concepts in beginner-friendly terms.
 - Ask before adding a new dependency (Vitest, Cypress, Tailwind and
   vite-plugin-pwa are already approved).
 - Make small, focused commits with clear messages.
@@ -104,7 +104,12 @@ Shell: Windows PowerShell — give PowerShell commands, not bash.
 
 - Stories are planned in the CareLink project on claude.ai. Each one has a spec
   in `docs/specs/USxx.md`. The spec is the source of truth for scope.
-- `/build-story USxx` builds a spec step by step. `/wrap-up USxx` closes it.
+- `/build-story USxx` builds a spec in one go. `/wrap-up USxx` closes it.
+- **Check with me only on risky things; do the rest in one go** (Yi Wen, 29 Dec
+  2026). Risky: the live Supabase project, access rules, login, personal data,
+  deleting data, how money is worked out, sending real emails, new packages or
+  services, and choices the spec leaves open. For anything else, decide, carry
+  on, and list it at the end.
 - Do not change the scope here. If the spec is wrong or unclear, stop and ask.
 - Do not commit, push or merge. Suggest the message and commands instead.
 - **When a user story is done, the product backlog and sprint plan must be

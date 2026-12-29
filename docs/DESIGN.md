@@ -45,7 +45,8 @@ Text must be at least 4.5:1 on its background (3:1 for large text).
 | `font-display` | Plus Jakarta Sans (600, 700, 800) | Titles, section titles, buttons, large amounts |
 | `font-sans` (default) | Inter (400, 500, 600) | Everything else |
 
-- **Nothing smaller than 14px** (`text-sm`). No `text-xs`.
+- **Nothing smaller than 14px** (`text-sm`). No `text-xs`, except the labels and
+  counts in the admin phone menu (12px).
 - **Normal case.** No spaced capitals in titles or buttons.
 
 | Text | Phone | Computer | How |
@@ -88,10 +89,14 @@ their own side padding.
 Set once in [`AdminLayout.jsx`](../src/components/AdminLayout.jsx).
 
 - **Computer:** a navy sidebar with the menu, the waiting count and Log out.
-- **Phone and tablet:** a navy top bar with Log out, and a floating navy pill at
-  the bottom. The current tab is white.
+- **Phone and tablet:** a navy top bar with Log out, and a floating navy bar at
+  the bottom. The current tab is white. Each tab is an icon above a 12px label,
+  with its count on the corner of the icon, so five tabs fit at 375px.
+- **Overview** (`/admin/overview`) is the first page after login: one navy box for
+  the main number, small white cards, then the graphs.
 - Both menus read the same `tabs` array. **A new admin page needs one new entry
-  there**, with a `shortLabel` if the name is long.
+  there**, with an `Icon`, and a `shortLabel` if the name is long. Five is the most
+  that fits on a phone.
 
 ## 6. Surfaces
 
@@ -118,7 +123,7 @@ Set once in [`AdminLayout.jsx`](../src/components/AdminLayout.jsx).
 | **Danger button** | Same shape, `bg-urgent-text text-white`. To open the question first: `border-2 border-urgent-text text-urgent-text` |
 | **Button on navy** | `bg-highlight text-ink`. Add `focus-visible:outline-white` |
 | **Pill** | `rounded-full px-3 py-1 text-sm font-semibold` plus the pill colours. Use words, with ✓ or ! in front, never colour alone |
-| **Progress bar** | Track `h-2 rounded-full bg-line`, fill `bg-primary`. On navy: `bg-white/15` and `bg-highlight` |
+| **Progress bar** | Track `h-2 rounded-full bg-line`, fill `bg-primary`. On navy: `bg-white/15` and `bg-highlight`. Admin: `<ProgressBar />` with `progressTo()` |
 | **Input** | At least 52px high, `rounded-2xl border border-muted/70 bg-white px-4 focus:border-primary focus:ring-1 focus:ring-primary`. Red border on error. Wrap it in `<FormField />` |
 | **Date** | `<DateField />`, never `<input type="date">` on its own. Always shows DD/MM/YYYY, gives YYYY-MM-DD. The form's check must refuse text that is not a date |
 | **Item offer** | A donor sends the item (US13). "Item" pill on `bg-accent`, "! Past expected date" in `needed` colours. Say Received, never Confirmed, and show no amount |
