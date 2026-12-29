@@ -1,16 +1,73 @@
-# React + Vite
+# CareLink PWA
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A web app for a special children's care home in Johor Bahru, Malaysia. Donors see what the home needs, give without messaging the staff, and can see how the money is used. Admins check every donation.
 
-Currently, two official plugins are available:
+**Live app:** https://carelink-pwa.vercel.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+University project by team G8 BuggOFF, Universiti Teknologi Malaysia (UTM), for Pertubuhan Kebajikan dan Penjagaan Kanak-Kanak Kurang Upaya Negeri Johor.
 
-## React Compiler
+## What it does
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**Donors**
+- See the live wishlist, and pledge money or offer to send an item
+- Give monthly as a Kids Hero and earn badges
+- Log in with an email code to see past donations and download e-receipts
 
-## Expanding the ESLint configuration
+**Admins**
+- Check and confirm donations, with AI reading the transfer slips
+- Track monthly Kids Heroes payments
+- Upload expense receipts, with AI filling in the details
+- See an overview, and download a monthly report as a PDF
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The app can be installed on a phone or computer from the browser.
+
+## Built with
+
+React, Vite and Tailwind CSS, Supabase (database, login, file storage, Edge Functions), Gemini (reading slips and receipts), Brevo (emails) and Vercel (hosting).
+
+## Run it on your computer
+
+You need Git and Node.js (LTS version). The commands are for Windows PowerShell.
+
+```powershell
+git clone https://github.com/yiwen04/CareLink-PWA.git
+cd CareLink-PWA
+npm install
+Copy-Item .env.example .env
+```
+
+Open `.env` and add the Supabase URL and publishable key. Ask Yi Wen for them privately. Then:
+
+```powershell
+npm run dev
+```
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Runs the app while you work on it |
+| `npm run lint` | Checks the code style |
+| `npm run test` | Runs the automated tests |
+| `npm run build` | Makes the version that goes live |
+| `npm run preview` | Runs the built version. Use this to test installing the app |
+
+`npm run dev` uses the live Supabase project, so use fake data only.
+
+## Rules
+
+- Never push to `main`. Use a branch and a pull request.
+- Lint, tests and build must pass before a commit.
+- Never commit `.env` or any secret key.
+- Database changes go in `supabase/migrations/`, with access rules in the same file.
+- No real children's names or photos, and no real donor details, in the code or tests.
+
+The full rules are in [CLAUDE.md](CLAUDE.md).
+
+## Where things are
+
+| Folder or file | What is in it |
+|---|---|
+| `src/` | The app |
+| `supabase/` | Database migrations and Edge Functions |
+| `docs/specs/` | One spec for each story since Sprint 3, with its test results |
+| `docs/tests/` | AI accuracy results |
+| `docs/DESIGN.md` | Colours, fonts and layout rules |
