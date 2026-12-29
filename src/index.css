@@ -21,6 +21,21 @@
   --color-needed-bg: #FEF3C7;
   --color-needed-text: #92400E;
 
+  /* Expense categories in the donut: always the same colour (ExpenseDonut) */
+  --color-cat-rent: #36368C;
+  --color-cat-groceries: #FACC15;
+  --color-cat-utilities: #8B7FD6;
+  --color-cat-therapy: #2F9C95;
+  --color-cat-maintenance: #E08A4F;
+  --color-cat-education: #C96A9B;
+  --color-cat-others: #8A8AA3;
+
+  /* Kids Heroes month statuses in the bars (HeroMonthBars) */
+  --color-hero-paid: #36368C;
+  --color-hero-pending: #FACC15;
+  --color-hero-not-paid: #C3B9EA;
+  --color-hero-missed: #B4443F;
+
   --animate-slide-up: slide-up 0.25s ease-out;
 
   @keyframes slide-up {

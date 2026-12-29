@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import {
+  categoryTotals,
   confirmedTotal,
+  donutArcs,
   expenseError,
   expenseMonths,
   expenseReceiptPath,
   hasTypedValues,
   isOldDate,
   nextMonth,
+  percentText,
   readExpenseMonth,
   sameVendor,
   toFormValues,
@@ -136,5 +139,70 @@ describe('other helpers', () => {
     expect(expenseError('CL011')).toMatch(/locked/)
     expect(expenseError('toString')).toMatch(/connection/)
     expect(expenseError(undefined, 'Other')).toBe('Other')
+  })
+})
+
+describe('categoryTotals', () => {
+  const row = (category, total, status = 'confirmed') => ({ category, total, status })
+
+  it('groups confirmed expenses, biggest first, and ignores drafts', () => {
+    const rows = [
+      row('Groceries', 10),
+      row('Utilities', '60.00'),
+      row('Groceries', '30.00'),
+      row('Education', 500, 'draft'),
+      row(null, null, 'draft'),
+    ]
+    expect(categoryTotals(rows)).toEqual([
+      { category: 'Utilities', total: 60, percent: 60 },
+      { category: 'Groceries', total: 40, percent: 40 },
+    ])
+  })
+
+  it('is exact to the cent and matches confirmedTotal', () => {
+    const rows = [row('Groceries', 0.1), row('Groceries', '0.20'), row('Others', 1.15), row('Utilities', '99999.99')]
+    const slices = categoryTotals(rows)
+    expect(slices.find((s) => s.category === 'Groceries').total).toBe(0.3)
+    const cents = slices.reduce((sum, s) => sum + Math.round(s.total * 100), 0)
+    expect(cents / 100).toBe(confirmedTotal(rows))
+  })
+
+  it('gives a single category 100%', () => {
+    expect(categoryTotals([row('Others', 12.5)])).toEqual([{ category: 'Others', total: 12.5, percent: 100 }])
+  })
+
+  it('is empty without confirmed expenses', () => {
+    expect(categoryTotals([])).toEqual([])
+    expect(categoryTotals([row('Groceries', 20, 'draft')])).toEqual([])
+  })
+})
+
+describe('percentText', () => {
+  it('rounds, but never to 0%, or to 100% next to other categories', () => {
+    expect(percentText(42.4)).toBe('42%')
+    expect(percentText(0.99)).toBe('<1%')
+    expect(percentText(1)).toBe('1%')
+    expect(percentText(99.4)).toBe('99%')
+    expect(percentText(99.5)).toBe('>99%')
+    expect(percentText(100)).toBe('100%')
+  })
+})
+
+describe('donutArcs', () => {
+  const arcs = (...percents) => donutArcs(percents.map((percent, i) => ({ category: `c${i}`, percent })), 2.5)
+
+  it('keeps the real sizes when every slice is big enough', () => {
+    expect(arcs(75, 25)).toEqual([
+      { category: 'c0', start: 0, size: 75 },
+      { category: 'c1', start: 75, size: 25 },
+    ])
+    expect(arcs(100)).toEqual([{ category: 'c0', start: 0, size: 100 }])
+  })
+
+  it('draws tiny slices at the minimum and still fills the ring', () => {
+    // 2.51 only falls under the minimum after making room for the others
+    const drawn = arcs(97.47, 2.51, 0.01, 0.01)
+    expect(drawn.slice(1).map((a) => a.size)).toEqual([2.5, 2.5, 2.5])
+    expect(drawn.reduce((sum, a) => sum + a.size, 0)).toBeCloseTo(100)
   })
 })

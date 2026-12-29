@@ -28,6 +28,13 @@ export function countByStatus(rows) {
   return Object.fromEntries(MONTH_FILTERS.map(({ id }) => [id, filterRows(rows, id).length]))
 }
 
+// For the bars: the months that have heroes, oldest first, and the most heroes in one
+// month (= the full width). months: [{ period, counts }], counts from countByStatus().
+export function monthBars(months) {
+  const bars = months.filter((m) => m.counts.all > 0).sort((a, b) => a.period.localeCompare(b.period))
+  return { bars, most: Math.max(0, ...bars.map((m) => m.counts.all)) }
+}
+
 export function filterRows(rows, filter) {
   return filter === 'all' ? rows : rows.filter((row) => row.month_status === filter)
 }
