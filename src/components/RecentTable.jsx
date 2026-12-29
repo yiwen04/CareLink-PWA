@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom'
 import { formatDate, formatRM, pledgeAmount } from '../utils/format'
 import { receiptOf, recentDate, recentLink, recentStatusLabel } from '../utils/recentDonations'
 import AdminTable from './AdminTable'
+import { isItemPledge } from '../utils/delivery'
+import OfferChips from './OfferChips'
 import ReceiptChip from './ReceiptChip'
 
 const COLUMNS = [
@@ -23,7 +25,8 @@ export default function RecentTable({ rows }) {
         const isHero = row.kind === 'hero'
         const receipt = receiptOf(row)
         const item = row.wishlist_items
-        const amount = isHero ? row.amount : pledgeAmount(row.qty, item?.unit_price)
+        const isItem = isItemPledge(row) // goods: no amount and never a receipt
+        const amount = isHero ? row.amount : isItem ? null : pledgeAmount(row.qty, item?.unit_price)
         return (
           <tr key={row.key} data-cy="recent-table-row">
             <th scope="row" className="font-semibold wrap-anywhere">
@@ -35,9 +38,9 @@ export default function RecentTable({ rows }) {
               {amount != null ? formatRM(amount) : '—'}
               {isHero && <p className="mt-0.5 text-sm font-normal text-muted">/ month</p>}
             </td>
-            <td>{recentStatusLabel(row.status)}</td>
+            <td>{recentStatusLabel(row)}</td>
             <td>
-              <ReceiptChip receipt={receipt} />
+              {isItem ? <OfferChips pledge={row} /> : <ReceiptChip receipt={receipt} />}
               {receipt && <p className="mt-1 whitespace-nowrap text-sm text-muted">{receipt.receipt_no}</p>}
             </td>
             <td className="whitespace-nowrap text-muted">

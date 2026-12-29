@@ -23,6 +23,7 @@ export function usePledge(id) {
         .from('pledges')
         .select(
           'id, donor_name, donor_email, donor_phone, qty, status, receipt_path, allow_general_fund, wishlist_item_id, created_at, ' +
+            'pledge_type, delivery_method, expected_date, ' +
             'wishlist_items(name, unit_price, pledged_qty, target_qty)'
         )
         .eq('id', id)

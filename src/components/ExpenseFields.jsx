@@ -1,3 +1,4 @@
+import DateField from './DateField'
 import FormField from './FormField'
 import { CATEGORIES, isOldDate, NOTE_MAX, OLDEST_DATE, VENDOR_MAX } from '../utils/expense'
 import { todayInKL } from '../utils/slip'
@@ -28,8 +29,9 @@ export default function ExpenseFields({ values, errors, fromAi, onChange }) {
       </FormField>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <FormField
+        <DateField
           id="expense-expense_date"
+          name="expense_date"
           label="Receipt date"
           hint={
             isOldDate(values.expense_date, today)
@@ -37,9 +39,13 @@ export default function ExpenseFields({ values, errors, fromAi, onChange }) {
               : hint('expense_date')
           }
           error={errors.expense_date}
-        >
-          <input {...input('expense_date')} type="date" min={OLDEST_DATE} max={today} />
-        </FormField>
+          value={values.expense_date}
+          onChange={(date) => onChange('expense_date', date)}
+          min={OLDEST_DATE}
+          max={today}
+          fromAi={fromAi.includes('expense_date')}
+          dataCy="expense-expense_date"
+        />
         <FormField id="expense-total" label="Total (RM)" hint={hint('total')} error={errors.total}>
           <input {...input('total')} inputMode="decimal" placeholder="0.00" />
         </FormField>

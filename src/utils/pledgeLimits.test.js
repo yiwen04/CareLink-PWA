@@ -115,3 +115,11 @@ describe('progressLabel', () => {
     expect(progressLabel(6, 5)).toBe('6 / 5 pledged')
   })
 })
+
+describe('item offers', () => {
+  it('are never stale, however old: they have no receipt', () => {
+    const old = { status: 'pending', receipt_path: null, created_at: '2026-01-01T00:00:00Z' }
+    expect(isStale({ ...old, pledge_type: 'item' })).toBe(false)
+    expect(isStale({ ...old, pledge_type: 'money' })).toBe(true)
+  })
+})

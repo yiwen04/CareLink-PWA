@@ -52,9 +52,14 @@ describe('mergeRecent', () => {
 
 describe('recentStatusLabel', () => {
   it('shows friendly words, and an unknown status as it is', () => {
-    expect(recentStatusLabel('redirected')).toBe('General Fund')
-    expect(recentStatusLabel('active')).toBe('Active')
-    expect(recentStatusLabel('new-status')).toBe('new-status')
+    expect(recentStatusLabel({ status: 'redirected' })).toBe('General Fund')
+    expect(recentStatusLabel({ status: 'active' })).toBe('Active')
+    expect(recentStatusLabel({ status: 'new-status' })).toBe('new-status')
+  })
+
+  it('says Received for items, Confirmed for money', () => {
+    expect(recentStatusLabel({ status: 'confirmed', pledge_type: 'item' })).toBe('Received')
+    expect(recentStatusLabel({ status: 'confirmed', pledge_type: 'money' })).toBe('Confirmed')
   })
 })
 

@@ -90,9 +90,9 @@ describe('subscriptionAmount', () => {
 
 describe('isEligible', () => {
   it('keeps the rules for pledges and sign-ups', () => {
-    expect(isEligible('pledge', 'confirmed')).toBe(true)
-    expect(isEligible('pledge', 'redirected')).toBe(true)
-    expect(isEligible('pledge', 'pending')).toBe(false)
+    expect(isEligible('pledge', 'confirmed', 'money')).toBe(true)
+    expect(isEligible('pledge', 'redirected', 'money')).toBe(true)
+    expect(isEligible('pledge', 'pending', 'money')).toBe(false)
     expect(isEligible('subscription', 'active')).toBe(true)
     expect(isEligible('subscription', 'failed')).toBe(false)
   })
@@ -102,6 +102,15 @@ describe('isEligible', () => {
     expect(isEligible('hero_payment', 'paid', 'admin')).toBe(true)
     expect(isEligible('hero_payment', 'pending', 'donor')).toBe(false)
     expect(isEligible('hero_payment', 'rejected', 'donor')).toBe(false)
+  })
+
+  it('never gives a receipt for donated items', () => {
+    for (const status of ['pending', 'confirmed', 'redirected', 'rejected']) {
+      expect(isEligible('pledge', status, 'item')).toBe(false)
+    }
+    expect(isEligible('pledge', 'confirmed', undefined)).toBe(false) // type not loaded: refuse
+    expect(notEligibleMessage('pledge', 'confirmed', 'item')).toMatch(/no money was received/)
+    expect(notEligibleMessage('pledge', 'pending', 'money')).toMatch(/this pledge is pending/)
   })
 
   it('never gives the sign-up month a second receipt', () => {

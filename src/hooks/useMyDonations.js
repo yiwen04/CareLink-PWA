@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase'
 import { openReceiptPdf } from '../lib/receipts'
 
 // The logged-in donor's pledges, Kids Heroes subscriptions and monthly gifts.
-// get_my_donations() (latest version: migration 20261228140000_hero_payments.sql) returns only
+// get_my_donations() (latest version: migration 20261229120000_item_donations.sql) returns only
 // rows whose donor_email matches the VERIFIED login email, with safe fields only.
 //
 // userId: the logged-in user's id, or null (then nothing is loaded).

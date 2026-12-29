@@ -49,9 +49,10 @@ export function confirmCheck(availability, qty) {
   return { known: true, needed, confirmed, exceeds: confirmed + qty > needed }
 }
 
-// Pending, no receipt, older than STALE_DAYS
+// Pending, no receipt, older than STALE_DAYS. Never an item offer (US13): those have no
+// receipt, and are late only after their expected date (isPastExpected in delivery.js).
 export function isStale(pledge, now = Date.now()) {
-  if (pledge.status !== 'pending' || pledge.receipt_path) return false
+  if (pledge.status !== 'pending' || pledge.receipt_path || pledge.pledge_type === 'item') return false
   const ageMs = now - new Date(pledge.created_at).getTime()
   return ageMs > STALE_DAYS * 24 * 60 * 60 * 1000
 }

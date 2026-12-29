@@ -1,7 +1,9 @@
 // Pure helpers for the donor's "My donations" page (US07).
 // The rows come from the get_my_donations() database function:
 // { kind: 'pledge' | 'subscription' | 'hero_payment', id, title, qty, amount, status,
-//   created_at, started_at, receipt_no, receipt_pdf_path }
+//   created_at, started_at, receipt_no, receipt_pdf_path,
+//   pledge_type, delivery_method, expected_date }  (the last three: pledges only)
+import { isItemPledge } from './delivery'
 import { getHeroBadges } from './heroBadges'
 
 // Chip text and colour for each status. tone matches the pill colours
@@ -12,6 +14,12 @@ const CHIPS = {
     confirmed: { label: 'Confirmed', tone: 'good' },
     rejected: { label: 'Not received', tone: 'bad' },
     redirected: { label: 'Moved to General Fund', tone: 'info' },
+  },
+  // A pledge where the donor sends the item itself (US13)
+  item: {
+    pending: { label: 'Waiting for item', tone: 'pending' },
+    confirmed: { label: 'Received', tone: 'good' },
+    rejected: { label: 'Not received', tone: 'bad' },
   },
   subscription: {
     pending: { label: 'Waiting for verification', tone: 'pending' },
@@ -27,8 +35,9 @@ const CHIPS = {
 }
 
 // { label, tone } for a row's status chip. Unknown status → show it as pending.
-export function statusChip(kind, status) {
-  return CHIPS[kind]?.[status] ?? CHIPS.pledge.pending
+export function statusChip(row) {
+  const kind = isItemPledge(row) ? 'item' : row.kind
+  return CHIPS[kind]?.[row.status] ?? CHIPS.pledge.pending
 }
 
 // "2 × Rice 10kg" for pledges, the tier name or "Kids Heroes – January 2027" for Kids Heroes
@@ -40,9 +49,10 @@ export function donationTitle(row) {
 // What to show about the e-receipt:
 //   'download' → a receipt PDF exists
 //   'soon'     → confirmed / active / paid, but the receipt isn't made yet
-//   'none'     → nothing (pending, rejected, failed…)
+//   'none'     → nothing (pending, rejected, failed…, and always for goods)
 // Redirected pledges also get a receipt (US04) once it exists, but no "soon" text.
 export function receiptState(row) {
+  if (isItemPledge(row)) return 'none'
   if (row.receipt_pdf_path) return 'download'
   if (['confirmed', 'active', 'paid'].includes(row.status)) return 'soon'
   return 'none'

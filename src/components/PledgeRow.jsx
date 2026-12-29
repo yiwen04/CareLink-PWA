@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import { formatDate, formatRM, pledgeAmount } from '../utils/format'
 import { isStale } from '../utils/pledgeLimits'
+import { deliveryLabel, isItemPledge } from '../utils/delivery'
+import OfferChips from './OfferChips'
 import PledgeNotes from './PledgeNotes'
 import SlipChip from './SlipChip'
 
@@ -10,7 +12,8 @@ import SlipChip from './SlipChip'
 // availability: this item's totals (or undefined if unknown).
 export default function PledgeRow({ pledge, availability }) {
   const item = pledge.wishlist_items // the embedded wish list item
-  const amount = pledgeAmount(pledge.qty, item?.unit_price)
+  const isItem = isItemPledge(pledge) // goods: no amount and no slip
+  const amount = isItem ? null : pledgeAmount(pledge.qty, item?.unit_price)
   const stale = isStale(pledge)
 
   return (
@@ -28,9 +31,14 @@ export default function PledgeRow({ pledge, availability }) {
       <p className="mt-0.5 text-[15px] text-muted">
         {item?.name ?? 'Unknown item'} × {pledge.qty}
       </p>
+      {isItem && (
+        <p className="mt-0.5 text-[15px] text-muted" data-cy="offer-expected">
+          {deliveryLabel(pledge.delivery_method)}, expected {formatDate(pledge.expected_date)}
+        </p>
+      )}
       <PledgeNotes pledge={pledge} availability={availability} />
-      <div className="mt-3 flex items-center gap-2">
-        <SlipChip row={pledge} expected={amount} />
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {isItem ? <OfferChips pledge={pledge} /> : <SlipChip row={pledge} expected={amount} />}
         {stale && (
           <span className="rounded-full bg-urgent-bg px-3 py-1 text-sm font-semibold text-urgent-text" data-cy="pledge-stale">
             Stale

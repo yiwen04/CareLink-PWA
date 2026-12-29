@@ -90,7 +90,14 @@ describe('toItemRow', () => {
       unit_price: null,
       urgency: 'medium',
       item_type: 'Food',
+      accepts_physical: false,
     })
+  })
+
+  it('accepts goods only when the box is ticked', () => {
+    expect(toItemRow({ ...good, accepts_physical: true }).accepts_physical).toBe(true)
+    expect(toItemRow({ ...good, accepts_physical: false }).accepts_physical).toBe(false)
+    expect(toItemRow(good).accepts_physical).toBe(false)
   })
 
   it('turns the price into a number', () => {

@@ -120,6 +120,8 @@ Set once in [`AdminLayout.jsx`](../src/components/AdminLayout.jsx).
 | **Pill** | `rounded-full px-3 py-1 text-sm font-semibold` plus the pill colours. Use words, with ✓ or ! in front, never colour alone |
 | **Progress bar** | Track `h-2 rounded-full bg-line`, fill `bg-primary`. On navy: `bg-white/15` and `bg-highlight` |
 | **Input** | At least 52px high, `rounded-2xl border border-muted/70 bg-white px-4 focus:border-primary focus:ring-1 focus:ring-primary`. Red border on error. Wrap it in `<FormField />` |
+| **Date** | `<DateField />`, never `<input type="date">` on its own. Always shows DD/MM/YYYY, gives YYYY-MM-DD. The form's check must refuse text that is not a date |
+| **Item offer** | A donor sends the item (US13). "Item" pill on `bg-accent`, "! Past expected date" in `needed` colours. Say Received, never Confirmed, and show no amount |
 | **Item drawing** | `<ItemArt type />`, or `variant="small"` in tiles. No emoji for item types on donor pages |
 | **Badge** | `<HeroBadge slug />`. Add `onDark` on navy |
 

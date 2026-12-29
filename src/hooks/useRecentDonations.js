@@ -11,7 +11,7 @@ function fetchRecent() {
   return Promise.all([
     supabase
       .from('pledges')
-      .select(`id, donor_name, donor_email, qty, status, created_at, wishlist_items(name, unit_price), ${RECEIPT_EMBED}`)
+      .select(`id, donor_name, donor_email, qty, status, pledge_type, created_at, wishlist_items(name, unit_price), ${RECEIPT_EMBED}`)
       .in('status', ['confirmed', 'redirected'])
       .order('created_at', { ascending: false })
       .limit(LIMIT),

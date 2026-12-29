@@ -14,6 +14,7 @@ function fetchPendingPledges() {
       .select(
         'id, donor_name, donor_email, qty, status, receipt_path, allow_general_fund, wishlist_item_id, created_at, ' +
           'slip_read_status, slip_amount, ' +
+          'pledge_type, delivery_method, expected_date, ' +
           'wishlist_items(name, unit_price)'
       )
       .eq('status', 'pending')

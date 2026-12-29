@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import DateField from './DateField'
 import FormField from './FormField'
 import { SLIP_TEXT_MAX, todayInKL, validateSlipEdit } from '../utils/slip'
 
@@ -18,6 +19,11 @@ export default function SlipEditForm({ slip, saving, onSave, onCancel }) {
 
   function update(e) {
     setValues({ ...values, [e.target.name]: e.target.value })
+  }
+
+  function updateDate(date) {
+    setValues({ ...values, date })
+    setErrors({ ...errors, date: undefined })
   }
 
   async function submit(e) {
@@ -45,19 +51,16 @@ export default function SlipEditForm({ slip, saving, onSave, onCancel }) {
           data-cy="slip-edit-amount"
         />
       </FormField>
-      <FormField id="slip-date" label="Transfer date" error={errors.date}>
-        <input
-          id="slip-date"
-          name="date"
-          type="date"
-          max={today}
-          value={values.date}
-          onChange={update}
-          aria-describedby="slip-date-msg"
-          className={inputClass}
-          data-cy="slip-edit-date"
-        />
-      </FormField>
+      <DateField
+        id="slip-date"
+        name="date"
+        label="Transfer date"
+        error={errors.date}
+        value={values.date}
+        onChange={updateDate}
+        max={today}
+        dataCy="slip-edit-date"
+      />
       <FormField id="slip-reference" label="Reference" error={errors.reference}>
         <input
           id="slip-reference"

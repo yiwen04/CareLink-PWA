@@ -43,14 +43,19 @@ export const ELIGIBLE: Record<SourceType, readonly string[]> = {
   hero_payment: ['paid'],
 }
 
-// paymentSource: hero_payments.source, only for a monthly gift. The sign-up
-// month already has the e-receipt made at activation, so it never gets a second.
-export function isEligible(type: SourceType, status: string, paymentSource?: string): boolean {
-  if (type === 'hero_payment' && paymentSource === 'signup') return false
+// kind: for a monthly gift its hero_payments.source, for a pledge its pledge_type.
+// - The sign-up month already has the e-receipt made at activation, so never a second.
+// - Goods (US13) never get one: a receipt states ringgit and no money was received.
+export function isEligible(type: SourceType, status: string, kind?: string): boolean {
+  if (type === 'hero_payment' && kind === 'signup') return false
+  if (type === 'pledge' && kind !== 'money') return false
   return ELIGIBLE[type].includes(status)
 }
 
-export function notEligibleMessage(type: SourceType, status: string): string {
+export function notEligibleMessage(type: SourceType, status: string, kind?: string): string {
+  if (type === 'pledge' && kind === 'item') {
+    return 'Donated items do not get an e-receipt, because no money was received.'
+  }
   if (type === 'hero_payment') {
     return status === 'paid'
       ? 'The sign-up month already has the receipt made when this Kids Hero was activated.'

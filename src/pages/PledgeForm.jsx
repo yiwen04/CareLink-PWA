@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import BottomSheet from '../components/BottomSheet'
+import ConfirmOfferSheet from '../components/ConfirmOfferSheet'
+import DeliveryFields from '../components/DeliveryFields'
+import PledgeTypeChoice from '../components/PledgeTypeChoice'
 import PaymentDetails from '../components/PaymentDetails'
 import ItemArt from '../components/ItemArt'
 import ReceiptUpload from '../components/ReceiptUpload'
@@ -9,6 +12,7 @@ import { receiptPath, validateReceipt, validateRequiredReceipt } from '../utils/
 import { useAvailability } from '../hooks/useAvailability'
 import { overPledgedMessage, readOverPledgedError, remainingQty, reservedPercent, reservedQty } from '../utils/pledgeLimits'
 import { requestSlipRead } from '../lib/readSlip'
+import { readDeliveryError, validateDelivery } from '../utils/delivery'
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -51,6 +55,9 @@ export default function PledgeForm() {
   const [receipt, setReceipt] = useState(null)
   const [receiptError, setReceiptError] = useState(null)
   const [allowGeneralFund, setAllowGeneralFund] = useState(true)
+  const [pledgeType, setPledgeType] = useState('money') // or 'item': the donor sends the item itself
+  const [delivery, setDelivery] = useState({ method: '', date: '' })
+  const [deliveryErrors, setDeliveryErrors] = useState({})
   const [pageError, setPageError] = useState(null) // e.g. "someone just pledged this item"
   // Reserved quantity: confirmed + pending pledges both count as taken
   const { availability, loading: availLoading, reload: reloadAvailability } = useAvailability(id)
@@ -85,9 +92,21 @@ export default function PledgeForm() {
   const reserved = reservedQty(item, availability)
   const price = item.unit_price ? Number(item.unit_price) : null
   const amount = price ? qty * price : null
+  // Sending goods is only for items where the admin switched it on
+  const sendsItem = item.accepts_physical === true && pledgeType === 'item'
 
   function updateField(e) {
     setForm({ ...form, [e.target.name]: e.target.value })
+  }
+
+  function updateDelivery(name, value) {
+    setDelivery((d) => ({ ...d, [name]: value }))
+    setDeliveryErrors((e) => ({ ...e, [name]: undefined }))
+  }
+
+  function chooseType(type) {
+    setPledgeType(type)
+    setPageError(null)
   }
 
   function validate() {
@@ -97,7 +116,9 @@ export default function PledgeForm() {
     if (form.phone.trim() && !/^[0-9+\-\s]{8,15}$/.test(form.phone.trim()))
       newErrors.phone = 'Please enter a valid phone number.'
     setErrors(newErrors)
-    return Object.keys(newErrors).length === 0 // true = no errors
+    const newDeliveryErrors = sendsItem ? validateDelivery(delivery) : {}
+    setDeliveryErrors(newDeliveryErrors)
+    return Object.keys({ ...newErrors, ...newDeliveryErrors }).length === 0 // true = no errors
   }
 
   function handlePledge() {
@@ -111,6 +132,59 @@ export default function PledgeForm() {
   function chooseReceipt(file) {
     setReceipt(file)
     setReceiptError(validateReceipt(file))
+  }
+
+  // The database says someone else took the last units first:
+  // show the fresh number on the form. taken: from readOverPledgedError().
+  async function showTaken(taken) {
+    const row = await reloadAvailability()
+    const left = row ? row.qty_remaining : taken.remaining
+    setQty(Math.max(1, Math.min(qty, left)))
+    setShowCheckout(false)
+    setPageError(overPledgedMessage(left))
+  }
+
+  // Save an offer to send the item itself, also as "pending". No receipt and no slip to read.
+  async function confirmOffer() {
+    setSubmitting(true)
+    setSubmitError(null)
+    const pledgeId = crypto.randomUUID()
+    const { error } = await supabase.from('pledges').insert({
+      id: pledgeId,
+      wishlist_item_id: item.id,
+      donor_name: form.name.trim(),
+      donor_email: form.email.trim(),
+      donor_phone: form.phone.trim() || null,
+      qty,
+      pledge_type: 'item',
+      delivery_method: delivery.method,
+      expected_date: delivery.date,
+      allow_general_fund: false, // goods can't move to the General Fund
+    })
+    setSubmitting(false)
+    if (error) {
+      const taken = readOverPledgedError(error)
+      if (taken) return showTaken(taken)
+      const refused = readDeliveryError(error)
+      if (!refused) return setSubmitError('Sorry, we could not save your offer. Please try again.')
+      setShowCheckout(false)
+      if (refused.reason === 'date') return setDeliveryErrors({ date: refused.message })
+      setItem({ ...item, accepts_physical: false }) // back to the money form
+      return setPageError(refused.message)
+    }
+
+    navigate('/thank-you', {
+      replace: true,
+      state: {
+        type: 'item',
+        name: form.name.trim(),
+        email: form.email.trim(),
+        itemName: item.name,
+        qty,
+        delivery,
+        reference: pledgeId.slice(0, 8).toUpperCase(),
+      },
+    })
   }
 
   // Save the pledge as "pending". An admin confirms it after the transfer arrives.
@@ -150,16 +224,8 @@ export default function PledgeForm() {
     })
     setSubmitting(false)
     if (error) {
-      // The database says someone else took the last units first
       const taken = readOverPledgedError(error)
-      if (taken) {
-        const row = await reloadAvailability() // show the fresh number
-        const left = row ? row.qty_remaining : taken.remaining
-        setQty(Math.max(1, Math.min(qty, left)))
-        setShowCheckout(false)
-        setPageError(overPledgedMessage(left))
-        return
-      }
+      if (taken) return showTaken(taken)
       setSubmitError('Sorry, we could not save your pledge. Please try again.')
       return
     }
@@ -235,6 +301,12 @@ export default function PledgeForm() {
         <section aria-labelledby="pledge-form-title" className="px-5 pb-6 pt-[26px] md:p-8 lg:px-14 lg:py-12">
           <h2 id="pledge-form-title" className="font-display text-2xl font-bold tracking-[-0.02em] text-brand lg:text-3xl">Your pledge</h2>
 
+          {item.accepts_physical && (
+            <div className="mt-5 lg:mt-6">
+              <PledgeTypeChoice value={sendsItem ? 'item' : 'money'} onChange={chooseType} />
+            </div>
+          )}
+
           {/* Quantity + amount */}
           <div className="mt-5 border-b border-line pb-6 lg:mt-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
@@ -242,9 +314,9 @@ export default function PledgeForm() {
                 <button type="button" aria-label="One less" className={stepButton} onClick={() => setQty(qty - 1)} disabled={qty <= 1}>−</button>
                 <span className="min-w-7 text-center text-2xl font-semibold" data-cy="pledge-qty">{qty}</span>
                 <button type="button" aria-label="One more" className={stepButton} onClick={() => setQty(qty + 1)} disabled={qty >= remaining}>+</button>
-                {price && <span className="text-muted">RM {price.toFixed(2)} each</span>}
+                {price && !sendsItem && <span className="text-muted">RM {price.toFixed(2)} each</span>}
               </div>
-              {amount !== null && (
+              {amount !== null && !sendsItem && (
                 <p className="font-display text-[34px] font-extrabold leading-tight tracking-[-0.03em] text-brand lg:text-[40px]" data-cy="pledge-amount">
                   <span className="sr-only">Pledge amount: </span>RM {amount.toFixed(2)}
                 </p>
@@ -261,18 +333,22 @@ export default function PledgeForm() {
             </div>
           </div>
 
-          <label className="mt-6 flex cursor-pointer items-start gap-3">
-            <input
-              type="checkbox"
-              checked={allowGeneralFund}
-              onChange={(e) => setAllowGeneralFund(e.target.checked)}
-              className="mt-0.5 h-5 w-5 shrink-0 accent-primary"
-              data-cy="pledge-general-fund"
-            />
-            <span className="text-ink">
-              If this item is already fully funded, use my donation for the General Fund (daily needs).
-            </span>
-          </label>
+          {sendsItem ? (
+            <DeliveryFields values={delivery} errors={deliveryErrors} onChange={updateDelivery} />
+          ) : (
+            <label className="mt-6 flex cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                checked={allowGeneralFund}
+                onChange={(e) => setAllowGeneralFund(e.target.checked)}
+                className="mt-0.5 h-5 w-5 shrink-0 accent-primary"
+                data-cy="pledge-general-fund"
+              />
+              <span className="text-ink">
+                If this item is already fully funded, use my donation for the General Fund (daily needs).
+              </span>
+            </label>
+          )}
 
           {pageError && (
             <p role="alert" data-cy="pledge-taken-error" className="mt-5 rounded-xl bg-urgent-bg px-4 py-3 text-sm text-urgent-text">
@@ -286,13 +362,26 @@ export default function PledgeForm() {
             onClick={handlePledge}
             className="mt-7 min-h-14 w-full rounded-full bg-primary px-6 font-display text-[17px] font-semibold text-white transition-colors hover:bg-brand"
           >
-            Continue to payment
+            {sendsItem ? 'Check my offer' : 'Continue to payment'}
           </button>
           <p className="mt-3.5 text-center text-[15px] text-muted">We only use your details to confirm your pledge.</p>
         </section>
       </div>
 
-      {showCheckout && (
+      {showCheckout && sendsItem && (
+        <ConfirmOfferSheet
+          itemName={item.name}
+          qty={qty}
+          delivery={delivery}
+          donor={form}
+          busy={submitting}
+          error={submitError}
+          onClose={() => setShowCheckout(false)}
+          onConfirm={confirmOffer}
+        />
+      )}
+
+      {showCheckout && !sendsItem && (
         <BottomSheet title="Confirm your pledge" onClose={() => !submitting && setShowCheckout(false)}>
           <div className="space-y-1 text-ink">
             <p>

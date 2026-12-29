@@ -1,4 +1,5 @@
 import { formatDate, formatRM } from '../utils/format'
+import { deliveryLabel, isItemPledge } from '../utils/delivery'
 import { donationTitle, receiptState, statusChip } from '../utils/myDonations'
 
 // Chip colours, the same pills as HeroStatus
@@ -16,7 +17,8 @@ const DATE_WORDS = { pledge: 'Pledged', subscription: 'Signed up', hero_payment:
 // row: from get_my_donations(). downloading: true while its PDF is opening.
 // downloadError: message if opening the PDF failed. onDownload(row): open the PDF.
 export default function DonationCard({ row, downloading, downloadError, onDownload }) {
-  const chip = statusChip(row.kind, row.status)
+  const chip = statusChip(row)
+  const isItem = isItemPledge(row) // the donor sends the item itself (US13)
   const receipt = receiptState(row)
   const hasAmount = row.amount !== null && row.amount !== undefined
 
@@ -39,8 +41,21 @@ export default function DonationCard({ row, downloading, downloadError, onDownlo
         </p>
       )}
       <p className="mt-1 text-sm text-muted">
-        {DATE_WORDS[row.kind]} on {formatDate(row.created_at)}
+        {isItem ? 'Offered' : DATE_WORDS[row.kind]} on {formatDate(row.created_at)}
       </p>
+      {isItem && (
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted" data-cy="donation-item">
+          <span className="rounded-full bg-accent px-3 py-1 font-semibold text-brand">Item</span>
+          <span>
+            {deliveryLabel(row.delivery_method)}, expected {formatDate(row.expected_date)}
+          </span>
+        </div>
+      )}
+      {isItem && row.status === 'confirmed' && (
+        <p className="mt-3 text-sm text-ink" data-cy="donation-item-thanks">
+          Thank you! The home has received your item.
+        </p>
+      )}
 
       {receipt === 'download' && (
         <button
