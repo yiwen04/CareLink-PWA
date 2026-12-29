@@ -10,18 +10,28 @@ import ConfirmPledgeSheet from '../components/ConfirmPledgeSheet'
 import DeclinePledgeSheet from '../components/DeclinePledgeSheet'
 import RedirectPledgeSheet from '../components/RedirectPledgeSheet'
 import EReceiptCard from '../components/EReceiptCard'
+import DeliveryCard from '../components/DeliveryCard'
+import ReceiveOfferSheet from '../components/ReceiveOfferSheet'
+import RejectOfferSheet from '../components/RejectOfferSheet'
 import { issueReceipt } from '../lib/receipts'
 import { approvalMessage, canHaveReceipt } from '../utils/eReceipt'
 import { useAvailability } from '../hooks/useAvailability'
 import { formatDate, formatRM, pledgeAmount } from '../utils/format'
 import { progressAfterConfirm } from '../utils/pledgeProgress'
 import { confirmCheck } from '../utils/pledgeLimits'
+import { isItemPledge } from '../utils/delivery'
 
 // What to say when a pledge is no longer waiting
 const doneText = {
   confirmed: 'This donation was already confirmed.',
   rejected: 'This donation was already declined.',
   redirected: 'This donation was redirected to the General Fund.',
+}
+
+// The same for an item offer (US13): 'confirmed' is shown as Received
+const offerDoneText = {
+  confirmed: 'This item was marked as received.',
+  rejected: 'This offer was rejected.',
 }
 
 const doneVerb = { confirmed: 'Confirmed', rejected: 'Declined', redirected: 'Redirected' }
@@ -49,6 +59,16 @@ export default function AdminDonationDetail() {
   async function handleDecision(status) {
     const ok = await decide(status)
     if (!ok) return // error is shown inside the sheet; it stays open
+
+    // Goods never get an e-receipt, so issueReceipt is not called for them
+    if (isItemPledge(pledge)) {
+      const message =
+        status === 'confirmed'
+          ? `Marked ${pledge.donor_name}'s item as received.`
+          : `Rejected ${pledge.donor_name}'s offer.`
+      navigate('/admin/donations', { replace: true, state: { message } })
+      return
+    }
 
     let message = `${doneVerb[status]} ${pledge.donor_name}'s donation.`
     // Confirmed / redirected: issue the e-receipt now. The approval is already
@@ -91,12 +111,13 @@ export default function AdminDonationDetail() {
   }
 
   const item = pledge.wishlist_items
-  const amount = pledgeAmount(pledge.qty, item?.unit_price)
+  const isItem = isItemPledge(pledge) // the donor sends the item: no money, slip or e-receipt
+  const amount = isItem ? null : pledgeAmount(pledge.qty, item?.unit_price)
   const isPending = pledge.status === 'pending'
   const progress = item ? progressAfterConfirm(item, pledge.qty) : null
   // Would confirming push the confirmed total above the amount needed?
   const check = confirmCheck(availability, pledge.qty)
-  const canRedirect = check.exceeds && pledge.allow_general_fund
+  const canRedirect = check.exceeds && pledge.allow_general_fund && !isItem
 
   return (
     <div>
@@ -106,14 +127,14 @@ export default function AdminDonationDetail() {
       {/* Already handled (e.g. by another admin): no buttons */}
       {!isPending && (
         <p className="mt-4 rounded-xl bg-accent px-4 py-3 text-brand" data-cy="donation-done">
-          {doneText[pledge.status] ?? 'This donation is no longer waiting.'}
+          {(isItem ? offerDoneText : doneText)[pledge.status] ?? 'This donation is no longer waiting.'}
         </p>
       )}
 
       <ReceiptColumns
         details={
           <dl className="rounded-[22px] bg-white shadow-[0_8px_24px_rgba(27,35,80,0.07)] px-5 py-1" data-cy="donation-details">
-            <DetailRow label="Pledge">
+            <DetailRow label={isItem ? 'Item offer' : 'Pledge'}>
               {item?.name ?? 'Unknown item'} × {pledge.qty}
             </DetailRow>
             {amount !== null && <DetailRow label="Amount">{formatRM(amount)}</DetailRow>}
@@ -142,12 +163,21 @@ export default function AdminDonationDetail() {
             </DetailRow>
           </dl>
         }
-        receipt={<ReceiptPreview path={pledge.receipt_path} url={receiptUrl} error={receiptError} />}
+        title={isItem ? 'Delivery details' : undefined}
+        receipt={
+          isItem ? (
+            <DeliveryCard pledge={pledge} />
+          ) : (
+            <ReceiptPreview path={pledge.receipt_path} url={receiptUrl} error={receiptError} />
+          )
+        }
       >
-        <SlipDetailsCard type="pledge" id={pledge.id} expected={amount} hasReceipt={!!pledge.receipt_path} />
+        {!isItem && (
+          <SlipDetailsCard type="pledge" id={pledge.id} expected={amount} hasReceipt={!!pledge.receipt_path} />
+        )}
 
         {/* Official e-receipt: only once confirmed or redirected */}
-        {canHaveReceipt('pledge', pledge.status) && (
+        {canHaveReceipt('pledge', pledge.status, pledge.pledge_type) && (
           <EReceiptCard sourceType="pledge" id={pledge.id} donorEmail={pledge.donor_email} />
         )}
 
@@ -157,7 +187,7 @@ export default function AdminDonationDetail() {
             This would exceed the amount needed.{' '}
             {canRedirect
               ? 'The donor allowed the General Fund, so you can redirect it.'
-              : 'You can only decline it.'}
+              : `You can only ${isItem ? 'reject' : 'decline'} it.`}
           </p>
         )}
 
@@ -171,7 +201,7 @@ export default function AdminDonationDetail() {
               className="min-h-12 rounded-full px-3 font-display font-semibold bg-primary text-white transition-colors hover:bg-brand disabled:opacity-40 disabled:hover:bg-primary"
               data-cy="donation-confirm"
             >
-              Confirm
+              {isItem ? 'Mark as received' : 'Confirm'}
             </button>
             <button
               type="button"
@@ -179,7 +209,7 @@ export default function AdminDonationDetail() {
               className="min-h-12 rounded-full px-3 font-display font-semibold border-2 border-urgent-text bg-white text-urgent-text transition-colors hover:bg-urgent-bg"
               data-cy="donation-decline"
             >
-              Decline
+              {isItem ? 'Reject' : 'Decline'}
             </button>
             {canRedirect && (
               <button
@@ -195,7 +225,28 @@ export default function AdminDonationDetail() {
         )}
       </ReceiptColumns>
 
-      {sheet === 'confirm' && (
+      {isItem && sheet === 'confirm' && (
+        <ReceiveOfferSheet
+          pledge={pledge}
+          progress={progress}
+          busy={deciding}
+          error={decisionError}
+          onCancel={() => setSheet(null)}
+          onConfirm={() => handleDecision('confirmed')}
+        />
+      )}
+
+      {isItem && sheet === 'decline' && (
+        <RejectOfferSheet
+          pledge={pledge}
+          busy={deciding}
+          error={decisionError}
+          onCancel={() => setSheet(null)}
+          onConfirm={() => handleDecision('rejected')}
+        />
+      )}
+
+      {!isItem && sheet === 'confirm' && (
         <ConfirmPledgeSheet
           pledge={pledge}
           amount={amount}
@@ -220,7 +271,7 @@ export default function AdminDonationDetail() {
         />
       )}
 
-      {sheet === 'decline' && (
+      {!isItem && sheet === 'decline' && (
         <DeclinePledgeSheet
           pledge={pledge}
           busy={deciding}

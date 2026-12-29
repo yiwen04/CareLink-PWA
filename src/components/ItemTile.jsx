@@ -32,6 +32,13 @@ export default function ItemTile({ item }) {
           </span>
         </div>
         {item.description && <p className="mt-0.5 truncate text-sm text-muted md:mt-1 md:whitespace-normal lg:mt-2 lg:text-[15px]">{item.description}</p>}
+        {item.accepts_physical && !isClosed && (
+          <p className="mt-1.5 lg:mt-2.5">
+            <span className="inline-block rounded-full bg-accent px-2.5 py-0.5 text-sm font-semibold text-brand" data-cy="item-can-be-sent">
+              Can be sent
+            </span>
+          </p>
+        )}
         <div className="mt-2 h-1.5 rounded-full bg-line md:mt-2.5 md:h-2 lg:mt-5 lg:h-2.5">
           <div
             className={`h-full rounded-full bg-primary transition-[width] duration-500 motion-reduce:transition-none ${isClosed ? 'opacity-50' : ''}`}

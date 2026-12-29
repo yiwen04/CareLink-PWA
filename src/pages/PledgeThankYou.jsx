@@ -1,5 +1,8 @@
 import { Link, useLocation } from 'react-router-dom'
+import OfferNextSteps from '../components/OfferNextSteps'
 import PageTitle from '../components/PageTitle'
+import { deliveryLabel } from '../utils/delivery'
+import { formatDate } from '../utils/format'
 import { thankYouSteps } from '../utils/thankYouSteps'
 
 const CARD = 'rounded-[28px] bg-white p-5 shadow-[0_16px_40px_rgba(27,35,80,0.12)] md:p-8'
@@ -39,6 +42,29 @@ export default function PledgeThankYou() {
         <PageTitle sentence title="Thank you for your support!" />
         <div className={CARD}>
           <p>If you made a pledge, we will confirm it by email once we receive your transfer.</p>
+          {backButton}
+        </div>
+      </div>
+    )
+  }
+
+  // The donor sends the item itself: contact, address and next steps instead of money (US13)
+  if (pledge.type === 'item') {
+    return (
+      <div className="mx-auto max-w-[640px]" data-cy="offer-thanks">
+        <PageTitle sentence title={`Thank you, ${pledge.name}!`} description="Your offer is saved. We keep this quantity for you." />
+        <div className={CARD}>
+          <div className="flex items-start justify-between gap-3">
+            <p className="min-w-0 font-semibold break-words">{pledge.qty} × {pledge.itemName}</p>
+            <span className="shrink-0 rounded-full bg-needed-bg px-3 py-1 text-sm font-semibold text-needed-text">Pending</span>
+          </div>
+          <p className="mt-1 text-sm text-muted">
+            {deliveryLabel(pledge.delivery.method)}, expected {formatDate(pledge.delivery.date)}
+          </p>
+          <p className="mt-1 text-sm text-muted">
+            Reference: <span data-cy="pledge-reference" className="font-semibold text-ink">{pledge.reference}</span>
+          </p>
+          <OfferNextSteps offer={pledge} />
           {backButton}
         </div>
       </div>

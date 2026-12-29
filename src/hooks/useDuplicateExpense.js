@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { sameVendor } from '../utils/expense'
+import { formatSlipDate } from '../utils/slip'
 
 // Is there another expense with the same vendor, date and total?
 // row: checked values from validateExpense. ownId: this expense, left out.
@@ -8,7 +9,8 @@ import { sameVendor } from '../utils/expense'
 // it is only a warning and never blocks saving.
 export function useDuplicateExpense(row, ownId) {
   const { vendor, expense_date: date, total } = row
-  const key = vendor && date && total ? JSON.stringify([vendor, date, total]) : null
+  // Half-typed dates are not looked up
+  const key = vendor && formatSlipDate(date) && total ? JSON.stringify([vendor, date, total]) : null
   const [found, setFound] = useState({ key: null, match: null })
 
   useEffect(() => {

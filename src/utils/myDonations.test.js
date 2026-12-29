@@ -3,27 +3,35 @@ import { bestHeroBadges, donationTitle, receiptState, splitDonations, statusChip
 
 describe('statusChip', () => {
   it('labels pledge statuses', () => {
-    expect(statusChip('pledge', 'pending').label).toBe('Waiting for verification')
-    expect(statusChip('pledge', 'confirmed').label).toBe('Confirmed')
-    expect(statusChip('pledge', 'rejected').label).toBe('Not received')
-    expect(statusChip('pledge', 'redirected').label).toBe('Moved to General Fund')
+    expect(statusChip({ kind: 'pledge', status: 'pending' }).label).toBe('Waiting for verification')
+    expect(statusChip({ kind: 'pledge', status: 'confirmed' }).label).toBe('Confirmed')
+    expect(statusChip({ kind: 'pledge', status: 'rejected' }).label).toBe('Not received')
+    expect(statusChip({ kind: 'pledge', status: 'redirected' }).label).toBe('Moved to General Fund')
+  })
+
+  it('uses its own words for item offers', () => {
+    const label = (status) => statusChip({ kind: 'pledge', pledge_type: 'item', status }).label
+    expect(label('pending')).toBe('Waiting for item')
+    expect(label('confirmed')).toBe('Received')
+    expect(label('rejected')).toBe('Not received')
+    expect(statusChip({ kind: 'pledge', pledge_type: 'money', status: 'confirmed' }).label).toBe('Confirmed')
   })
 
   it('labels subscription statuses', () => {
-    expect(statusChip('subscription', 'pending').label).toBe('Waiting for verification')
-    expect(statusChip('subscription', 'active')).toEqual({ label: 'Active', tone: 'good' })
-    expect(statusChip('subscription', 'failed')).toEqual({ label: 'Not received', tone: 'bad' })
+    expect(statusChip({ kind: 'subscription', status: 'pending' }).label).toBe('Waiting for verification')
+    expect(statusChip({ kind: 'subscription', status: 'active' })).toEqual({ label: 'Active', tone: 'good' })
+    expect(statusChip({ kind: 'subscription', status: 'failed' })).toEqual({ label: 'Not received', tone: 'bad' })
   })
 
   it('labels monthly gift statuses', () => {
-    expect(statusChip('hero_payment', 'pending').label).toBe('Waiting for verification')
-    expect(statusChip('hero_payment', 'paid')).toEqual({ label: 'Paid', tone: 'good' })
-    expect(statusChip('hero_payment', 'rejected')).toEqual({ label: 'Not matched', tone: 'bad' })
+    expect(statusChip({ kind: 'hero_payment', status: 'pending' }).label).toBe('Waiting for verification')
+    expect(statusChip({ kind: 'hero_payment', status: 'paid' })).toEqual({ label: 'Paid', tone: 'good' })
+    expect(statusChip({ kind: 'hero_payment', status: 'rejected' })).toEqual({ label: 'Not matched', tone: 'bad' })
   })
 
   it('falls back to pending for anything unknown', () => {
-    expect(statusChip('pledge', 'weird').tone).toBe('pending')
-    expect(statusChip('other', 'active').tone).toBe('pending')
+    expect(statusChip({ kind: 'pledge', status: 'weird' }).tone).toBe('pending')
+    expect(statusChip({ kind: 'other', status: 'active' }).tone).toBe('pending')
   })
 })
 
@@ -41,6 +49,10 @@ describe('receiptState', () => {
   it('offers a download when there is a PDF', () => {
     expect(receiptState({ status: 'confirmed', receipt_pdf_path: '2026/CL-2026-000001.pdf' })).toBe('download')
     expect(receiptState({ status: 'redirected', receipt_pdf_path: '2026/x.pdf' })).toBe('download')
+  })
+
+  it('never promises an e-receipt for goods', () => {
+    expect(receiptState({ kind: 'pledge', pledge_type: 'item', status: 'confirmed', receipt_pdf_path: null })).toBe('none')
   })
 
   it('says "coming soon" for confirmed / active / paid without a PDF', () => {

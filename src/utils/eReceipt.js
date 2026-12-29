@@ -9,8 +9,10 @@ const ELIGIBLE = {
   hero_payment: ['paid'], // a monthly gift (US10); the sign-up month uses 'subscription'
 }
 
-// true if a donation with this status should show a receipt section
-export function canHaveReceipt(sourceType, status) {
+// true if a donation with this status should show a receipt section.
+// pledgeType: pledges only. Goods never get a receipt: no money was received (US13).
+export function canHaveReceipt(sourceType, status, pledgeType) {
+  if (sourceType === 'pledge' && pledgeType === 'item') return false
   return ELIGIBLE[sourceType]?.includes(status) ?? false
 }
 

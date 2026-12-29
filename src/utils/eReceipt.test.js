@@ -15,6 +15,11 @@ describe('canHaveReceipt', () => {
     expect(canHaveReceipt('subscription', 'active')).toBe(true)
   })
 
+  it('never allows one for donated items', () => {
+    expect(canHaveReceipt('pledge', 'confirmed', 'item')).toBe(false)
+    expect(canHaveReceipt('pledge', 'confirmed', 'money')).toBe(true)
+  })
+
   it('allows only paid monthly gifts', () => {
     expect(canHaveReceipt('hero_payment', 'paid')).toBe(true)
     expect(canHaveReceipt('hero_payment', 'pending')).toBe(false)

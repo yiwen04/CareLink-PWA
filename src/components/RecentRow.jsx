@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import { formatDate, formatRM, pledgeAmount } from '../utils/format'
 import { receiptOf, recentDate, recentLink, recentStatusLabel } from '../utils/recentDonations'
+import { isItemPledge } from '../utils/delivery'
+import OfferChips from './OfferChips'
 import ReceiptChip from './ReceiptChip'
 
 // One approved pledge or Kids Hero on the "Recent" tab (phone and tablet; a computer
@@ -11,7 +13,8 @@ export default function RecentRow({ row }) {
   const isHero = row.kind === 'hero'
   const receipt = receiptOf(row)
   const item = row.wishlist_items
-  const amount = isHero ? row.amount : pledgeAmount(row.qty, item?.unit_price)
+  const isItem = isItemPledge(row) // goods: no amount and never a receipt
+  const amount = isHero ? row.amount : isItem ? null : pledgeAmount(row.qty, item?.unit_price)
 
   return (
     <Link
@@ -29,11 +32,11 @@ export default function RecentRow({ row }) {
         )}
       </div>
       <p className="mt-0.5 text-[15px] text-muted">
-        {isHero ? 'Kids Hero' : `${item?.name ?? 'Unknown item'} × ${row.qty}`} · {recentStatusLabel(row.status)}
+        {isHero ? 'Kids Hero' : `${item?.name ?? 'Unknown item'} × ${row.qty}`} · {recentStatusLabel(row)}
       </p>
       {receipt && <p className="mt-0.5 text-sm text-muted">{receipt.receipt_no}</p>}
       <div className="mt-3 flex items-center justify-between gap-2">
-        <ReceiptChip receipt={receipt} />
+        {isItem ? <OfferChips pledge={row} /> : <ReceiptChip receipt={receipt} />}
         {/* Heroes: active since; pledges: submitted */}
         <p className="text-[15px] text-muted">
           {isHero ? 'Since ' : ''}

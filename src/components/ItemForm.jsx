@@ -6,9 +6,18 @@ import { DEFAULT_ITEM_TYPE, ITEM_TYPES, itemTypeIcon } from '../utils/itemTypes'
 
 // Turn a database row (or nothing, for a new item) into form values.
 // Inputs always hold strings, so numbers are converted with String().
+// Only the checkbox (accepts_physical) is true / false.
 function toFormValues(item) {
   if (!item) {
-    return { name: '', description: '', target_qty: '', unit_price: '', urgency: 'medium', item_type: DEFAULT_ITEM_TYPE }
+    return {
+      name: '',
+      description: '',
+      target_qty: '',
+      unit_price: '',
+      urgency: 'medium',
+      item_type: DEFAULT_ITEM_TYPE,
+      accepts_physical: false,
+    }
   }
   return {
     name: item.name,
@@ -18,6 +27,7 @@ function toFormValues(item) {
     unit_price: item.unit_price == null ? '' : String(item.unit_price),
     // Old items may still say "low"; the form only offers Urgent or Needed
     urgency: item.urgency === 'high' ? 'high' : 'medium',
+    accepts_physical: item.accepts_physical === true,
   }
 }
 
@@ -49,7 +59,8 @@ export default function ItemForm({ item, save }) {
 
   // Update one field, and clear its error so the red message goes away while typing
   function update(e) {
-    const { name, value } = e.target
+    const { name, type, checked } = e.target
+    const value = type === 'checkbox' ? checked : e.target.value
     setValues((v) => ({ ...v, [name]: value }))
     setErrors((errs) => ({ ...errs, [name]: undefined }))
   }
@@ -214,6 +225,25 @@ export default function ItemForm({ item, save }) {
         </div>
         {errors.urgency && <p className="mt-1 text-sm text-urgent-text">{errors.urgency}</p>}
       </fieldset>
+
+      {/* Off by default, so bills are never offered as goods (US13) */}
+      <label className="flex cursor-pointer items-start gap-3 py-2">
+        <input
+          type="checkbox"
+          name="accepts_physical"
+          checked={values.accepts_physical}
+          onChange={update}
+          aria-describedby="accepts_physical-msg"
+          className="mt-0.5 h-5 w-5 shrink-0 accent-primary"
+          data-cy="item-accepts-physical"
+        />
+        <span>
+          <span className="block font-semibold text-ink">Donors can send this item</span>
+          <span id="accepts_physical-msg" className="mt-0.5 block text-sm text-muted">
+            They can bring it or send it by courier instead of transferring money. Leave this off for bills.
+          </span>
+        </span>
+      </label>
 
       {saveError && (
         <p role="alert" className="rounded-xl bg-urgent-bg px-4 py-3 text-sm text-urgent-text" data-cy="item-save-error">

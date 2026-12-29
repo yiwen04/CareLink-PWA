@@ -3,6 +3,7 @@
 // donor through Brevo.
 //
 // POST { source_type: 'pledge' | 'subscription' | 'hero_payment', id: '<uuid>', resend?: boolean }
+//   A pledge of goods (pledge_type 'item', US13) is always refused: not_eligible.
 //   hero_payment = one paid monthly Kids Heroes gift (US10), never the sign-up month.
 //   Admins only (logged in, in the admins table). 401 without a valid login,
 //   403 for a logged-in non-admin.
@@ -75,7 +76,7 @@ type ReceiptRow = {
 
 type Donation = {
   status: string
-  paymentSource?: string // monthly gifts only: 'signup', 'donor' or 'admin'
+  kind?: string // monthly gift: 'signup', 'donor' or 'admin'. Pledge: 'money' or 'item'
   donorName: string
   donorEmail: string
   slipReference: string | null
@@ -143,7 +144,7 @@ async function loadDonation(db: SupabaseClient, type: SourceType, id: string) {
   if (type === 'pledge') {
     const { data, error } = await db
       .from('pledges')
-      .select('status, qty, slip_amount, slip_reference, donor_name, donor_email, wishlist_items(name, unit_price)')
+      .select('status, pledge_type, qty, slip_amount, slip_reference, donor_name, donor_email, wishlist_items(name, unit_price)')
       .eq('id', id)
       .maybeSingle()
     if (error) throw new Error('load_failed')
@@ -153,6 +154,7 @@ async function loadDonation(db: SupabaseClient, type: SourceType, id: string) {
       | null
     return {
       status: data.status,
+      kind: data.pledge_type,
       donorName: data.donor_name,
       donorEmail: data.donor_email,
       slipReference: data.slip_reference,
@@ -175,7 +177,7 @@ async function loadDonation(db: SupabaseClient, type: SourceType, id: string) {
     if (!hero) throw new Error('load_failed')
     return {
       status: data.status,
-      paymentSource: data.source,
+      kind: data.source,
       donorName: hero.donor_name,
       donorEmail: hero.donor_email,
       slipReference: null, // monthly receipts are checked by eye, so no reference is read
@@ -375,8 +377,8 @@ Deno.serve(async (req) => {
     // 3. Load the donation and check it may get a receipt
     const donation = await loadDonation(db, type, id)
     if (!donation) return json(req, 404, { error: 'not_found' })
-    if (!isEligible(type, donation.status, donation.paymentSource)) {
-      return json(req, 409, { error: 'not_eligible', message: notEligibleMessage(type, donation.status) })
+    if (!isEligible(type, donation.status, donation.kind)) {
+      return json(req, 409, { error: 'not_eligible', message: notEligibleMessage(type, donation.status, donation.kind) })
     }
 
     // 4. Reuse this donation's receipt if it already has one,

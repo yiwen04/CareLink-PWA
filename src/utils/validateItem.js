@@ -16,6 +16,7 @@ function charCount(text) {
 
 // values: what the admin typed, all as strings
 //   { name, description, target_qty, unit_price, urgency, item_type }
+//   plus accepts_physical (true / false), which needs no check
 // pledgedQty: how many are already pledged (0 for a new item)
 // Returns an object of error messages. Empty object = all good.
 export function validateItem(values, pledgedQty = 0) {
@@ -82,5 +83,6 @@ export function toItemRow(values) {
     unit_price: price ? Number(price) : null, // empty box → no price
     urgency: values.urgency,
     item_type: values.item_type,
+    accepts_physical: values.accepts_physical === true, // donors may send the item itself
   }
 }
