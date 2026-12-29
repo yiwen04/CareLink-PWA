@@ -1,12 +1,12 @@
 import { Link, useSearchParams } from 'react-router-dom'
+import ExpenseDonut from '../components/ExpenseDonut'
 import ExpenseMonthPicker from '../components/ExpenseMonthPicker'
 import ExpenseRow from '../components/ExpenseRow'
 import ExpenseTable from '../components/ExpenseTable'
 import PendingList from '../components/PendingList'
 import { useExpenses } from '../hooks/useExpenses'
 import { useFlashMessage } from '../hooks/useFlashMessage'
-import { confirmedTotal, readExpenseMonth } from '../utils/expense'
-import { formatRM } from '../utils/format'
+import { categoryTotals, confirmedTotal, readExpenseMonth } from '../utils/expense'
 import { currentMonth, monthName } from '../utils/heroMonths'
 
 const BUTTON =
@@ -24,6 +24,7 @@ export default function AdminExpenses() {
   const { expenses, drafts, loading, error, reload } = useExpenses(period)
   const [flash, setFlash] = useFlashMessage() // e.g. "Confirmed “Kedai Contoh”."
   const shown = tab === 'drafts' ? drafts : expenses
+  const slices = categoryTotals(expenses)
 
   function show(nextPeriod, nextTab) {
     setFlash(null)
@@ -90,18 +91,26 @@ export default function AdminExpenses() {
       </div>
 
       {tab === 'month' && (
-        <div className="mt-4 grid gap-4 md:flex md:items-end md:justify-between">
+        <div className="mt-4">
           <ExpenseMonthPicker period={period} onChange={(m) => show(m, tab)} />
-          {!loading && !error && (
-            <p className="text-muted md:text-right" data-cy="expense-month-total">
-              Confirmed in {month}
-              <strong className="block font-display text-[28px] font-extrabold tracking-[-0.02em] text-brand">
-                {formatRM(confirmedTotal(expenses))}
-              </strong>
-            </p>
-          )}
         </div>
       )}
+
+      {/* While loading or after an error, PendingList below says so */}
+      {tab === 'month' &&
+        !loading &&
+        !error &&
+        (slices.length > 0 ? (
+          <ExpenseDonut
+            title={`Where the money went, ${month}`}
+            slices={slices}
+            total={confirmedTotal(expenses)}
+          />
+        ) : (
+          <p className="glass mt-5 rounded-[22px] p-5 text-muted md:p-6 lg:max-w-3xl" data-cy="expense-donut-empty">
+            No confirmed expenses for {month} yet.
+          </p>
+        ))}
 
       <PendingList
         items={shown}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { countByStatus, filterRows, markPaidError, monthReceipt, readFilter, readMonth, reminderText } from './heroMonthList'
+import { countByStatus, filterRows, markPaidError, monthBars, monthReceipt, readFilter, readMonth, reminderText } from './heroMonthList'
 
 const rows = [{ month_status: 'paid' }, { month_status: 'pending' }, { month_status: 'paid' }, { month_status: 'missed' }]
 
@@ -70,5 +70,25 @@ describe('markPaidError', () => {
 
   it('has a general message for anything else', () => {
     for (const code of [undefined, null, '', 'constructor']) expect(markPaidError(code)).toContain('try again')
+  })
+})
+
+describe('monthBars', () => {
+  const month = (period, statuses) => ({ period, counts: countByStatus(statuses.map((month_status) => ({ month_status }))) })
+
+  it('leaves out months with no heroes, oldest first, and finds the fullest month', () => {
+    const { bars, most } = monthBars([
+      month('2027-01-01', ['paid', 'pending']),
+      month('2026-12-01', ['paid', 'missed', 'missed']),
+      month('2026-11-01', []),
+    ])
+    expect(bars.map((b) => b.period)).toEqual(['2026-12-01', '2027-01-01'])
+    expect(bars[0].counts).toEqual({ all: 3, paid: 1, pending: 0, not_paid: 0, missed: 2 })
+    expect(most).toBe(3)
+  })
+
+  it('has no bars when nobody is tracked', () => {
+    expect(monthBars([month('2026-11-01', [])])).toEqual({ bars: [], most: 0 })
+    expect(monthBars([])).toEqual({ bars: [], most: 0 })
   })
 })

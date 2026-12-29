@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useOutletContext, useSearchParams } from 'react-router-dom'
 import { useHeroMonth } from '../hooks/useHeroMonth'
+import { useHeroMonths } from '../hooks/useHeroMonths'
 import HeroMarkPaidSheet from '../components/HeroMarkPaidSheet'
+import HeroMonthBars from '../components/HeroMonthBars'
 import HeroMonthRow from '../components/HeroMonthRow'
 import HeroMonthTable from '../components/HeroMonthTable'
 import HeroPaidSheet from '../components/HeroPaidSheet'
@@ -20,6 +22,7 @@ export default function AdminHeroes() {
   const month = monthName(period)
 
   const { rows, loading, error, reload } = useHeroMonth(period)
+  const graph = useHeroMonths() // the latest months, whatever month is picked
   const { refreshCounts } = useOutletContext() // the number in the admin menu
   const [flash, setFlash] = useState(null) // e.g. "Confirmed Aisha's January 2027 gift."
   const [open, setOpen] = useState(null) // the row whose pop-up is open
@@ -46,6 +49,7 @@ export default function AdminHeroes() {
     setOpen(null)
     setFlash(message)
     reload()
+    graph.reload()
     refreshCounts()
   }
 
@@ -58,6 +62,8 @@ export default function AdminHeroes() {
         Kids Heroes
       </h1>
       <p className="mt-2 text-muted lg:text-[17px]">See who has given each month, and check their receipts.</p>
+
+      <HeroMonthBars {...graph} />
 
       <div className="mt-4 flex flex-col gap-4 lg:mt-6 lg:flex-row lg:items-end lg:justify-between">
         <div>

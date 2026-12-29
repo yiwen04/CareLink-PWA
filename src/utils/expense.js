@@ -149,3 +149,48 @@ export function confirmedTotal(expenses) {
     .reduce((sum, e) => sum + Math.round(Number(e.total) * 100), 0)
   return cents / 100
 }
+
+// ---------- Donut: confirmed expenses by category ----------
+
+// [{ category, total, percent }], biggest first, without empty categories.
+// In cents, so the totals add up to exactly confirmedTotal(). percent is not rounded.
+export function categoryTotals(expenses) {
+  const cents = new Map()
+  for (const { status, category, total } of expenses) {
+    if (status !== 'confirmed') continue
+    cents.set(category, (cents.get(category) ?? 0) + Math.round(Number(total) * 100))
+  }
+  const all = [...cents.values()].reduce((sum, c) => sum + c, 0)
+  return [...cents]
+    .filter(([, c]) => c > 0)
+    .sort((a, b) => b[1] - a[1])
+    .map(([category, c]) => ({ category, total: c / 100, percent: (c / all) * 100 }))
+}
+
+// 42.4 → "42%". Never "0%" for a tiny share, or "100%" when there are other categories.
+export function percentText(percent) {
+  if (percent < 1) return '<1%'
+  if (percent < 100 && Math.round(percent) === 100) return '>99%'
+  return `${Math.round(percent)}%`
+}
+
+// Where each slice is drawn on the ring, in % of the ring: [{ category, start, size }].
+// Slices under `min` are drawn as `min` so they stay visible, and the others shrink to
+// make room. Only for drawing: always write the real percent.
+export function donutArcs(slices, min = 2.5) {
+  const small = new Set()
+  let scale = 1
+  // Shrinking can push another slice under min, so repeat until nothing changes
+  for (let before = -1; before !== small.size; ) {
+    before = small.size
+    const big = slices.filter((s) => !small.has(s))
+    scale = (100 - small.size * min) / big.reduce((sum, s) => sum + s.percent, 0)
+    for (const s of big) if (s.percent * scale < min) small.add(s)
+  }
+  let start = 0
+  return slices.map((s) => {
+    const arc = { category: s.category, start, size: small.has(s) ? min : s.percent * scale }
+    start += arc.size
+    return arc
+  })
+}
