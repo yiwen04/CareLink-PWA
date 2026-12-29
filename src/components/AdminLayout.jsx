@@ -1,19 +1,34 @@
 import { useCallback, useState } from 'react'
+import { Crown, HandHeart, LayoutDashboard, ReceiptText, ShoppingCart } from 'lucide-react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { usePendingCount } from '../hooks/usePendingCount'
 
 // The admin menu. Used by the sidebar (computer) and the bottom bar (phone), so a
 // new page only needs one new line here.
-// shortLabel: for the bottom bar. count: which number from usePendingCount it shows.
+// Icon and shortLabel: for the bottom bar. count: which number from usePendingCount it shows.
 // end: only this exact address counts as open, not the pages under it.
 // also: another address that belongs to this tab.
 const tabs = [
-  { to: '/admin/wishlist', label: 'Wishlist', cy: 'admin-tab-wishlist', sideCy: 'admin-side-wishlist' },
+  {
+    to: '/admin/overview',
+    label: 'Overview',
+    Icon: LayoutDashboard,
+    cy: 'admin-tab-overview',
+    sideCy: 'admin-side-overview',
+  },
+  {
+    to: '/admin/wishlist',
+    label: 'Wishlist',
+    Icon: ShoppingCart,
+    cy: 'admin-tab-wishlist',
+    sideCy: 'admin-side-wishlist',
+  },
   {
     to: '/admin/donations',
     label: 'Donations waiting',
     shortLabel: 'Donations',
+    Icon: HandHeart,
     cy: 'admin-tab-donations',
     sideCy: 'admin-side-donations',
     count: 'total',
@@ -22,15 +37,17 @@ const tabs = [
     to: '/admin/heroes',
     label: 'Kids Heroes',
     shortLabel: 'Heroes',
+    Icon: Crown,
     cy: 'admin-tab-heroes',
     sideCy: 'admin-side-heroes',
     count: 'monthly',
     end: true, // /admin/heroes/:id is a sign-up, opened from "Donations waiting"
   },
-  // The monthly report opens from this page, so the phone bar stays at four tabs
+  // The monthly report opens from this page, so the phone bar stays at five tabs
   {
     to: '/admin/expenses',
     label: 'Expenses',
+    Icon: ReceiptText,
     cy: 'admin-tab-expenses',
     sideCy: 'admin-side-expenses',
     also: '/admin/reports',
@@ -146,33 +163,34 @@ export default function AdminLayout() {
               {logoutError}
             </p>
           )}
-          <Outlet context={{ refreshCounts }} />
+          <Outlet context={{ counts, refreshCounts }} />
         </div>
       </main>
 
       {/* Phone and tablet: a floating navy pill, inset from the sides and
           lifted above the iPhone home indicator (safe-area-inset-bottom).
-          Every tab gets the same width, however many there are. */}
+          Every tab gets the same width: an icon above a small label, so five fit at 375px. */}
       <nav
         aria-label="Admin"
         className="fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-20 mx-auto max-w-md lg:hidden"
       >
-        <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-full bg-brand p-1.5 shadow-[0_8px_24px_rgba(27,35,80,0.25)]">
+        <div className="grid auto-cols-fr grid-flow-col gap-0.5 rounded-[24px] bg-brand p-1.5 shadow-[0_8px_24px_rgba(27,35,80,0.25)]">
           {tabs.map((tab) => (
             <Link
               key={tab.to}
               to={tab.to}
               aria-current={isOpen(tab, pathname) ? 'page' : undefined}
               data-cy={tab.cy}
-              className={`flex min-h-12 items-center justify-center gap-1 rounded-full px-1 text-[15px] focus-visible:outline-white ${
+              className={`relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-[18px] text-xs tracking-[-0.01em] focus-visible:outline-white ${
                 isOpen(tab, pathname) ? 'bg-white font-semibold text-brand' : 'text-accent'
               }`}
             >
+              <tab.Icon aria-hidden="true" className="size-[22px]" />
               {tab.shortLabel ?? tab.label}
-              {/* Hidden when 0. Screen readers hear "Donations 3 waiting" */}
+              {/* On the corner of the icon. Hidden when 0. Screen readers hear "Donations 3 waiting" */}
               {counts[tab.count] > 0 && (
                 <span
-                  className="rounded-full bg-needed-bg px-1.5 text-sm font-semibold text-needed-text"
+                  className="absolute left-[calc(50%+2px)] top-0.5 min-w-[18px] rounded-full bg-needed-bg px-0.5 text-center font-semibold leading-[18px] text-needed-text"
                   data-cy={tab.count === 'total' ? 'admin-pending-count' : 'admin-pending-count-heroes'}
                 >
                   {countText(counts[tab.count])}

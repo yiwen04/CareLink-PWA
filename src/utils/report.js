@@ -1,5 +1,7 @@
 // Helpers for the monthly report (US05). All totals come from the database function
-// get_monthly_report, for the page and the PDF alike. Never add them up again here.
+// get_monthly_report, for the page and the PDF alike. Never add them up again here
+// (one exception: confirmedPledges).
+import { categoryTotals } from './expense'
 import { formatRM } from './format'
 
 export const DONATION_TYPES = [
@@ -12,6 +14,19 @@ export const DONATION_TYPES = [
 // -179.2 → "− RM 179.20". Donations minus expenses can be below zero.
 export function formatDifference(amount) {
   return Number(amount) < 0 ? `− ${formatRM(-amount)}` : formatRM(amount)
+}
+
+// This month's confirmed pledges in RM, for the Overview page: Wishlist pledges plus the
+// General Fund. The database has no total for just these two. In cents, so it stays exact.
+export function confirmedPledges({ donations }) {
+  const cents = (amount) => Math.round(Number(amount) * 100)
+  return (cents(donations.pledges) + cents(donations.general_fund)) / 100
+}
+
+// The donut's slices from a report. categoryTotals() counts only confirmed rows. The report
+// holds nothing else, but doesn't say so, so the status is added here.
+export function reportSlices({ expenses }) {
+  return categoryTotals(expenses.map((e) => ({ ...e, status: 'confirmed' })))
 }
 
 // Bar length in % of the biggest category. Nothing spent = no bar.

@@ -17,8 +17,9 @@ const GAP = 0.6 // space between two slices, in % of the ring
 
 // Expenses by category as a ring, with every value written in the legend.
 // slices: from categoryTotals(), at least one. total: their sum in RM.
+// className: where it sits on the page. The layout follows the width of this card, not the screen.
 // Screen readers hear one label with all the numbers instead of the drawing.
-export default function ExpenseDonut({ title, slices, total }) {
+export default function ExpenseDonut({ title, slices, total, className = 'mt-5 lg:max-w-3xl' }) {
   const totalText = formatRM(total)
   const arcs = donutArcs(slices)
   const label = `Donut chart. Total ${totalText}. ${slices
@@ -26,10 +27,10 @@ export default function ExpenseDonut({ title, slices, total }) {
     .join('. ')}.`
 
   return (
-    <section className="glass mt-5 rounded-[22px] p-5 md:p-6 lg:max-w-3xl" data-cy="expense-donut">
+    <section className={`glass @container rounded-[22px] p-5 md:p-6 ${className}`} data-cy="expense-donut">
       <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-brand">{title}</h2>
-      <div role="img" aria-label={label} className="mt-4 flex flex-col items-center gap-5 md:flex-row md:gap-8">
-        <svg viewBox="0 0 200 200" className="w-52 shrink-0 md:w-56">
+      <div role="img" aria-label={label} className="mt-4 flex flex-col items-center gap-5 @xl:flex-row @xl:gap-8">
+        <svg viewBox="0 0 200 200" className="w-52 shrink-0 @xl:w-56">
           {/* Start at 12 o'clock */}
           <g transform="rotate(-90 100 100)">
             {arcs.map(({ category, start, size }) => (
@@ -62,7 +63,7 @@ export default function ExpenseDonut({ title, slices, total }) {
           </text>
         </svg>
 
-        <ul className="w-full min-w-0 space-y-2.5 text-[15px] md:flex-1">
+        <ul className="w-full min-w-0 space-y-2.5 text-[15px] @xl:flex-1">
           {slices.map((s) => (
             <li key={s.category} className="flex items-center gap-2.5">
               <span className={`size-3.5 shrink-0 rounded-[4px] ${colourOf(s.category).square}`} />

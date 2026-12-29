@@ -8,6 +8,7 @@ import HeroStatus from './pages/HeroStatus'
 import MyDonations from './pages/MyDonations'
 import DonationHistoryPage from './pages/DonationHistoryPage'
 import AdminLogin from './pages/AdminLogin'
+import AdminOverview from './pages/AdminOverview'
 import AdminWishlist from './pages/AdminWishlist'
 import AdminItemForm from './pages/AdminItemForm'
 import AdminDonations from './pages/AdminDonations'
@@ -46,7 +47,9 @@ export default function App() {
         {/* Everything inside RequireAdmin needs a logged-in admin */}
         <Route element={<RequireAdmin />}>
           <Route element={<AdminLayout />}>
-            <Route path="/admin" element={<Navigate to="/admin/wishlist" replace />} />
+            <Route path="/admin" element={<Navigate to="/admin/overview" replace />} />
+            {/* This month at a glance (US11) */}
+            <Route path="/admin/overview" element={<AdminOverview />} />
             <Route path="/admin/wishlist" element={<AdminWishlist />} />
             {/* Same page for add and edit. React Router picks the exact
                 "new" match over ":id", so "new" is never treated as an id. */}

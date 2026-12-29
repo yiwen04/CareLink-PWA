@@ -16,8 +16,9 @@ const describe = ({ period, counts }) =>
     .join(', ')}`
 
 // Admin: how many heroes have paid, one bar per month. Props come from useHeroMonths().
+// className: where it sits on the page. The layout follows the width of this card, not the screen.
 // Screen readers hear one label with all the numbers instead of the drawing.
-export default function HeroMonthBars({ months, loading, error, reload }) {
+export default function HeroMonthBars({ months, loading, error, reload, className = 'mt-5 lg:max-w-3xl' }) {
   const { bars, most } = monthBars(months)
   const current = months[0]
   const title =
@@ -26,7 +27,7 @@ export default function HeroMonthBars({ months, loading, error, reload }) {
       : 'Monthly gifts'
 
   return (
-    <section className="glass mt-5 rounded-[22px] p-5 md:p-6 lg:max-w-3xl" data-cy="hero-month-bars">
+    <section className={`glass @container rounded-[22px] p-5 md:p-6 ${className}`} data-cy="hero-month-bars">
       <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-brand">{title}</h2>
 
       {loading && <p className="mt-3 text-muted">Loading…</p>}
@@ -60,9 +61,9 @@ export default function HeroMonthBars({ months, loading, error, reload }) {
             </ul>
             <ul className="mt-4 space-y-3">
               {bars.map(({ period, counts }) => (
-                <li key={period} className="md:flex md:items-center md:gap-4">
-                  <p className="mb-1 text-[15px] text-ink md:mb-0 md:w-36 md:shrink-0">{monthName(period)}</p>
-                  <div className="min-w-0 md:flex-1">
+                <li key={period} className="@xl:flex @xl:items-center @xl:gap-4">
+                  <p className="mb-1 text-[15px] text-ink @xl:mb-0 @xl:w-36 @xl:shrink-0">{monthName(period)}</p>
+                  <div className="min-w-0 @xl:flex-1">
                     {/* min-w-max: a short bar still fits the number in each of its parts */}
                     <div
                       className="flex min-w-max gap-0.5 overflow-hidden rounded-lg"

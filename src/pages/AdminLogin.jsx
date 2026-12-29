@@ -63,7 +63,7 @@ export default function AdminLogin() {
     }
 
     // 3. Admin confirmed. "replace" so Back doesn't return to the login form.
-    navigate('/admin/wishlist', { replace: true })
+    navigate('/admin/overview', { replace: true })
   }
 
   const inputClass =
